@@ -14,7 +14,7 @@ jobs:
           node-version: '22'
       - run: npm test
       - name: Syntax
-        run: find public studio tests -name '*.js' -o -name '*.mjs' | xargs -n1 node --check && node --check server.mjs
+        run: find public studio tests backend scripts -name '*.js' -o -name '*.mjs' | xargs -n1 node --check && node --check server.mjs
       - name: HTTP smoke test
         run: |
           node server.mjs &

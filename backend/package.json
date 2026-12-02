@@ -1,0 +1,13 @@
+{
+  "name": "lumevia-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "firebase-admin": "13.5.0",
+    "@google-cloud/storage": "7.16.0"
+  }
+}

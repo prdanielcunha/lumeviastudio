@@ -1,0 +1,48 @@
+name: Cloud Run API container — isolated build
+on:
+  push:
+    paths: ['backend/**','.github/workflows/backend-build.yml']
+  pull_request:
+    paths: ['backend/**','.github/workflows/backend-build.yml']
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build local image (no cloud access)
+        run: docker build -t lumevia-api-ci backend
+      - name: Smoke test without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name lumevia-api-ci -p 127.0.0.1:18084:8080 -e FIREBASE_PROJECT_ID=millionsnest -e LUMEVIA_DATABASE_ID=lumevia -e LUMEVIA_ENABLE_MEDIA=false -e LUMEVIA_RELEASE=ci lumevia-api-ci
+          trap 'docker logs lumevia-api-ci || true; docker rm -f lumevia-api-ci || true' EXIT
+          ready=false
+          for attempt in {1..30}; do
+            if curl --max-time 3 --fail --silent --show-error --output /tmp/lumevia-health.json http://127.0.0.1:18084/healthz && jq -e '.ok==true and .service=="lumevia-api" and .mediaEnabled==false' /tmp/lumevia-health.json; then
+              ready=true
+              break
+            fi
+            docker inspect --format='{{.State.Status}}' lumevia-api-ci
+            sleep 1
+          done
+          if [[ "$ready" != true ]]; then
+            cat /tmp/lumevia-health.json 2>/dev/null || true
+            exit 1
+          fi
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18084/api/me/orders)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18084/api/studio/projects)" = 401
+      - name: Reject default database at boot
+        run: |
+          set +e
+          output=$(timeout 15 docker run --rm -e FIREBASE_PROJECT_ID=millionsnest -e LUMEVIA_DATABASE_ID='(default)' lumevia-api-ci 2>&1)
+          code=$?
+          set -e
+          printf '%s\n' "$output"
+          test "$code" = 1
+          grep -q 'Runtime target rejected' <<<"$output"
