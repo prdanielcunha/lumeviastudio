@@ -8,7 +8,7 @@ service cloud.firestore {
   match /invites/{id} {
    allow get: if isAdmin() || (resource.data.published == true && resource.data.expiresAt > request.time);
    allow list: if isAdmin();
-   allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['name','age','date','venue','address','gifts','dress','color','video','art','wand','threshold','effect','objectScale','objectAngle','anchorX','anchorY','brushSize','intensity','particles','effectVideo','expiresAt','published']) && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time && request.resource.data.published == true;
+   allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['name','age','date','venue','address','gifts','dress','color','video','art','wand','threshold','effect','objectScale','objectAngle','anchorX','anchorY','brushSize','intensity','particles','effectVideo','expiresAt','published']) && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time && request.resource.data.published == true && (!('effect' in request.resource.data) || request.resource.data.effect in ['wand','lantern','brush','chest','book','envelope']);
    allow delete: if isAdmin();
    match /rsvp/{uid} {
     allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid && isOpen(id));
