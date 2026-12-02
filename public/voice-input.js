@@ -6,7 +6,7 @@ export function addVoiceControl(field,container=field?.parentElement){
  const wrap=element('div');wrap.className='voice-controls';const start=element('button','Falar por voz'),stop=element('button','Concluir fala'),cancel=element('button','Descartar'),apply=element('button','Inserir transcrição'),status=element('span',''),preview=element('div');
  for(const b of [start,stop,cancel,apply]){b.type='button';b.className='button outline'}
  start.setAttribute('aria-label','Falar por voz: '+(field.name||field.id||'descrição'));status.setAttribute('role','status');preview.className='voice-preview';preview.hidden=true;stop.hidden=cancel.hidden=apply.hidden=true;
- wrap.append(start,stop,cancel,apply,status,preview);container.append(wrap);
+ wrap.append(start,stop,cancel,apply,status,preview);if(container.tagName==='LABEL')container.after(wrap);else container.append(wrap);
  const Recognition=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
  if(!Recognition){start.onclick=()=>{field.focus();status.textContent='Use o microfone do teclado do celular para ditar neste campo. Reconhecimento direto indisponível neste navegador.'};return}
  let recognizer=null,transcript='',base='',recording=false,seq=0;
@@ -23,7 +23,7 @@ export function addVoiceControl(field,container=field?.parentElement){
  };
  stop.onclick=()=>{if(recording)try{recognizer.stop();status.textContent='Finalizando transcrição…'}catch{abort()}};
  cancel.onclick=abort;
- apply.onclick=()=>{if(recording||!transcript)return;if(!field.isConnected||field.closest('[hidden]')||field.value!==base){abort();status.textContent='O campo mudou. Dite novamente para não inserir em outro projeto.';return}const text=[base.trim(),transcript].filter(Boolean).join(' ');if(field.maxLength>=0&&text.length>field.maxLength){status.textContent='A transcrição excede o limite deste campo. Copie ou edite o texto antes de inserir; nada foi cortado.';return}field.value=text;field.dispatchEvent(new Event('input',{bubbles:true}));reset();status.textContent='Transcrição inserida. Revise antes de salvar.'};
+ apply.onclick=()=>{if(recording||!transcript)return;if(!field.isConnected||field.closest('[hidden]')||field.value!==base){abort();status.textContent='O campo mudou. Dite novamente para não inserir em outro projeto.';return}const text=[base.trim(),transcript].filter(Boolean).join(' ');if(field.maxLength>=0&&text.length>field.maxLength){status.textContent='A transcrição excede o limite deste campo. Copie ou edite o texto antes de inserir; nada foi cortado.';return}field.value=text;reset();field.dispatchEvent(new Event('input',{bubbles:true}));status.textContent='Transcrição inserida. Revise antes de salvar.'};
  // Stop if removed/hidden, project changes, or tab leaves. No background listening.
  const observer=new MutationObserver(()=>{if(!field.isConnected){if(active===abort)abort();observer.disconnect()}else if(active===abort&&(field.closest('[hidden]')||field.value!==base))abort()});
  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
