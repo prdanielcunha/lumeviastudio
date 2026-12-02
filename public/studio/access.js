@@ -1,0 +1,5 @@
+import * as F from '/cloud.js';
+export const ACCESS_RELEASE='team-1';
+export function normalizeEmail(value){const email=String(value||'').trim().toLowerCase();if(email.length>254||!(/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(email)))throw Error('Informe um e-mail válido.');return email}
+export async function accessFor(ctx,user){if(!user)return {allowed:false,owner:false};const token=await user.getIdTokenResult(true);if(token.signInProvider==='anonymous')return {allowed:false,owner:false};const own=await F.getDocFromServer(F.doc(ctx.db,'admins',user.uid));if(own.exists()&&own.data().active===true)return {allowed:true,owner:true};if(token.signInProvider!=='google.com'||token.claims.email_verified!==true||typeof token.claims.email!=='string')return {allowed:false,owner:false};const email=normalizeEmail(token.claims.email);const grant=await F.getDocFromServer(F.doc(ctx.db,'teamAccess',email));return {allowed:grant.exists()&&grant.data().active===true,owner:false}}
+export function accessMessage(ctx,user){return 'Conta sem acesso à equipe. Banco: '+ctx.projectId+'/'+ctx.databaseId+' · UID: '+user.uid+' · '+ACCESS_RELEASE}

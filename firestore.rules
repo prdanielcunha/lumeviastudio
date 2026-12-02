@@ -2,7 +2,17 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function memberAccount() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
-  function isAdmin() { return memberAccount() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true; }
+  // UID grants are provisioned only by the trusted project operator and manage the team.
+  function isOwner() { return memberAccount() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true; }
+  function verifiedGoogle() { return memberAccount() && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.token.get('email_verified',false) == true && request.auth.token.get('email','') is string && request.auth.token.get('email','').size() > 0; }
+  function teamEmail() { return request.auth.token.email.lower(); }
+  function isAdmin() { return isOwner() || (verifiedGoogle() && exists(/databases/$(database)/documents/teamAccess/$(teamEmail())) && get(/databases/$(database)/documents/teamAccess/$(teamEmail())).data.active == true); }
+  match /teamAccess/{email} {
+    allow get: if isOwner() || (verifiedGoogle() && email == teamEmail());
+    allow list: if isOwner();
+    allow create, update: if isOwner() && email == email.lower() && email.size() <= 254 && email.matches('[^ @/]+@[^ @/]+[.][^ @/]+') && request.resource.data.keys().hasOnly(['active','updatedAt','updatedBy']) && request.resource.data.keys().hasAll(['active','updatedAt','updatedBy']) && request.resource.data.active is bool && request.resource.data.updatedAt == request.time && request.resource.data.updatedBy == request.auth.uid;
+    allow delete: if false;
+  }
   function isOpen(id) { return exists(/databases/$(database)/documents/invites/$(id)) && get(/databases/$(database)/documents/invites/$(id)).data.published == true && get(/databases/$(database)/documents/invites/$(id)).data.expiresAt > request.time; }
   function shortText(data,key,max) { return data.get(key,'') is string && data.get(key,'').size() <= max; }
   function validInvite(d) {
