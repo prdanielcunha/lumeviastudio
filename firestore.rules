@@ -3,6 +3,45 @@ service cloud.firestore {
  match /databases/{database}/documents {
   function isAdmin() { return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true; }
   function isOpen(id) { return exists(/databases/$(database)/documents/invites/$(id)) && get(/databases/$(database)/documents/invites/$(id)).data.published == true && get(/databases/$(database)/documents/invites/$(id)).data.expiresAt > request.time; }
+  function shortText(data,key,max) { return data.get(key,'') is string && data.get(key,'').size() <= max; }
+  function validInvite(d) {
+   return d.keys().hasAll(['name','date','venue','published','expiresAt']) &&
+    d.name is string && d.name.size() > 0 && d.name.size() <= 120 &&
+    d.date is string && d.date.size() > 0 && d.date.size() <= 120 &&
+    d.venue is string && d.venue.size() > 0 && d.venue.size() <= 180 &&
+    shortText(d,'age',100) && shortText(d,'address',300) && shortText(d,'gifts',500) && shortText(d,'dress',300) &&
+    shortText(d,'art',2000) && shortText(d,'wand',2000) && shortText(d,'video',2000) && shortText(d,'effectVideo',2000) &&
+    d.get('color','#73ffdc') is string && d.get('color','#73ffdc').matches('^#[0-9a-fA-F]{6} { allow get: if request.auth != null && request.auth.uid == uid; allow list, write: if false; }
+  match /projects/{id} { allow read, write: if isAdmin(); }
+  match /invites/{id} {
+   allow get: if isAdmin() || (resource.data.published == true && resource.data.expiresAt > request.time);
+   allow list: if isAdmin();
+   allow create, update: if isAdmin() && validInvite(request.resource.data) && request.resource.data.keys().hasOnly(['name','age','date','venue','address','gifts','dress','color','video','art','wand','threshold','effect','objectScale','objectAngle','anchorX','anchorY','brushSize','intensity','particles','effectVideo','expiresAt','published']) && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time && request.resource.data.published == true && (!('effect' in request.resource.data) || request.resource.data.effect in ['wand','lantern','brush','chest','book','envelope']);
+   allow delete: if isAdmin();
+   match /rsvp/{uid} {
+    allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid && isOpen(id));
+    allow list, delete: if isAdmin();
+    allow create, update: if request.auth != null && request.auth.uid == uid && isOpen(id) &&
+      request.resource.data.keys().hasOnly(['name','attending','partySize','updatedAt']) &&
+      request.resource.data.keys().hasAll(['name','attending','partySize','updatedAt']) &&
+      request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100 &&
+      request.resource.data.attending is bool && request.resource.data.partySize is int &&
+      ((request.resource.data.attending == true && request.resource.data.partySize >= 1 && request.resource.data.partySize <= 10) || (request.resource.data.attending == false && request.resource.data.partySize == 0)) &&
+      request.resource.data.updatedAt == request.time;
+   }
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}) &&
+    d.get('threshold',0.65) is number && d.get('threshold',0.65) >= 0.1 && d.get('threshold',0.65) <= 0.9 &&
+    d.get('objectScale',46) is number && d.get('objectScale',46) >= 20 && d.get('objectScale',46) <= 80 &&
+    d.get('objectAngle',62) is number && d.get('objectAngle',62) >= -180 && d.get('objectAngle',62) <= 180 &&
+    d.get('anchorX',5) is number && d.get('anchorX',5) >= 0 && d.get('anchorX',5) <= 100 &&
+    d.get('anchorY',90) is number && d.get('anchorY',90) >= 0 && d.get('anchorY',90) <= 100 &&
+    d.get('brushSize',22) is number && d.get('brushSize',22) >= 8 && d.get('brushSize',22) <= 40 &&
+    d.get('intensity',70) is number && d.get('intensity',70) >= 0 && d.get('intensity',70) <= 100 &&
+    d.get('particles','on') in ['on','off'];
+  }
   match /admins/{uid} { allow get: if request.auth != null && request.auth.uid == uid; allow list, write: if false; }
   match /projects/{id} { allow read, write: if isAdmin(); }
   match /invites/{id} {
