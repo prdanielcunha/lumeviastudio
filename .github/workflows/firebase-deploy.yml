@@ -1,38 +1,78 @@
 name: Firebase Hosting — Lumévia
 on:
   workflow_dispatch:
+    inputs:
+      backend:
+        description: 'Publicar também regras Firestore (exige banco criado)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: lumevia-firebase-production
   cancel-in-progress: false
 jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm test
+      - run: npm install --no-save --package-lock=false firebase@13.4.0 @firebase/rules-unit-testing@6.0.0 firebase-tools@15.37.0 @playwright/test
+      - run: npx firebase emulators:exec --only firestore --project demo-lumevia 'node --test rules-tests/firestore.test.mjs'
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test --config playwright.config.mjs
   deploy:
+    needs: validate
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: lumevia-production
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm test
-      - name: Validate isolated project
+      - name: Install reviewed CLI version
+        run: npm install --no-save --package-lock=false firebase-tools@15.37.0
+      - name: Deploy isolated Firebase project
         env:
           PROJECT_ID: ${{ vars.LUMEVIA_FIREBASE_PROJECT_ID }}
           ACCOUNT: ${{ secrets.LUMEVIA_FIREBASE_SERVICE_ACCOUNT }}
+          BACKEND: ${{ inputs.backend }}
+        shell: bash
         run: |
-          test -n "$PROJECT_ID" && test -n "$ACCOUNT" || { echo 'Configure isolated Firebase project and service account in repository environment.'; exit 1; }
-          case "$PROJECT_ID" in lumevia-*) ;; *) echo 'Project ID must start with lumevia-; deployment blocked to protect MillionsNest.'; exit 1;; esac
-      - name: Deploy Hosting
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          firebaseServiceAccount: ${{ secrets.LUMEVIA_FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ vars.LUMEVIA_FIREBASE_PROJECT_ID }}
-          channelId: live
-      - name: Smoke test HTTPS
+          set -euo pipefail
+          case "$PROJECT_ID" in lumevia-*) ;; *) echo 'Define an isolated lumevia-* Firebase project ID.'; exit 1;; esac
+          test -n "$ACCOUNT" || { echo 'Missing deployment credential in lumevia-production.'; exit 1; }
+          node --input-type=module -e 'const a=JSON.parse(process.env.ACCOUNT);if(a.type!=="service_account"||a.project_id!==process.env.PROJECT_ID||!a.client_email||!a.private_key){console.error("Credential must belong to the isolated project");process.exit(1)}'
+          umask 077
+          KEY="$(mktemp)"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s' "$ACCOUNT" > "$KEY"
+          unset ACCOUNT
+          export GOOGLE_APPLICATION_CREDENTIALS="$KEY"
+          # No project creation, billing activation, domain mutation or other application deploy.
+          if [ "$BACKEND" = "true" ]; then
+            npx --no-install firebase deploy --only firestore:rules --project "$PROJECT_ID" --non-interactive
+          fi
+          npx --no-install firebase deploy --only hosting --project "$PROJECT_ID" --non-interactive
+      - name: Verify deployed site and essential assets
         env:
           PROJECT_ID: ${{ vars.LUMEVIA_FIREBASE_PROJECT_ID }}
         run: |
-          curl --retry 3 --fail --silent "https://$PROJECT_ID.web.app/" > /dev/null
-          curl --retry 3 --fail --silent "https://$PROJECT_ID.web.app/c/demo/" > /dev/null
+          set -euo pipefail
+          for route in / /c/demo/ /experiencias/ /studio/ /engine.js /assets/invite.webp /assets/wand.png /assets/brand-symbol.webp /marketing.css /marketing.js; do
+            curl --retry 3 --fail --silent --show-error "https://$PROJECT_ID.web.app$route" > /dev/null
+          done
+          echo "Hosting endpoint responded: https://$PROJECT_ID.web.app"
