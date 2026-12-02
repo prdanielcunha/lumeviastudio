@@ -15,3 +15,4 @@ UID de Auth é identidade global. Produto lumevia; comprador pessoal sem organiz
 
 ## API própria e portal de clientes
 Consulte docs/API.md. Provedor existente recusou a identidade do repositório e provedor exclusivo ainda não provisionado. Execute configuração administrativa autorizada, sem ampliar permissões de outros produtos. A API só é habilitada no Hosting pela variável LUMEVIA_API_ENABLED=true depois de Cloud Run saudável.
+Sequência administrativa consolidada: docs/GO_LIVE.md. A rotina de provisionamento inicial foi negada por IAM; não repetir com identidade não autorizada. Para APIs, ver docs/API.md.
