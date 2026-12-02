@@ -1,19 +1,22 @@
-name: Firebase Hosting — Lumévia
+name: Lumévia — publicação Firebase isolada
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - 'scripts/release-guard.mjs'
+      - '.github/workflows/firebase-deploy.yml'
   workflow_dispatch:
-    inputs:
-      backend:
-        description: 'Publicar também regras Firestore (exige banco criado)'
-        type: boolean
-        default: false
 permissions:
   contents: read
 concurrency:
-  group: lumevia-firebase-production
+  group: lumevia-production
   cancel-in-progress: false
 jobs:
   validate:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'prdanielcunha/lumeviastudio' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,16 +29,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: npm test
+      - run: node scripts/release-guard.mjs && npm test
       - run: npm install --no-save --package-lock=false firebase@13.4.0 @firebase/rules-unit-testing@6.0.0 firebase-tools@15.37.0 @playwright/test
-      - run: npx firebase emulators:exec --only firestore --project demo-lumevia 'node --test rules-tests/firestore.test.mjs'
+      - run: npx firebase emulators:exec --config firebase.emulator.json --only firestore --project demo-lumevia 'node --test rules-tests/firestore.test.mjs'
       - run: npx playwright install --with-deps chromium webkit
       - run: npx playwright test --config playwright.config.mjs
-  deploy:
+  hosting:
     needs: validate
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'prdanielcunha/lumeviastudio' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: lumevia-production
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: millionsnest
+      SITE: mn-lumevia-555464791734
+      # Dedicated identity, not the ecosystem-wide deployer.
+      PROVIDER: projects/555464791734/locations/global/workloadIdentityPools/mn-lumevia-github/providers/github
+      DEPLOYER: lumevia-hosting-deployer@millionsnest.iam.gserviceaccount.com
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,36 +55,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install reviewed CLI version
-        run: npm install --no-save --package-lock=false firebase-tools@15.37.0
-      - name: Deploy isolated Firebase project
-        env:
-          PROJECT_ID: ${{ vars.LUMEVIA_FIREBASE_PROJECT_ID }}
-          ACCOUNT: ${{ secrets.LUMEVIA_FIREBASE_SERVICE_ACCOUNT }}
-          BACKEND: ${{ inputs.backend }}
-        shell: bash
+      - run: node scripts/release-guard.mjs
+      - run: npm install --no-save --package-lock=false firebase-tools@15.37.0
+      - name: Authenticate dedicated Lumévia deploy identity
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.PROJECT }}
+          workload_identity_provider: ${{ env.PROVIDER }}
+          service_account: ${{ env.DEPLOYER }}
+      - name: Deploy only Lumévia Hosting
+        run: npx --no-install firebase deploy --only hosting:lumevia --config firebase.json --project millionsnest --non-interactive
+      - name: Verify live artifact
         run: |
           set -euo pipefail
-          case "$PROJECT_ID" in lumevia-*) ;; *) echo 'Define an isolated lumevia-* Firebase project ID.'; exit 1;; esac
-          test -n "$ACCOUNT" || { echo 'Missing deployment credential in lumevia-production.'; exit 1; }
-          node --input-type=module -e 'const a=JSON.parse(process.env.ACCOUNT);if(a.type!=="service_account"||a.project_id!==process.env.PROJECT_ID||!a.client_email||!a.private_key){console.error("Credential must belong to the isolated project");process.exit(1)}'
-          umask 077
-          KEY="$(mktemp)"
-          trap 'rm -f "$KEY"' EXIT
-          printf '%s' "$ACCOUNT" > "$KEY"
-          unset ACCOUNT
-          export GOOGLE_APPLICATION_CREDENTIALS="$KEY"
-          # No project creation, billing activation, domain mutation or other application deploy.
-          if [ "$BACKEND" = "true" ]; then
-            npx --no-install firebase deploy --only firestore:rules --project "$PROJECT_ID" --non-interactive
-          fi
-          npx --no-install firebase deploy --only hosting --project "$PROJECT_ID" --non-interactive
-      - name: Verify deployed site and essential assets
-        env:
-          PROJECT_ID: ${{ vars.LUMEVIA_FIREBASE_PROJECT_ID }}
-        run: |
-          set -euo pipefail
-          for route in / /c/demo/ /experiencias/ /studio/ /engine.js /assets/invite.webp /assets/wand.png /assets/brand-symbol.webp /marketing.css /marketing.js; do
-            curl --retry 3 --fail --silent --show-error "https://$PROJECT_ID.web.app$route" > /dev/null
+          for path in / /c/demo/ /experiencias/ /studio/ /studio/operations.html /studio/media.html /review/ /foundation.js /marketing.css /assets/brand-symbol.webp; do
+            curl --retry 3 --fail --silent --show-error "https://$SITE.web.app$path" >/dev/null
           done
-          echo "Hosting endpoint responded: https://$PROJECT_ID.web.app"
+          curl --fail --silent --show-error "https://$SITE.web.app/foundation.js" | grep -F "databaseId:'lumevia'"
+          echo "LUMEVIA_HOSTING=https://$SITE.web.app"

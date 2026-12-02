@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "millionsnest"
+  },
+  "targets": {
+    "millionsnest": {
+      "hosting": {
+        "lumevia": [
+          "mn-lumevia-555464791734"
+        ]
+      }
+    }
+  }
+}

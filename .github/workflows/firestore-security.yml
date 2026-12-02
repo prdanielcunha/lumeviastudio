@@ -20,6 +20,6 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm install --no-save --package-lock=false firebase@13.4.0 @firebase/rules-unit-testing@6.0.0 firebase-tools@15.37.0
-      - run: npx firebase emulators:exec --only firestore --project demo-lumevia 'node --test rules-tests/firestore.test.mjs'
+      - run: npx firebase emulators:exec --config firebase.emulator.json --only firestore --project demo-lumevia 'node --test rules-tests/firestore.test.mjs'
         env:
           CI: 'true'

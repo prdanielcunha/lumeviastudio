@@ -1,0 +1,3 @@
+export const FOUNDATION=Object.freeze({projectId:'millionsnest',projectNumber:'555464791734',databaseId:'lumevia',hostingSite:'mn-lumevia-555464791734',hostingTarget:'lumevia',officialDomain:'lumevia.millionsnest.com',region:'us-central1',apiService:'lumevia-api',runtimeIdentity:'lumevia-runtime@millionsnest.iam.gserviceaccount.com'});
+export function requireFoundation(config){if(config?.projectId!==FOUNDATION.projectId||typeof config.apiKey!=='string'||!config.apiKey)throw Error('Configuração inválida: a Lumévia requer a identidade MillionsNest.');return config}
+export function accountScope(uid){if(typeof uid!=='string'||!uid||uid.includes('/'))throw Error('Identidade inválida');return {ownerType:'person',ownerUid:uid,productId:'lumevia'}}
