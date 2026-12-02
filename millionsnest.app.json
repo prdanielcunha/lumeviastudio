@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "appId": "lumevia",
+  "name": "Lumévia Studio",
+  "ai": {
+    "enabled": true,
+    "tasks": [
+      "lumevia.demo.compose",
+      "lumevia.project.compose"
+    ],
+    "defaultSensitivity": "P1_INTERNAL"
+  },
+  "locales": [
+    "pt-BR",
+    "en",
+    "es"
+  ],
+  "owner": {
+    "repository": "prdanielcunha/lumeviastudio"
+  }
+}
