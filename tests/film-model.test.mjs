@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{scenePrompt,stats,emptyScene}from'../public/film-model.js';
+test('prompt respeita continuidade, duração e frame de ligação',()=>{const p={ratio:'9:16',continuity:'Mesmo personagem',transition:'Varinha na mão'},s={...emptyScene(),duration:10,dialogue:'Olá',bridge:true};const x=scenePrompt(p,s);assert.match(x,/10s/);assert.match(x,/Mesmo personagem/);assert.match(x,/Varinha na mão/);assert.match(x,/Olá/)});
+test('contagem de cenas e tempo',()=>{assert.deepEqual(stats([{duration:8,status:'Aprovada'},{duration:10,status:'Planejada'}]),{count:2,duration:18,approved:1})});
