@@ -5,6 +5,7 @@ service cloud.firestore {
   function isOpen(id) { return exists(/databases/$(database)/documents/invites/$(id)) && get(/databases/$(database)/documents/invites/$(id)).data.published == true && get(/databases/$(database)/documents/invites/$(id)).data.expiresAt > request.time; }
   match /admins/{uid} { allow get: if request.auth != null && request.auth.uid == uid; allow list, write: if false; }
   match /projects/{id} { allow read, write: if isAdmin(); }
+  match /productions/{id} { allow read, write: if isAdmin(); }
   match /invites/{id} {
    allow get: if isAdmin() || (resource.data.published == true && resource.data.expiresAt > request.time);
    allow list: if isAdmin();
