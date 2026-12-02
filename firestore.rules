@@ -23,10 +23,63 @@ service cloud.firestore {
   }
   match /admins/{uid} { allow get: if request.auth != null && request.auth.uid == uid; allow list, write: if false; }
   match /projects/{id} { allow read, write: if isAdmin(); }
+  function operationPath(id) { return /databases/$(database)/documents/operations/$(id); }
+  function approvedPublication(id, d) {
+   let path = operationPath(id);
+   return !exists(path) || curatedPublication(id, get(path).data, d);
+  }
+  function curatedPublication(id, job, data) {
+   let versionId = job.get('versionId', '');
+   let version = get(operationPath(versionId)).data;
+   let approval = get(operationPath(versionId + '-approval')).data;
+   return job.type == 'job' && job.stage in ['Publicação','Entrega'] &&
+     !(job.status in ['Arquivado','Concluído']) && version.type == 'version' && version.jobId == id && version.composition.product == job.product &&
+     approval.type == 'approval' && approval.versionId == versionId && approval.jobId == id &&
+     data.diff(version.composition).affectedKeys().hasOnly(['expiresAt','expires','published','product']);
+  }
+  function validApproval(d, id) {
+   let job = get(operationPath(d.jobId)).data;
+   let review = get(operationPath(d.versionId + '-review')).data;
+   let accepted = ['Aprovado','Não se aplica'];
+   return id == d.versionId + '-approval' && job.type == 'job' && job.versionId == d.versionId &&
+     job.stage == 'Revisão' && d.by is string && d.by.size() > 0 && d.date is string && d.date.size() > 0 &&
+     d.notes is string && d.notes.size() > 0 && review.type == 'review' && review.jobId == d.jobId &&
+     review.ios == 'Aprovado' && review.whatsapp in accepted && review.android in accepted &&
+     review.layout == 'Aprovado' && review.video in accepted && review.gesture in accepted &&
+     review.links in accepted && review.rights == 'Aprovado' && review.delivery == 'Aprovado';
+  }
+  match /operations/{id} {
+   function mutable(type) { return type in ['job','client','event','model','asset','component','lead','opportunity','example','review']; }
+   function recordShape(d) {
+    return d.type is string && d.name is string && d.name.size() > 0 && d.name.size() <= 200 &&
+      d.updatedAt == request.time && d.createdAt is timestamp && d.revision is int;
+   }
+   function writable(d) {
+    return (d.type != 'asset' || d.get('clearance','') != 'Autorizado no escopo registrado' ||
+        (d.url is string && d.url.size() > 0 && d.url == d.lockedUrl && d.evidence is string && d.evidence.size() > 0)) &&
+      (d.type != 'review' || (id == d.versionId + '-review' && !exists(operationPath(d.versionId + '-approval')))) &&
+      (d.type != 'example' || d.get('clearance','') != 'Autorizado no escopo registrado' ||
+        (d.channel is string && d.channel.size() > 0 && d.evidence is string && d.evidence.size() > 0));
+   }
+   allow read: if isAdmin();
+   allow create: if isAdmin() &&
+    ((request.resource.data.type == 'history' && request.resource.data.at == request.time) ||
+     (recordShape(request.resource.data) && request.resource.data.revision == 1 && writable(request.resource.data) &&
+      (mutable(request.resource.data.type) || request.resource.data.type in ['version','feedback','delivery','decision'] ||
+       (request.resource.data.type == 'approval' && validApproval(request.resource.data,id)))));
+   allow update: if isAdmin() && mutable(resource.data.type) &&
+    (resource.data.type != 'asset' || !('lockedUrl' in resource.data) ||
+      (request.resource.data.url == resource.data.lockedUrl && request.resource.data.lockedUrl == resource.data.lockedUrl)) &&
+    !(resource.data.type == 'model' && resource.data.get('state','') == 'Validado para reuso') &&
+    recordShape(request.resource.data) && request.resource.data.type == resource.data.type &&
+    request.resource.data.createdAt == resource.data.createdAt && request.resource.data.revision == resource.data.revision + 1 &&
+    writable(request.resource.data);
+   allow delete: if false;
+  }
   match /invites/{id} {
    allow get: if isAdmin() || (resource.data.published == true && resource.data.expiresAt > request.time);
    allow list: if isAdmin();
-   allow create, update: if isAdmin() && validInvite(request.resource.data) && request.resource.data.keys().hasOnly(['name','age','date','venue','address','gifts','dress','color','video','art','wand','threshold','effect','objectScale','objectAngle','anchorX','anchorY','brushSize','intensity','particles','effectVideo','expiresAt','published']) && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time && request.resource.data.published == true && (!('effect' in request.resource.data) || request.resource.data.effect in ['wand','lantern','brush','chest','book','envelope']);
+   allow create, update: if isAdmin() && validInvite(request.resource.data) && approvedPublication(id, request.resource.data) && request.resource.data.keys().hasOnly(['name','age','date','venue','address','gifts','dress','color','video','art','wand','threshold','effect','objectScale','objectAngle','anchorX','anchorY','brushSize','intensity','particles','effectVideo','expiresAt','published']) && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time && request.resource.data.published == true && (!('effect' in request.resource.data) || request.resource.data.effect in ['wand','lantern','brush','chest','book','envelope']);
    allow delete: if isAdmin();
    match /rsvp/{uid} {
     allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid && isOpen(id));
