@@ -1,0 +1,26 @@
+name: CI Lumévia
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Syntax
+        run: find public studio tests -name '*.js' -o -name '*.mjs' | xargs -n1 node --check && node --check server.mjs
+      - name: HTTP smoke test
+        run: |
+          node server.mjs &
+          PID=$!
+          trap 'kill $PID' EXIT
+          sleep 2
+          for path in / /studio/ /c/demo/ /c/12345678-1234-4abc-8abc-123456789abc /local-studio/ /engine.js; do
+            curl --fail --silent "http://127.0.0.1:4173$path" > /dev/null
+          done

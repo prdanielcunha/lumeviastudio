@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{validId,newId,validMedia,publicFields}from'../public/model.js';
+test('identificadores não enumeráveis',()=>{const a=newId(),b=newId();assert(validId(a));assert.notEqual(a,b);assert(!validId('demo'))});
+test('rejeita esquemas inseguros e traversal',()=>{for(const u of ['javascript:alert(1)','data:text/html,x','http://example.com','/assets/../secret','https://user:pass@example.com','//evil.com'])assert.equal(validMedia(u),false);assert(validMedia('/assets/arte.webp'));assert(validMedia('https://example.com/video.mp4'))});
+test('publicação não inclui metadados internos',()=>{const v=publicFields({name:'Miguel',client:'privado',price:179.9,payment:'pendente',threshold:2,id:newId()});assert.equal(v.name,'Miguel');assert.equal(v.threshold,.9);for(const k of ['client','price','payment','id'])assert(!Object.hasOwn(v,k))});

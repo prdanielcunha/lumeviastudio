@@ -1,5 +1,9 @@
 # Lumévia Studio
-
-Cinema. Interação. Celebrações.
-
-Repositório independente para o estúdio de produção, motor de experiências e vitrine comercial. Base: Dossiê Mestre v2.0, 01/12/2026. Firebase Hosting Spark isolado; nenhuma cobrança automática. A publicação comercial depende de teste físico e aceite.
+Cinema. Interação. Celebrações. — MVP de validação 0.2.
+Projeto separado, vitrine e motor de gesto com vídeo, editor local e painel Firebase com login Google, cadastro, duplicação, status, pagamento manual, prévia, publicação/retirada, validade e RSVP. Não é produto comercial aprovado.
+## Local
+Node 22: npm test; npm start. Vitrine /, demo /c/demo/, editor local /local-studio/. /studio/ é o painel online, exige Firebase configurado. Dados locais são fictícios. Não versionar dados reais.
+## Deploy
+Ver docs/DEPLOY.md. Workflow manual Firebase no projeto separado, sem autorização de faturamento. Regras Firestore precisam ser implantadas separadamente e testadas antes de receber dados. O repositório público não é depósito de mídias privadas; produção precisa de fluxo seguro de mídia. Arte e varinha de alta resolução do dossiê ainda devem ser adicionadas (public/assets/invite.webp e wand.png). A demo sem esses arquivos usa fallback visual.
+## Aceite
+Teste físico iPhone/WhatsApp/Android, filme real, estética, segurança, cotas, privacidade e direitos de mídia pendentes. Sem integração paga de geração IA, assinatura, checkout ou automação comercial.
