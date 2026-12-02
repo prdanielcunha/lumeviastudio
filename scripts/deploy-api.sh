@@ -18,5 +18,5 @@ if [[ "${LUMEVIA_ENABLE_MEDIA:-false}" == true ]]; then
 fi
 gcloud run deploy lumevia-api --project="$PROJECT" --region="$REGION" --image="$IMAGE" --service-account="$SA" --allow-unauthenticated --min-instances=0 --max-instances=2 --concurrency=8 --cpu=1 --memory=512Mi --timeout=60 --port=8080 --set-env-vars="FIREBASE_PROJECT_ID=$PROJECT,LUMEVIA_DATABASE_ID=lumevia,LUMEVIA_ENABLE_MEDIA=$MEDIA,LUMEVIA_BUCKET=mn-lumevia-private-555464791734,LUMEVIA_RELEASE=$(git rev-parse HEAD)"
 URL="$(gcloud run services describe lumevia-api --project="$PROJECT" --region="$REGION" --format='value(status.url)')"
-curl --fail --silent --show-error "$URL/healthz" | jq -e --arg sha "$(git rev-parse HEAD)" '.ok==true and .release==$sha'
-echo 'Configure GitHub LUMEVIA_API_ENABLED=true then publish only hosting:lumevia using firebase.api.json.'
+curl --retry 3 --fail --silent --show-error "$URL/api/healthz" | jq -e --arg sha "$(git rev-parse HEAD)" '.ok==true and .release==$sha'
+echo 'API healthy. Publish only hosting:lumevia using firebase.api.json.'
