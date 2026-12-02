@@ -1,0 +1,38 @@
+name: Firebase Hosting — Lumévia
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lumevia-firebase-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: lumevia-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Validate isolated project
+        env:
+          PROJECT_ID: ${{ vars.LUMEVIA_FIREBASE_PROJECT_ID }}
+          ACCOUNT: ${{ secrets.LUMEVIA_FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$PROJECT_ID" && test -n "$ACCOUNT" || { echo 'Configure isolated Firebase project and service account in repository environment.'; exit 1; }
+          case "$PROJECT_ID" in lumevia-*) ;; *) echo 'Project ID must start with lumevia-; deployment blocked to protect MillionsNest.'; exit 1;; esac
+      - name: Deploy Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.LUMEVIA_FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.LUMEVIA_FIREBASE_PROJECT_ID }}
+          channelId: live
+      - name: Smoke test HTTPS
+        env:
+          PROJECT_ID: ${{ vars.LUMEVIA_FIREBASE_PROJECT_ID }}
+        run: |
+          curl --retry 3 --fail --silent "https://$PROJECT_ID.web.app/" > /dev/null
+          curl --retry 3 --fail --silent "https://$PROJECT_ID.web.app/c/demo/" > /dev/null

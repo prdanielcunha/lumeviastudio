@@ -1,14 +1,9 @@
 # Lumévia Studio
-Cinema. Interação. Celebrações.
-
-MVP P0/P1 — Dossiê Mestre v2.0 (01/12/2026). Vitrine, motor Canvas, demonstração e editor local. Os preços são propostas, não oferta comercial aprovada. Não publicar dados reais no repositório público.
-
-## Executar
-Node 22+: `node server.mjs` → http://localhost:4173/ (vitrine), /studio/ (editor local), /c/demo/ (experiência). Sem dependências.
-O editor trabalha apenas com dados fictícios/local; exporta JSON para backup e não publica na nuvem. Importa MP4, arte e varinha via URLs de objeto em memória; reimportar arquivos após recarregar. Para produção, implementar Auth/Firestore, gestão de ativos e publicação por projeto.
-## Implantação
-Criar projeto Firebase independente Spark, confirmar cotas e usar `firebase deploy --only hosting --project ID_DO_NOVO_PROJETO`. Somente public/ é publicado; studio/ não é hospedado. Não usar projeto MillionsNest nem ativar Blaze. Primeiro teste URL web.app; depois conectar lumevia.millionsnest.com (proposta) pelo assistente Firebase e alterar apenas registros do subdomínio. Não há deploy confirmado. 
-## Ativos
-Adicionar logo oficial e arte/varinha originais a public/assets/ (nomes logo.webp, invite.webp, wand.png); o visual provisório de fallback não é aceite artístico. Não inserir fotos privadas. O motor permite importar ativos na sessão local.
+Cinema. Interação. Celebrações. — MVP de validação 0.2.
+Projeto separado, vitrine e motor de gesto com vídeo, editor local e painel Firebase com login Google, cadastro, duplicação, status, pagamento manual, prévia, publicação/retirada, validade e RSVP. Não é produto comercial aprovado.
+## Local
+Node 22: npm test; npm start. Vitrine /, demo /c/demo/, editor local /local-studio/. /studio/ é o painel online, exige Firebase configurado. Dados locais são fictícios. Não versionar dados reais.
+## Deploy
+Ver docs/DEPLOY.md. Workflow manual Firebase no projeto separado, sem autorização de faturamento. Regras Firestore precisam ser implantadas separadamente e testadas antes de receber dados. O repositório público não é depósito de mídias privadas; produção precisa de fluxo seguro de mídia. Arte e varinha de alta resolução do dossiê ainda devem ser adicionadas (public/assets/invite.webp e wand.png). A demo sem esses arquivos usa fallback visual.
 ## Aceite
-Safari físico, WhatsApp iOS, Android, mouse, rotação, cancelamento de toque, vídeo real e áudio; confirmar RSVP real, regras de acesso, expiração e backup antes de vender. Sem cobrança nem integrações de IA pagas. React/TypeScript é evolução planejada; MVP nativo sem dependências para reduzir risco e testar P0.
+Teste físico iPhone/WhatsApp/Android, filme real, estética, segurança, cotas, privacidade e direitos de mídia pendentes. Sem integração paga de geração IA, assinatura, checkout ou automação comercial.
