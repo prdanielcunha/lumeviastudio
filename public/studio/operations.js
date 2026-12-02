@@ -1,4 +1,4 @@
-import{stages,products,checklist,opsFields,finances,summary,toMoney,templateFrom,projectFromTemplate}from'/operations-model.js';import{newId}from'/model.js';import{addVoiceControl}from'/voice-input.js';import{tools as avTools,audioModes,productionFields,imagePrompt,videoPrompt,productionPackage}from'/audiovisual.js';
+import{stages,products,checklist,opsFields,finances,summary,toMoney,templateFrom,projectFromTemplate}from'/operations-model.js';import{newId}from'/model.js';import{addVoiceControl}from'/voice-input.js';import{tools as avTools,imageTools,productionFields,imagePrompt,videoPrompt,productionPackage,reviewPoints}from'/audiovisual.js';
 const $=s=>document.querySelector(s),today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'}),msg=s=>$('#global-status').textContent=s,gate=s=>$('#gate-message').textContent=s;
 let api=null,ctx=null,adapter=null,projects=[],contacts=[],templates=[],active=null,busy=false,demo=false,authEpoch=0;
 const selected=()=>projects.find(p=>p.id===active),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e},btn=(text,fn)=>{const b=node('button',text,'button outline');b.type='button';b.onclick=fn;return b};
@@ -18,7 +18,227 @@ function metric(title,value){const c=node('div',undefined,'ops-metric');c.append
 function renderMetrics(){const s=summary(projects,today());$('#metrics').replaceChildren(metric('Projetos ativos',s.projects),metric('Em produção / revisão',s.production),metric('Atrasados',s.late),metric('Recebido (registro)',toMoney(s.received)),metric('Saldo a receber',toMoney(s.balance)))}
 function renderList(){const query=$('#search').value.trim().toLocaleLowerCase('pt-BR'),filter=$('#filter').value;const list=projects.filter(p=>(!filter||p.status===filter)&&[p.projectTitle,p.name,p.client,opsFields(p).theme,contacts.find(c=>c.id===opsFields(p).contactId)?.name].join(' ').toLocaleLowerCase('pt-BR').includes(query));$('#project-list').replaceChildren();for(const p of list){const b=node('button',p.projectTitle||p.name,'project'+(p.id===active?' active':''));b.append(node('small',p.status+' · '+(opsFields(p).due||'Sem prazo')));b.onclick=()=>{if(busy)return;active=p.id;render()};$('#project-list').append(b)}if(!list.length)$('#project-list').append(node('p','Nenhum projeto encontrado.'))}
 function renderDetail(){const p=selected();$('#detail').hidden=!p;$('#empty-project').hidden=!!p;if(!p)return;const o=opsFields(p),form=$('#project-form');$('#project-title').textContent=p.projectTitle||p.name;const cf=$('#continuity-form');for(const[k,v]of Object.entries(o.production))cf.elements.namedItem(k).value=v;$('#av-assets').hidden=demo;$('#av-assets').href='/studio/customer-orders.html?project='+encodeURIComponent(p.id);$('#av-duration').textContent=o.scenes.length+' cenas · '+o.scenes.reduce((n,s)=>n+s.seconds,0)+' s planejados';$('#editor-link').href=demo?'/local-studio/':'/studio/?project='+encodeURIComponent(p.id);$('#editor-link').textContent=demo?'Editor local independente ↗':'Abrir editor ↗';const selector=form.elements.contactId;selector.replaceChildren();option(selector,'','Sem vínculo');for(const c of contacts)option(selector,c.id,c.name);form.reset();for(const[k,v]of Object.entries({...p,...o}))if(form.elements.namedItem(k))form.elements.namedItem(k).value=v??'';form.elements.name.value=p.projectTitle||p.name||'';$('#checks').replaceChildren();for(const[k,label]of checklist){const l=node('label',undefined,'ops-check'),c=node('input');c.type='checkbox';c.checked=o.checks[k];c.dataset.check=k;l.append(c,node('span',label));$('#checks').append(l)}$('#revision-count').textContent=o.revisions.length+' / '+o.revisionLimit+' revisões previstas';$('#revisions').replaceChildren(...o.revisions.map(r=>{const c=node('div',undefined,'ops-item');c.append(node('strong',r.date||'Sem data'),node('p',r.note));return c}));const f=finances(p);$('#finance-summary').replaceChildren(metric('Contratado',toMoney(f.total)),metric('Recebido',toMoney(f.paid)),metric(f.overpaid?'Excedente':'Saldo',toMoney(f.overpaid||f.balance)));$('#receipt-form').elements.date.value=today();$('#receipts').replaceChildren(...o.receipts.map(r=>{const c=node('div',undefined,'ops-item');c.append(node('strong',toMoney(r.cents)+' · '+r.method),node('p',[r.date,r.note].filter(Boolean).join(' · ')),btn('Excluir registro incorreto',action(async()=>{if(!confirm('Remover este registro interno? Isso não estorna valores.'))return;const now=requireProject(),op=opsFields(now);op.receipts=op.receipts.filter(x=>x.id!==r.id);await save(now,operationPatch(now,op))})));return c}));renderScenes(p,o)}
-function renderScenes(p,o){const root=$('#scene-list');root.replaceChildren();for(const[s,i]of o.scenes.map((s,i)=>[s,i])){const c=node('div',undefined,'ops-item'),title=node('strong','Cena '+(i+1)),form=node('form');for(const[k,label,type,max]of [['title','Título','text',160],['seconds','Duração (segundos)','number',60],['visual','Direção visual','textarea',4000],['speech','Fala / narração','textarea',1000],['speaker','Quem fala (opcional)','text',100],['camera','Câmera e movimento','text',300],['status','Etapa','select',0]]){const l=node('label',label),field=node(type==='textarea'?'textarea':type==='select'?'select':'input');field.name=k;if(type==='select'){for(const v of ['Planejada','Gerada','Revisar','Aprovada'])option(field,v)}else if(type==='number'){field.type='number';field.min=1;field.max=max;field.required=true}else{field.maxLength=max;if(type==='textarea')field.rows=2}field.value=s[k]||'';l.append(field);form.append(l);if(k==='visual'||k==='speech')addVoiceControl(field,l)}const advanced=node('details',undefined,'editor-section');advanced.append(node('summary','Ferramentas IA e continuidade'));const tl=node('label','Ferramenta de vídeo'),ts=node('select');ts.name='tool';option(ts,'auto','Sugestão automática');for(const[k,v]of Object.entries(avTools))option(ts,k,v.name);ts.value=s.tool;tl.append(ts);advanced.append(tl);const al=node('label','Áudio'),as=node('select');as.name='audioMode';for(const[k,v]of [['auto','Conforme roteiro'],['silent','Silêncio absoluto'],['speech','Fala exata'],['music-later','Trilha na edição']])option(as,k,v);as.value=s.audioMode;al.append(as);advanced.append(al);for(const[k,label,max]of [['referenceNote','Imagem inicial / referência autorizada',500],['endFrame','Último frame / continuidade da próxima cena',500],['variant','Versão escolhida',120]]){const l=node('label',label),field=node('textarea');field.name=k;field.maxLength=max;field.rows=2;field.value=s[k]||'';l.append(field);advanced.append(l)}form.append(advanced);const submit=node('button','Salvar cena','button outline');form.append(submit);form.onsubmit=action(async()=>{const now=requireProject(),op=opsFields(now),updated={...s,...Object.fromEntries(new FormData(form)),seconds:Number(form.elements.seconds.value)};op.scenes=op.scenes.map(x=>x.id===s.id?updated:x);await save(now,operationPatch(now,opsFields({operations:op})))});const prompts=node('details',undefined,'editor-section av-prompts');prompts.append(node('summary','Preparar imagem e vídeo'));const guide=node('p'),warn=node('p',undefined,'av-warning'),out=node('textarea');out.rows=6;out.readOnly=true;out.setAttribute('aria-label','Prompt audiovisual');const toolLink=node('a','Abrir ferramenta','button outline');toolLink.target='_blank';toolLink.rel='noopener noreferrer';let currentMode='video',last='';function refresh(){const current={...s,...Object.fromEntries(new FormData(form)),seconds:Number(form.elements.seconds.value)};const v=videoPrompt(p,current),profile=avTools[v.tool];last=currentMode==='image'?imagePrompt(p,current):v.text;out.value=last;copyPrepared.disabled=currentMode==='video'&&!v.ready;out.placeholder=currentMode==='video'&&v.overflow?'Divida ou simplifique a cena para liberar um prompt dentro do limite.':'';guide.textContent=currentMode==='image'?'Imagem inicial: use ChatGPT ou Gemini, com referências autorizadas.':profile.name+' · '+profile.seconds+' s'+(profile.chars?' · '+v.count+' / '+profile.chars+' caracteres':' · '+v.count+' caracteres')+'. '+profile.help;warn.textContent=currentMode==='image'?'':v.warnings.join(' ');toolLink.href=currentMode==='image'?'https://chatgpt.com/':profile.url||'#';toolLink.hidden=currentMode==='video'&&!profile.url;toolLink.textContent=currentMode==='image'?'Abrir ChatGPT': 'Abrir '+profile.name;return v}const prepare=btn('Prompt de imagem',()=>{currentMode='image';refresh()}),animate=btn('Prompt de vídeo',()=>{currentMode='video';refresh()}),copyPrepared=btn('Copiar prompt preparado',async()=>{const v=refresh();if(currentMode==='video'&&!v.ready){msg('Revise os avisos do prompt antes de copiar.');return}if(!confirm('Confira se o prompt não contém dados privados nem referências sem autorização. Copiar para uso externo?'))return;try{await navigator.clipboard.writeText(last);msg('Prompt preparado copiado. Nenhuma IA externa foi acionada.')}catch{download('lumevia-prompt.txt',last,'text/plain');msg('Prompt exportado.')}});form.addEventListener('input',()=>{if(prompts.open)refresh()});prompts.addEventListener('toggle',()=>{if(prompts.open)refresh()});const quickTool=node('select');quickTool.setAttribute('aria-label','Ferramenta para gerar vídeo');for(const k of ['auto',...Object.keys(avTools)])option(quickTool,k,k==='auto'?'Sugestão automática':avTools[k].name);quickTool.value=ts.value;quickTool.onchange=()=>{ts.value=quickTool.value;refresh()};ts.addEventListener('change',()=>{quickTool.value=ts.value;refresh()});prompts.append(node('p','1. Prepare a imagem inicial. 2. Escolha o gerador. 3. Copie o prompt e importe a referência. 4. Envie o vídeo e o último quadro.'),quickTool,prepare,animate,guide,warn,out,copyPrepared,toolLink);const del=btn('Remover cena',action(async()=>{if(!confirm('Remover esta cena?'))return;const now=requireProject(),op=opsFields(now);op.scenes=op.scenes.filter(x=>x.id!==s.id);await save(now,operationPatch(now,op))}));c.append(title,form,prompts,del);if(!demo){const media=node('a','Arquivos desta cena','button outline');media.href='/studio/scene-media.html?project='+encodeURIComponent(p.id)+'&scene='+encodeURIComponent(s.id);c.append(media)}root.append(c);prompts.open=true;refresh()}}
+function sceneField(name, label, value, options) {
+  const wrapper = node('label', label);
+  const input = node(options.values ? 'select' : options.multiline ? 'textarea' : 'input');
+  input.name = name;
+  if (options.values) {
+    for (const [key, title] of options.values) option(input, key, title);
+  } else if (options.number) {
+    input.type = 'number';
+    input.min = 1;
+    input.max = options.max;
+    input.required = true;
+  } else {
+    input.maxLength = options.max;
+    if (options.multiline) input.rows = 2;
+  }
+  input.value = value ?? '';
+  wrapper.append(input);
+  return wrapper;
+}
+
+function choiceCards(name, legend, profiles, selected) {
+  const group = node('fieldset', undefined, 'av-choice');
+  group.append(node('legend', legend));
+  const grid = node('div', undefined, 'av-choice-grid');
+  for (const [key, profile] of Object.entries(profiles)) {
+    const card = node('label', undefined, 'av-card');
+    const radio = node('input');
+    radio.type = 'radio';
+    radio.name = name;
+    radio.value = key;
+    radio.checked = key === selected;
+    const content = node('span', undefined, 'av-card-content');
+    content.append(node('strong', profile.name), node('small', profile.focus));
+    card.append(radio, content);
+    grid.append(card);
+  }
+  group.append(grid);
+  return group;
+}
+
+function toolLink(label, href, className = 'button outline') {
+  const link = node('a', label, className);
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+async function copyPrompt(out, status) {
+  if (!out.value) return;
+  try {
+    await navigator.clipboard.writeText(out.value);
+    status.textContent = 'Copiado.';
+  } catch {
+    out.focus();
+    out.select();
+    status.textContent = 'Texto selecionado. Use Copiar no seu dispositivo.';
+  }
+}
+
+function promptPanel(mode, profiles, selection) {
+  const label = mode === 'imageTool' ? 'imagem' : 'vídeo';
+  const section = node('section', undefined, 'av-panel');
+  const guide = node('p', undefined, 'av-guide');
+  const warning = node('p', undefined, 'av-warning');
+  const status = node('p', undefined, 'av-copy-status');
+  status.setAttribute('role', 'status');
+
+  const out = node('textarea');
+  out.rows = 6;
+  out.readOnly = true;
+  out.setAttribute('aria-label', 'Prompt de ' + label);
+  const copy = btn('Copiar prompt de ' + label, () => copyPrompt(out, status));
+  const open = toolLink('Abrir gerador', '#');
+  const docs = toolLink('Guia da ferramenta', '#', 'av-docs');
+  const actions = node('div', undefined, 'av-actions');
+  actions.append(copy, open, docs);
+
+  section.append(
+    node('h4', mode === 'imageTool' ? 'Imagem inicial' : 'Vídeo da cena'),
+    choiceCards(mode, 'IA de ' + label, profiles, selection),
+    guide, warning, out, actions, status
+  );
+
+  function update(profile, result) {
+    if (out.value !== result.text) status.textContent = '';
+    out.value = result.text;
+    out.placeholder = result.overflow ? 'Divida ou simplifique a cena para liberar o prompt.' : '';
+    copy.disabled = !result.text || result.ready === false;
+    guide.textContent = [profile.name, profile.help, result.limit && result.count + '/' + result.limit + ' caracteres.', ...result.notes].filter(Boolean).join(' ');
+    warning.textContent = result.warnings.join(' ');
+    warning.hidden = !warning.textContent;
+    open.hidden = !profile.url || profile.url === profile.source;
+    if (!open.hidden) open.href = profile.url;
+    docs.hidden = !profile.source;
+    if (!docs.hidden) docs.href = profile.source;
+  }
+  return { section, update };
+}
+
+function mediaLink(project, scene, label) {
+  const link = node('a', label, 'button outline');
+  const query = new URLSearchParams({ project: project.id, scene: scene.id });
+  link.href = '/studio/scene-media.html?' + query;
+  return link;
+}
+
+function renderScenes(p, o) {
+  const root = $('#scene-list');
+  root.replaceChildren();
+  for (const [i, scene] of o.scenes.entries()) {
+    const previous = o.scenes[i - 1];
+    const card = node('article', undefined, 'ops-item');
+    const form = node('form');
+    const sceneFields = [
+      ['title', 'Título', { max: 160 }],
+      ['seconds', 'Duração (segundos)', { number: true, max: 60 }],
+      ['visual', 'Direção visual', { multiline: true, max: 4000 }],
+      ['speech', 'Fala / narração', { multiline: true, max: 1000 }],
+      ['speaker', 'Quem fala (opcional)', { max: 100 }],
+      ['camera', 'Câmera e movimento', { max: 300 }],
+      ['status', 'Etapa', { values: ['Planejada', 'Gerada', 'Revisar', 'Aprovada'].map(s => [s, s]) }]
+    ];
+    for (const [name, label, options] of sceneFields) {
+      const wrapper = sceneField(name, label, scene[name], options);
+      form.append(wrapper);
+      if (name === 'visual' || name === 'speech') addVoiceControl(wrapper.querySelector('textarea'), wrapper);
+    }
+
+    const advanced = node('details', undefined, 'editor-section');
+    advanced.append(
+      node('summary', 'Áudio e continuidade'),
+      choiceCards('connection', 'Ligação com a cena anterior', {
+        new: { name: 'Novo plano', focus: 'Mantém referências do projeto' },
+        previous: { name: 'Continuação direta', focus: 'Começa no último quadro anterior' }
+      }, scene.connection),
+      sceneField('audioMode', 'Áudio', scene.audioMode, { values: [
+        ['auto', 'Conforme roteiro'], ['silent', 'Silêncio absoluto'], ['speech', 'Fala exata'],
+        ['music-later', 'Trilha na edição'], ['voice-later', 'Voz na edição']
+      ] }),
+      sceneField('initialComposition', 'Composição e pose do quadro inicial', scene.initialComposition, { multiline: true, max: 800 }),
+      sceneField('referenceNote', 'Imagem inicial e função das referências', scene.referenceNote, { multiline: true, max: 500 }),
+      sceneField('endFrame', 'Estado no último quadro', scene.endFrame, { multiline: true, max: 500 }),
+      sceneField('changes', 'Mudanças autorizadas nesta cena', scene.changes, { multiline: true, max: 800 }),
+      sceneField('variant', 'Versão escolhida', scene.variant, { multiline: true, max: 120 })
+    );
+
+    const priorLink = !demo && previous ? mediaLink(p, previous, 'Arquivos da cena anterior') : null;
+    if (priorLink) advanced.append(priorLink);
+    form.append(advanced);
+
+    const prompts = node('details', undefined, 'editor-section av-prompts');
+    prompts.append(node('summary', 'Preparar imagem e vídeo'));
+    prompts.open = true;
+    const image = promptPanel('imageTool', imageTools, scene.imageTool);
+    const video = promptPanel('tool', { auto: { name: 'Automática', focus: 'Sugestão para a cena' }, ...avTools }, scene.tool);
+    const promptGrid = node('div', undefined, 'av-panel-grid');
+    promptGrid.append(image.section, video.section);
+    prompts.append(promptGrid);
+
+    const voice = node('div', undefined, 'av-panel');
+    const voiceText = node('textarea');
+    voiceText.rows = 2;
+    voiceText.readOnly = true;
+    voiceText.setAttribute('aria-label', 'Texto da voz na edição');
+    const voiceStatus = node('p', undefined, 'av-copy-status');
+    voiceStatus.setAttribute('role', 'status');
+    voice.append(node('h4', 'Voz na edição'), voiceText, btn('Copiar fala para edição', () => copyPrompt(voiceText, voiceStatus)), voiceStatus);
+    prompts.append(voice);
+    form.append(prompts);
+
+    const review = node('details', undefined, 'editor-section');
+    const list = node('ul', undefined, 'av-review');
+    list.append(...reviewPoints.map(point => node('li', point)));
+    review.append(node('summary', 'Conferir continuidade antes de aprovar'), list);
+    form.append(review);
+
+    function currentScene() {
+      const draft = Object.fromEntries(new FormData(form));
+      return { ...scene, ...draft, seconds: Number(draft.seconds) };
+    }
+
+    function refresh() {
+      const current = currentScene();
+      const result = videoPrompt(p, current, previous);
+      image.update(imageTools[current.imageTool], {
+        text: imagePrompt(p, current, previous),
+        warnings: [],
+        notes: result.continuity
+      });
+      video.update(avTools[result.tool], result);
+      if (priorLink) priorLink.hidden = current.connection !== 'previous';
+      voice.hidden = current.audioMode !== 'voice-later' || !current.speech.trim();
+      if (voiceText.value !== current.speech) voiceStatus.textContent = '';
+      voiceText.value = current.speech;
+    }
+
+    form.addEventListener('input', refresh);
+    const submit = node('button', 'Salvar cena', 'button outline');
+    const del = btn('Remover cena', action(async () => {
+      if (!confirm('Remover esta cena?')) return;
+      const now = requireProject(), op = opsFields(now);
+      op.scenes = op.scenes.filter(s => s.id !== scene.id);
+      await save(now, operationPatch(now, op));
+    }));
+    const actions = node('div', undefined, 'av-actions');
+    actions.append(submit);
+    if (!demo) actions.append(mediaLink(p, scene, 'Arquivos desta cena'));
+    actions.append(del);
+    form.append(actions);
+    form.onsubmit = action(async () => {
+      const now = requireProject(), op = opsFields(now);
+      const updated = currentScene();
+      op.scenes = op.scenes.map(s => s.id === scene.id ? updated : s);
+      await save(now, operationPatch(now, opsFields({ operations: op })));
+    });
+    card.append(node('strong', 'Cena ' + (i + 1)), form);
+    root.append(card);
+    refresh();
+  }
+}
 function renderContacts(){const root=$('#contacts');root.replaceChildren();for(const c of contacts){const row=node('div',undefined,'ops-item');row.append(node('strong',c.name+' · '+c.type),node('p',c.channel||''),node('p',c.note||''),btn('Editar',()=>{for(const[k,v]of Object.entries(c))if($('#contact-form').elements.namedItem(k))$('#contact-form').elements.namedItem(k).value=v}));root.append(row)}}
 function renderTemplates(){const root=$('#templates');root.replaceChildren();for(const t of templates){const row=node('div',undefined,'ops-item');row.append(node('strong',t.name),node('p',t.product+' · '+(t.sceneBlueprint?.length||0)+' cenas'),btn('Criar projeto com modelo',action(async()=>{const p=projectFromTemplate(t,newId());await save(p,p);tab('projects')})));root.append(row)}if(!templates.length)root.append(node('p','Salve um modelo a partir de um projeto.'))}
 function render(){renderMetrics();renderList();renderDetail();renderContacts();renderTemplates()}
