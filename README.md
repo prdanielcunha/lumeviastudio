@@ -4,6 +4,6 @@ Projeto separado, vitrine e motor de gesto com vídeo, editor local e painel Fir
 ## Local
 Node 22: npm test; npm start. Vitrine /, demo /c/demo/, editor local /local-studio/. /studio/ é o painel online, exige Firebase configurado. Dados locais são fictícios. Não versionar dados reais.
 ## Deploy
-Ver docs/DEPLOY.md. Workflow manual Firebase no projeto separado, sem autorização de faturamento. Regras Firestore precisam ser implantadas separadamente e testadas antes de receber dados. O repositório público não é depósito de mídias privadas; produção precisa de fluxo seguro de mídia. Arte e varinha de alta resolução do dossiê ainda devem ser adicionadas (public/assets/invite.webp e wand.png). A demo sem esses arquivos usa fallback visual.
+Ver docs/DEPLOY.md. Workflow manual Firebase no projeto separado, sem autorização de faturamento. Regras Firestore precisam ser implantadas separadamente e testadas antes de receber dados. O repositório público não é depósito de mídias privadas; produção precisa de fluxo seguro de mídia. Logo e arte/varinha de demonstração originais foram incluídas em public/assets/. Dados fictícios. Ainda falta um filme autoral de exemplo e aceite físico.
 ## Aceite
 Teste físico iPhone/WhatsApp/Android, filme real, estética, segurança, cotas, privacidade e direitos de mídia pendentes. Sem integração paga de geração IA, assinatura, checkout ou automação comercial.
