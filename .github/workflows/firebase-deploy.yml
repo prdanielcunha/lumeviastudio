@@ -5,6 +5,7 @@ on:
     paths:
       - 'public/**'
       - 'firebase.json'
+      - 'firebase.api.json'
       - '.firebaserc'
       - 'scripts/release-guard.mjs'
       - '.github/workflows/firebase-deploy.yml'
@@ -43,7 +44,6 @@ jobs:
       contents: read
       id-token: write
     env:
-      API_ENABLED: ${{ vars.LUMEVIA_API_ENABLED }}
       PROJECT: millionsnest
       SITE: mn-lumevia-555464791734
       # Dedicated identity, not the ecosystem-wide deployer.
@@ -67,9 +67,8 @@ jobs:
       - name: Deploy only Lumévia Hosting
         run: |
           set -euo pipefail
-          CONFIG=firebase.json
-          if [[ "$API_ENABLED" == true ]]; then CONFIG=firebase.api.json; fi
-          npx --no-install firebase deploy --only hosting:lumevia --config "$CONFIG" --project millionsnest --non-interactive
+          curl --retry 3 --fail --silent --show-error https://lumevia-api-555464791734.us-central1.run.app/api/healthz | jq -e '.ok==true and .service=="lumevia-api"'
+          npx --no-install firebase deploy --only hosting:lumevia --config firebase.api.json --project millionsnest --non-interactive
       - name: Verify live artifact
         run: |
           set -euo pipefail
@@ -77,4 +76,7 @@ jobs:
             curl --retry 3 --fail --silent --show-error "https://$SITE.web.app$path" >/dev/null
           done
           curl --fail --silent --show-error "https://$SITE.web.app/foundation.js" | grep -F "databaseId:'lumevia'"
+          curl --retry 3 --fail --silent --show-error "https://$SITE.web.app/api/healthz" | jq -e '.ok==true and .service=="lumevia-api"'
+          curl --retry 3 --fail --silent --show-error https://lumevia.millionsnest.com/api/healthz | jq -e '.ok==true and .service=="lumevia-api"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' https://lumevia.millionsnest.com/api/studio/projects)" = 401
           echo "LUMEVIA_HOSTING=https://$SITE.web.app"
