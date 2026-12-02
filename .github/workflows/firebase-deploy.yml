@@ -68,11 +68,19 @@ jobs:
         run: |
           set -euo pipefail
           curl --retry 3 --fail --silent --show-error https://lumevia-api-555464791734.us-central1.run.app/api/healthz | jq -e '.ok==true and .service=="lumevia-api"'
-          npx --no-install firebase deploy --only hosting:lumevia --config firebase.api.json --project millionsnest --non-interactive
+          for attempt in 1 2 3; do
+            if npx --no-install firebase deploy --only hosting:lumevia --config firebase.api.json --project millionsnest --non-interactive > /tmp/lumevia-deploy.log 2>&1; then
+              cat /tmp/lumevia-deploy.log
+              break
+            fi
+            cat /tmp/lumevia-deploy.log
+            if [[ "$attempt" == 3 ]] || ! grep -Eq 'HTTP Error: (429|500|502|503|504)(,| |$)' /tmp/lumevia-deploy.log; then exit 1; fi
+            sleep $((attempt * 15))
+          done
       - name: Verify live artifact
         run: |
           set -euo pipefail
-          for path in / /c/demo/ /experiencias/ /studio/ /studio/operations.html /studio/media.html /review/ /foundation.js /marketing.css /assets/brand-symbol.webp; do
+          for path in / /c/demo/ /experiencias/ /studio/ /studio/operations.html /studio/media.html /studio/scene-media.html /criar/ /review/ /foundation.js /marketing.css /assets/brand-symbol.webp; do
             curl --retry 3 --fail --silent --show-error "https://$SITE.web.app$path" >/dev/null
           done
           curl --fail --silent --show-error "https://$SITE.web.app/foundation.js" | grep -F "databaseId:'lumevia'"
