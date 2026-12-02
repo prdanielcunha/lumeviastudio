@@ -43,6 +43,7 @@ jobs:
       contents: read
       id-token: write
     env:
+      API_ENABLED: ${{ vars.LUMEVIA_API_ENABLED }}
       PROJECT: millionsnest
       SITE: mn-lumevia-555464791734
       # Dedicated identity, not the ecosystem-wide deployer.
@@ -64,7 +65,11 @@ jobs:
           workload_identity_provider: ${{ env.PROVIDER }}
           service_account: ${{ env.DEPLOYER }}
       - name: Deploy only Lumévia Hosting
-        run: npx --no-install firebase deploy --only hosting:lumevia --config firebase.json --project millionsnest --non-interactive
+        run: |
+          set -euo pipefail
+          CONFIG=firebase.json
+          if [[ "$API_ENABLED" == true ]]; then CONFIG=firebase.api.json; fi
+          npx --no-install firebase deploy --only hosting:lumevia --config "$CONFIG" --project millionsnest --non-interactive
       - name: Verify live artifact
         run: |
           set -euo pipefail

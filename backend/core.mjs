@@ -1,0 +1,11 @@
+import{randomUUID}from'node:crypto';
+export const PROJECT='millionsnest',DB='lumevia',BUCKET='mn-lumevia-private-555464791734',MAX=20*1024*1024;
+export class HttpError extends Error{constructor(status,message){super(message);this.status=status}}
+export function settings(env){if(env.FIREBASE_PROJECT_ID!==PROJECT||env.LUMEVIA_DATABASE_ID!==DB)throw Error('Runtime target rejected');if(env.LUMEVIA_ENABLE_MEDIA==='true'&&env.LUMEVIA_BUCKET!==BUCKET)throw Error('Bucket rejected');return {media:env.LUMEVIA_ENABLE_MEDIA==='true'}}
+export function uid(v){if(typeof v!=='string'||!v||v.length>128||v.includes('/')||v==='.'||v==='..')throw new HttpError(400,'UID inválido.');return v}
+export function id(v){if(typeof v!=='string'||!(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v)))throw new HttpError(400,'Identificador inválido.');return v}
+const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+export function projection(p,u){return {id:id(p.id),productId:'lumevia',ownerType:'person',ownerUid:uid(u),title:str(p.product,100)||'Convite personalizado',status:str(p.status,40),due:str(p.operations?.due,10),updatedAt:new Date().toISOString()}}
+export function publicOrder(p){return {id:p.id,title:str(p.title,100),status:str(p.status,40),due:str(p.due,10)}}
+export function assetRecord(projectId,bytes,declared){id(projectId);if(!bytes.length||bytes.length>MAX)throw new HttpError(413,'Limite de 20 MiB.');const a=(s,e)=>bytes.subarray(s,e).toString('ascii');let mime='';if(bytes.length>=12&&a(4,8)==='ftyp')mime='video/mp4';else if(bytes.length>=12&&a(0,4)==='RIFF'&&a(8,12)==='WEBP')mime='image/webp';else if(bytes.length>=8&&bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))mime='image/png';else if(bytes[0]===255&&bytes[1]===216&&bytes[2]===255)mime='image/jpeg';else if(a(0,3)==='ID3'||(bytes[0]===255&&(bytes[1]&224)===224))mime='audio/mpeg';if(!mime||mime!==declared)throw new HttpError(415,'Formato inválido.');const key=randomUUID();return {id:key,projectId,mime,bytes:bytes.length,object:'projects/'+projectId+'/'+key,createdAt:new Date().toISOString()}}
+export const assetView=a=>({id:a.id,projectId:a.projectId,mime:a.mime,bytes:a.bytes,createdAt:a.createdAt});

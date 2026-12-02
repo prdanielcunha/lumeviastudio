@@ -9,3 +9,4 @@ Central de operações P2 inicial: gestão de briefing, prazo, roteiro, revisõe
 Prévia externa com feedback privado e validade; controle de qualidade de MP4 local. Integração IA externa e renderização/armazenamento cloud continuam pendentes de credenciais e decisão de custo.
 Máscara personalizada e trilha de áudio configuráveis; importação local e URLs HTTPS no editor cloud. Testes físicos de transição e som continuam obrigatórios.
 Infraestrutura oficial compartilhada: consultar docs/DEPLOY.md. Banco nomeado exclusivo, Hosting target e WIF próprios; integração comercial via API ainda pendente.
+API inicial, conta pessoal e cofre privado: implementação em código; dependem de IAM, banco nomeado e Cloud Run reais. Checkout, mídia pública, sincronização Hub, SSO e testes reais pendentes.
