@@ -5,3 +5,4 @@ P2: biblioteca baú/livro/envelope, controle visual por camadas, integração de
 P3: assinatura, white label, expansão. Não marcar como entregue por existir planejamento.
 O código de fundação está no GitHub; ambiente de nuvem e domínio dependem de credenciais separadas. Não ativar cobrança sem aprovação específica.
 Implementação P1 inicial: presets de gesto, módulos de abertura, parâmetros de âncora, escala, rotação, luz e partículas, biblioteca de demonstração, armazenamento local de mídia e CSV. Livro ainda não vira páginas; arte/MP4 exclusivos e transição real pendentes.
+Central de operações P2 inicial: gestão de briefing, prazo, roteiro, revisões, contatos, modelos e recebimentos declarados. Sem API IA, cobrança ou aprovação externa. Publicação exige checklist e autorização da equipe.

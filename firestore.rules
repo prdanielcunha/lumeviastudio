@@ -23,6 +23,8 @@ service cloud.firestore {
   }
   match /admins/{uid} { allow get: if request.auth != null && request.auth.uid == uid; allow list, write: if false; }
   match /projects/{id} { allow read, write: if isAdmin(); }
+  match /contacts/{id} { allow read, write: if isAdmin(); }
+  match /templates/{id} { allow read, write: if isAdmin(); }
   match /invites/{id} {
    allow get: if isAdmin() || (resource.data.published == true && resource.data.expiresAt > request.time);
    allow list: if isAdmin();
