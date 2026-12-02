@@ -1,4 +1,5 @@
+import {normalizeEffect} from './effects.js';
 export const newId=()=>crypto.randomUUID();
 export function validMedia(value){if(!value)return true;if(typeof value!=='string'||value.length>2000)return false;if(/^\/assets\/[a-zA-Z0-9_./-]+$/.test(value)&&!value.includes('..'))return true;try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}}
-export function publicFields(p){const out={};for(const k of ['name','age','date','venue','address','gifts','dress','color','video','art','wand'])out[k]=String(p[k]??'');for(const k of ['video','art','wand'])if(!validMedia(out[k]))throw Error('Mídia inválida');out.threshold=Math.min(.9,Math.max(.1,Number(p.threshold)||.65));return out}
+export function publicFields(p){const out={};for(const k of ['name','age','date','venue','address','gifts','dress','color','video','art','wand','effectVideo'])out[k]=String(p[k]??'');for(const k of ['video','art','wand','effectVideo'])if(!validMedia(out[k]))throw Error('Mídia inválida');out.threshold=Math.min(.9,Math.max(.1,Number(p.threshold)||.65));return {...out,...normalizeEffect(p)}}
 export function validId(id){return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)}

@@ -7,3 +7,5 @@ Node 22: npm test; npm start. Vitrine /, demo /c/demo/, editor local /local-stud
 Ver docs/DEPLOY.md. Workflow manual Firebase no projeto separado, sem autorização de faturamento. Regras Firestore precisam ser implantadas separadamente e testadas antes de receber dados. O repositório público não é depósito de mídias privadas; produção precisa de fluxo seguro de mídia. Logo e arte/varinha de demonstração originais foram incluídas em public/assets/. Dados fictícios. Ainda falta um filme autoral de exemplo e aceite físico.
 ## Aceite
 Teste físico iPhone/WhatsApp/Android, filme real, estética, segurança, cotas, privacidade e direitos de mídia pendentes. Sem integração paga de geração IA, assinatura, checkout ou automação comercial.
+## Biblioteca e composição
+Seis presets técnicos em /experiencias/: varinha, lanterna, pincel, baú, livro e envelope. Os módulos de abertura aceitam objeto e MP4 de animação próprios; protótipos não equivalem a arte premium aprovada. Editor local guarda mídia em IndexedDB e metadados em localStorage; backup JSON não contém mídia. Painel online permite copiar link e exportar RSVP CSV após configuração Firebase.
