@@ -71,6 +71,15 @@
             "value": "no-referrer"
           }
         ]
+      },
+      {
+        "source": "/studio/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
       }
     ],
     "rewrites": [
@@ -78,19 +87,13 @@
         "source": "/c/**",
         "destination": "/c/index.html"
       }
-    ]
+    ],
+    "target": "lumevia"
   },
-  "firestore": {
-    "rules": "firestore.rules"
-  },
-  "emulators": {
-    "firestore": {
-      "host": "127.0.0.1",
-      "port": 8080
-    },
-    "ui": {
-      "enabled": false
-    },
-    "singleProjectMode": true
-  }
+  "firestore": [
+    {
+      "database": "lumevia",
+      "rules": "firestore.rules"
+    }
+  ]
 }

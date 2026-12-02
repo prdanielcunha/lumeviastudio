@@ -8,3 +8,4 @@ Implementação P1 inicial: presets de gesto, módulos de abertura, parâmetros 
 Central de operações P2 inicial: gestão de briefing, prazo, roteiro, revisões, contatos, modelos e recebimentos declarados. Sem API IA, cobrança ou aprovação externa. Publicação exige checklist e autorização da equipe.
 Prévia externa com feedback privado e validade; controle de qualidade de MP4 local. Integração IA externa e renderização/armazenamento cloud continuam pendentes de credenciais e decisão de custo.
 Máscara personalizada e trilha de áudio configuráveis; importação local e URLs HTTPS no editor cloud. Testes físicos de transição e som continuam obrigatórios.
+Infraestrutura oficial compartilhada: consultar docs/DEPLOY.md. Banco nomeado exclusivo, Hosting target e WIF próprios; integração comercial via API ainda pendente.

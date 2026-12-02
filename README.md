@@ -10,3 +10,5 @@ Teste físico iPhone/WhatsApp/Android, filme real, estética, segurança, cotas,
 ## Biblioteca e composição
 Seis presets técnicos em /experiencias/: varinha, lanterna, pincel, baú, livro e envelope. Os módulos de abertura aceitam objeto e MP4 de animação próprios; protótipos não equivalem a arte premium aprovada. Editor local guarda mídia em IndexedDB e metadados em localStorage; backup JSON não contém mídia. Painel online permite copiar link e exportar RSVP CSV após configuração Firebase.
 Central de produção: /studio/operations.html (autenticação Firebase ou demonstração fictícia local). Ver docs/OPERATIONS.md.
+## Fundação MillionsNest
+Projeto compartilhado `millionsnest`; banco nomeado `lumevia`; Hosting target `lumevia`. Ver docs/DEPLOY.md. Regras do banco padrão nunca são publicadas por este repositório.
