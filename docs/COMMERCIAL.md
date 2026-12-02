@@ -1,0 +1,5 @@
+# Vitrine comercial — redesign
+Objetivo: vender a proposta de valor por emoção, demonstração funcional e clareza; não expor um catálogo técnico como página inicial.
+Base: Dossiê Mestre v2.0, pp. 4, 6–7, 15, 17–19 e pranchas visuais. Oferta de lançamento ainda proposta; não anunciar desconto, escassez, clientes, depoimentos ou vídeos não existentes. A varinha usa ativos originais. Os demais efeitos são protótipos, não portfólio de trabalhos entregues.
+Fluxo: promessa → demonstração → benefícios → serviços antes/durante/depois → pacotes → processo → FAQ → briefing → Instagram. CTA no topo, hero, serviços, pacotes, faixa móvel e modal. O formulário apenas prepara e copia texto; não armazena leads nem envia mensagem automaticamente. Não coletar dados pessoais de crianças. WhatsApp depende de número comercial confirmado.
+Próximos ativos comerciais: filme autoral demonstrativo com direitos liberados, portfólio variado, fotos de clientes autorizadas e depoimentos reais; ativar atendimento, analytics consentido e preços apenas após aprovação. Testar conversão com tráfego real, não presumir retenção.
