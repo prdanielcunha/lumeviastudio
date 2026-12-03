@@ -203,7 +203,7 @@ input::placeholder{color:#b7b9b8}
   .occasion-inner a:nth-child(2n+1){padding-left:0}
   .occasion-inner a:nth-child(2n){border-right:0}
   .occasion-inner span{font-size:.73rem;line-height:1.35}
-  .showpiece,.collection{grid-template-columns:1fr}
+  .showpiece,.collection{grid-template-columns:minmax(0,1fr)}
   .showpiece h3{font-size:clamp(35px,10vw,53px)}
   .showpiece-copy{gap:11px;padding:22px 18px}
   .wide-only{display:none}
@@ -234,21 +234,21 @@ input::placeholder{color:#b7b9b8}
   @keyframes teaser-title-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 }
 #sopro-na-vitrine{scroll-margin-top:16px}
-.sopro-screen{position:relative;aspect-ratio:16/9;margin-bottom:54px}
+.sopro-screen{position:relative;aspect-ratio:16/9;margin-bottom:54px;min-width:0}
 .sopro-screen iframe{display:block;width:100%;height:calc(100% + 54px);border:0;background:#17212a;position:absolute;inset:0}
-.inline-film{position:relative;aspect-ratio:16/9;background:#101721}
-.inline-film video{display:block;width:100%;height:100%;object-fit:contain}
+.inline-film{position:relative;aspect-ratio:16/9;overflow:hidden;background:#101721}
+.inline-film video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 .inline-film .play-badge{cursor:pointer;color:var(--cream)}
 .inline-film .play-badge:hover{background:#efe6d6;color:#101721}
 .film-feedback{position:absolute;inset:0 0 auto;padding:8px 12px;background:#111a24ed;color:var(--cream);font-size:.8rem;pointer-events:none}
 .collection{grid-template-columns:repeat(2,minmax(0,1fr))}
 .constellation-showpiece{grid-template-columns:minmax(240px,340px) minmax(0,1fr);margin-top:30px}
-.constellation-screen{background:#080d16}
+.constellation-screen{min-width:0;background:#080d16}
 .constellation-screen iframe{display:block;width:100%;height:auto;aspect-ratio:512/910;border:0}
 @media(max-width:760px){
   .teaser-ending{right:auto;left:20px;top:13%;bottom:auto;padding:0}
   .teaser-ending strong{font-size:clamp(2.35rem,10vw,3.6rem)}
   .teaser-ending span{margin-top:4px}
-  .collection,.constellation-showpiece{grid-template-columns:1fr}
+  .collection,.constellation-showpiece{grid-template-columns:minmax(0,1fr)}
   .constellation-screen iframe{width:min(100%,340px);margin-inline:auto}
 }
