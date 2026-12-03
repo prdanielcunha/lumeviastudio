@@ -8,12 +8,19 @@ test('filme da Lia na vitrine e orçamento', async ({ page }) => {
   const train = page.locator('#lia-trem');
   await train.getByRole('button', { name: 'Assistir ao filme', exact: true }).click();
   await expect(train.locator('video')).toBeVisible();
-  await expect(train.locator('source')).toHaveAttribute('src', /o-trem-da-lia\.mp4\?v=3$/);
+  await expect(train.locator('video')).toHaveAttribute('src', /trem-lia-abertura\.mp4\?v=1$/);
   await expect(train.locator('video')).toHaveAttribute('playsinline', '');
   await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
 
-  await train.getByRole('button', { name: 'Revelar sem gesto' }).click();
+  const revealTrain = train.getByRole('button', { name: 'Revelar sem gesto' });
+  await expect(revealTrain).toBeHidden();
+  await expect(train.getByRole('button', { name: 'Pausar filme' })).toBeVisible({ timeout: 12000 });
+  await train.getByRole('button', { name: 'Pausar filme' }).click();
+  await expect(train.locator('video')).toHaveJSProperty('paused', true);
+  await train.getByRole('button', { name: 'Continuar filme' }).click();
+  await expect(revealTrain).toBeVisible({ timeout: 17000 });
+  await revealTrain.click();
   await expect(train.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
   await page.getByRole('link', { name: 'Quero o filme', exact: true }).click();
   await expect(page.getByLabel('Formato')).toHaveValue('filme');
@@ -35,6 +42,7 @@ test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
 });
 
 test('players na página, convite da Lia e constelação aprovada com três painéis', async ({ page }) => {
+  test.setTimeout(45000);
   await page.goto('/');
   await page.getByRole('link', { name: 'Experimentar um convite', exact: true }).click();
   await expect(page).toHaveURL(/#filme-trem$/);
@@ -44,7 +52,10 @@ test('players na página, convite da Lia e constelação aprovada com três pain
   await expect(sopro.getByRole('button', { name: 'Assistir ao filme' })).toBeVisible();
   await sopro.getByRole('button', { name: 'Assistir ao filme' }).click();
   await expect(sopro.locator('video')).toHaveAttribute('playsinline', '');
-  await sopro.getByRole('button', { name: 'Revelar sem gesto' }).click();
+  const revealSopro = sopro.getByRole('button', { name: 'Revelar sem gesto' });
+  await expect(revealSopro).toBeHidden();
+  await expect(sopro.locator('#smoke')).toBeVisible({ timeout: 15000 });
+  await revealSopro.click();
   await expect(sopro.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Assistir ao filme do casal' }).click();
@@ -55,10 +66,10 @@ test('players na página, convite da Lia e constelação aprovada com três pain
 
   const clara = page.locator('#constelacoes-na-vitrine clara-convite');
   await clara.getByRole('button', { name: 'Reproduzir abertura' }).click();
-  const skip = clara.getByRole('button', { name: 'Pular abertura', exact: true });
   const next = clara.locator('#next-star');
-  await expect(next.or(skip).filter({ visible: true })).toBeVisible();
-  if (await skip.isVisible()) await skip.click();
+  await expect(next).toBeHidden();
+  await expect(clara.getByRole('button', { name: 'Pausar filme' })).toBeVisible({ timeout: 12000 });
+  await expect(next).toBeVisible({ timeout: 15000 });
   for (const label of ['Acender a esfera', 'Acender primeira estrela', 'Acender segunda estrela']) {
     await clara.getByRole('button', { name: label, exact: true }).click();
   }
@@ -77,4 +88,21 @@ test('players na página, convite da Lia e constelação aprovada com três pain
   await page.getByRole('link', { name: 'Quero um convite de 15 anos' }).click();
   await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('quinze-anos');
   await expect(page.getByLabel('Formato')).toHaveValue('interativo');
+});
+
+test('uma abertura que falha mantém a capa e oferece nova tentativa', async ({ page }) => {
+  await page.route('**/*-abertura.mp4?v=1', route => route.abort());
+  await page.goto('/');
+
+  const lia = page.locator('#lia-trem');
+  await lia.getByRole('button', { name: 'Assistir ao filme' }).click();
+  await expect(lia.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
+  await expect(lia.locator('#opening-poster')).toBeVisible();
+  await expect(lia.getByRole('button', { name: 'Revelar sem gesto' })).toBeHidden();
+
+  const clara = page.locator('clara-convite');
+  await clara.getByRole('button', { name: 'Reproduzir abertura' }).click();
+  await expect(clara.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
+  await expect(clara.locator('#opening-poster')).toBeVisible();
+  await expect(clara.locator('#next-star')).toBeHidden();
 });

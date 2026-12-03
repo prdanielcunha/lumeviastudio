@@ -1,8 +1,8 @@
-import { mountLia } from './c/sopro-da-lia/convite.js?v=8';
+import { mountLia } from './c/sopro-da-lia/convite.js?v=9';
 
 const experience = document.createElement('template');
 experience.innerHTML = `<style>
-@import url('/c/sopro-da-lia/convite.css?v=10');
+@import url('/c/sopro-da-lia/convite.css?v=11');
 :host{display:block;color:var(--cream);font:16px/1.4 Manrope,system-ui,sans-serif;--gold:#e8cf9f;--ivory:#fff4de}
 .embedded{background:transparent}
 .scene{container-type:inline-size}
@@ -13,7 +13,7 @@ experience.innerHTML = `<style>
 .party.sweeping{animation:lia-type-in .45s ease-out both}
 @keyframes lia-veil-in{from{opacity:0}to{opacity:1}}
 @keyframes lia-type-in{from{opacity:.2}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){:host([data-film=trem]) #smoke:not([hidden]){animation:lia-veil-in .55s ease-out both}
+@media(prefers-reduced-motion:reduce){:host([data-film=trem]) #smoke:not([hidden]){animation:none}
 .party.sweeping{animation:none}}
 </style>
 <main class="lia-layout">
@@ -29,7 +29,10 @@ experience.innerHTML = `<style>
         </div>
       </div>
     </section>
-    <video id="film" class="frame" preload="none" playsinline aria-label="O elefantinho sopra a vela e a fumaça cobre a cena"><source type="video/mp4"></video>
+    <video id="film" class="frame" preload="none" playsinline aria-label="O elefantinho sopra a vela e a fumaça cobre a cena"></video>
+    <img id="opening-poster" class="frame" alt="">
+    <p id="playback-status" role="status" hidden></p>
+    <button type="button" id="pause-film" hidden>Pausar filme</button>
     <canvas id="smoke" class="frame" aria-hidden="true" hidden></canvas>
     <div id="hint" class="hint" hidden aria-hidden="true">
       <span class="hint-track"></span>
@@ -39,22 +42,21 @@ experience.innerHTML = `<style>
   <div id="actions" class="actions">
     <span>Evento fictício</span>
     <div>
-      <button type="button" id="skip">Revelar sem gesto</button>
+      <button type="button" id="skip" hidden>Revelar sem gesto</button>
       <button type="button" id="replay" hidden>Ver novamente</button>
     </div>
   </div>
-  <p id="playback-error" class="playback-error" hidden>O vídeo não iniciou. Use o botão de reprodução no próprio vídeo ou revele o convite pelo botão acima.</p>
   <p class="announcement" id="announcement" aria-live="polite"></p>
 </main>`;
 
 const films = {
   trem: {
-    src: '/assets/vitrine/o-trem-da-lia.mp4?v=3',
+    src: '/assets/vitrine/trem-lia-abertura.mp4?v=1',
     poster: '/assets/vitrine/partida-lia.webp',
     label: 'O Trem da Lia'
   },
   sopro: {
-    src: '/c/sopro-da-lia/media/sopro.mp4',
+    src: '/assets/vitrine/sopro-lia-abertura.mp4?v=1',
     poster: '/c/sopro-da-lia/media/capa.webp',
     label: 'O Sopro da Lia'
   }
@@ -66,11 +68,10 @@ for (const host of document.querySelectorAll('lia-convite')) {
   const root = host.attachShadow({ mode: 'open' });
   root.append(experience.content.cloneNode(true));
   const video = root.getElementById('film');
-  video.poster = details.poster;
+  root.getElementById('opening-poster').src = details.poster;
   video.setAttribute('aria-label', details.label);
-  video.querySelector('source').src = details.src;
   if (mode === 'trem') root.getElementById('garden').src = '/assets/vitrine/final-trem-lia.webp';
-  mountLia(root, mode);
+  mountLia(root, mode, details.src);
 }
 
 const storyButtons = [...document.querySelectorAll('[data-lia-story]')];
@@ -82,7 +83,7 @@ function selectStory(mode) {
     button.setAttribute('aria-pressed', selected);
     const panel = document.getElementById(button.getAttribute('aria-controls'));
     panel.hidden = !selected;
-    if (!selected) panel.querySelector('lia-convite').shadowRoot.querySelector('video').pause();
+    if (!selected) panel.querySelector('lia-convite').dispatchEvent(new Event('lumevia-pause'));
   }
   for (const caption of captions) caption.hidden = caption.dataset.liaCaption !== mode;
 }

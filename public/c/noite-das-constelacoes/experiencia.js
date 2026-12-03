@@ -1,10 +1,14 @@
+import { bindOpening } from "/reproducao-convite.js?v=1";
+
 const template = document.createElement('template');
-template.innerHTML = `<link rel="stylesheet" href="/c/noite-das-constelacoes/experiencia.css?v=1"><div class="experience">
+template.innerHTML = `<link rel="stylesheet" href="/c/noite-das-constelacoes/experiencia.css?v=2"><div class="experience">
 <p class="clara-brand">Lumévia Studio</p>
 <main class="stage" data-state="ready" data-stars="0" aria-label="Convite interativo Noite das Constelações">
   <img class="cover" src="/c/noite-das-constelacoes/media/constelacoes.png" alt="" width="512" height="910">
-  <video id="movie" class="movie" src="/c/noite-das-constelacoes/media/abertura.mp4" poster="/c/noite-das-constelacoes/primeiro.png" playsinline muted preload="none" aria-label="Abertura cinematográfica"></video>
-  <button id="skip" hidden>Pular abertura</button>
+  <video id="movie" class="movie"  playsinline muted preload="none" aria-label="Abertura cinematográfica"></video>
+  <img id="opening-poster" class="cover" src="/c/noite-das-constelacoes/primeiro.png" alt="">
+  <p id="playback-status" role="status" hidden></p>
+  <button id="pause-film" hidden>Pausar filme</button>
   <section id="start-layer" class="layer"><button class="primary" id="start">Reproduzir abertura</button></section>
 
   <div class="scene" aria-hidden="true" hidden>
@@ -104,8 +108,6 @@ function mountClara(host) {
   function setState(state) {
     stage.dataset.state = state;
     byId('start-layer').hidden = state !== 'ready';
-    byId('skip').hidden = state !== 'film';
-    movie.controls = embedded && state === 'film';
     byId('interaction').hidden = state !== 'gesture';
     byId('replay').hidden = state !== 'details';
     inviteMenu.hidden = state !== 'details';
@@ -144,31 +146,37 @@ function mountClara(host) {
   }
 
   function beginGesture() {
-    if (stage.dataset.state !== 'film') return;
-    if (!movie.ended) {
-      movie.pause();
-      movie.hidden = true;
-    }
+    byId('opening-poster').hidden = true;
     completed = -1;
     pointerId = null;
     setState('gesture');
     drawConstellation();
   }
 
-  async function play(restart = false) {
+  const opening = bindOpening(movie, {
+    source: '/assets/vitrine/clara-abertura.mp4?v=1',
+    onState(state, advanced) {
+      const initial = state === 'error';
+      byId('opening-poster').hidden = advanced && !initial;
+      byId('start').textContent = initial ? 'Tentar de novo' : 'Reproduzir abertura';
+      if (initial) setState('ready');
+      byId('pause-film').hidden = state !== 'playing' && state !== 'paused';
+      byId('pause-film').textContent = state === 'paused' ? 'Continuar filme' : 'Pausar filme';
+      const status = byId('playback-status');
+      status.textContent = state === 'loading' ? 'Carregando abertura…'
+        : initial ? 'A abertura não carregou. Toque para tentar de novo.' : '';
+      status.hidden = !status.textContent;
+    },
+    onFinish: beginGesture
+  });
+
+  function play() {
     completed = -1;
     pointerId = null;
     stage.dataset.stars = '0';
     movie.hidden = false;
     setState('film');
-    if (restart) movie.currentTime = 0;
-    try {
-      await movie.play();
-    } catch {
-      if (stage.dataset.state !== 'film') return;
-      if (movie.error) beginGesture();
-      else setState('ready');
-    }
+    opening.start();
   }
 
   function tracePointer(event) {
@@ -201,15 +209,9 @@ function mountClara(host) {
   }
 
   byId('next-star').addEventListener('click', connectNext);
-  byId('start').addEventListener('click', () => play());
-  byId('replay').addEventListener('click', () => play(true));
-  byId('skip').addEventListener('click', beginGesture);
-  movie.addEventListener('playing', () => {
-    host.dispatchEvent(new CustomEvent('lumevia-play', { bubbles: true, detail: movie }));
-  });
-  movie.addEventListener('ended', beginGesture);
-  movie.addEventListener('error', beginGesture);
-  if (!embedded) play();
+  byId('start').addEventListener('click', play);
+  byId('replay').addEventListener('click', play);
+  byId('pause-film').addEventListener('click', opening.toggle);
 }
 
 for (const host of document.querySelectorAll('clara-convite')) mountClara(host);
