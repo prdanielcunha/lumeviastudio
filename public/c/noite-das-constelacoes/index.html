@@ -232,6 +232,7 @@ inviteMenu.addEventListener('click', event => {
   const key = trigger.dataset.panel;
   byId('sheet-title').textContent = panelTitles[key];
   byId('sheet-content').replaceChildren(byId('panel-' + key).content.cloneNode(true));
+  if (embedded) window.frameElement?.scrollIntoView({ block: 'center' });
   information.showModal();
 });
 information.addEventListener('click', event => {
