@@ -6,3 +6,5 @@ html{scroll-behavior:auto;color-scheme:dark} .workspace{width:100%;min-width:0;o
 
 /* Keep focus usable at narrow widths without disabling user zoom. */
 .workspace input,.workspace textarea,.workspace select{touch-action:manipulation}.workspace .composer label,.workspace .essential-fields label{min-width:0}.workspace :focus-visible{outline-offset:3px}.workspace .composer{scroll-margin-block-start:16px}.workspace .editor-heading{scroll-margin-block-start:16px}
+
+.voice-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}.voice-controls .button{min-height:44px;padding:8px 12px;font-size:14px}.voice-controls span{flex-basis:100%;font-size:12px;color:#b9d7ee}.voice-preview{flex-basis:100%;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;background:#0b1425;border:1px solid #405572;border-radius:10px;padding:10px;color:#eef8ff}.voice-controls [hidden]{display:none!important}
