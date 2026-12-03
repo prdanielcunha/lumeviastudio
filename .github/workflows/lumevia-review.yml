@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   review:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -17,9 +17,11 @@ jobs:
           node-version: '22'
       - run: npm test
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test browser-tests/marketing.spec.mjs --project=chromium-desktop
-      - run: |
+      - id: browsers
+        run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test browser-tests/marketing.spec.mjs
+      - if: always() && steps.browsers.outcome == 'success'
+        run: |
           node server.mjs &
           node scripts/review-vitrine.mjs
       - uses: actions/upload-artifact@v4
