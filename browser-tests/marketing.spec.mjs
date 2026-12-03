@@ -40,7 +40,7 @@ test('portfólio, casamento e retorno dos convites oficiais ao orçamento', asyn
   const wedding = page.getByRole('dialog', { name: 'Helena & Tomás' });
   await expect(wedding.locator('video')).toHaveAttribute('src', /helena-e-tomas\.mp4$/);
   await wedding.getByRole('button', { name: 'Quero um convite assim' }).click();
-  await expect(page.getByLabel('Ocasião')).toHaveValue('casamento');
+  await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('casamento');
   await expect(page.getByLabel('Formato')).toHaveValue('filme');
   await page.getByRole('link', { name: 'Experimentar o convite da Clara' }).click();
   await page.getByRole('button', { name: 'Abrir convite', exact: true }).click();
@@ -51,12 +51,12 @@ test('portfólio, casamento e retorno dos convites oficiais ao orçamento', asyn
   await reveal.click();
   await expect(page.getByRole('heading', { name: 'Clara', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Pedir um convite assim' }).click();
-  await expect(page.getByLabel('Ocasião')).toHaveValue('quinze-anos');
+  await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('quinze-anos');
   await expect(page.getByLabel('Formato')).toHaveValue('interativo');
   await page.goto('/c/sopro-da-lia/');
   await page.getByRole('button', { name: 'Revelar sem gesto' }).click();
   await expect(page.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
   await page.getByRole('link', { name: 'Pedir um convite assim' }).click();
-  await expect(page.getByLabel('Ocasião')).toHaveValue('infantil');
+  await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('infantil');
   await expect(page.getByLabel('Formato')).toHaveValue('interativo');
 });
