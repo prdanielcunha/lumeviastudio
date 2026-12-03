@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>O Sopro da Lia · Lumévia Studio</title>
+<link rel="stylesheet" href="convite.css?v=9">
+<script defer src="convite.js?v=6"></script>
+</head>
+<body>
+<main>
+  <header><span class="marca">Lumévia <small>STUDIO</small></span><span class="edicao">Convite demonstrativo</span></header>
+  <section class="intro" aria-labelledby="title">
+    <div><p class="kicker">Um convite da Lumévia</p><h2 id="title">O Sopro <em>da Lia</em></h2></div>
+    <button type="button" class="gold" id="start">Assistir ao filme</button>
+  </section>
+  <div id="scene" class="scene">
+    <img class="frame" id="garden" src="media/jardim.webp" alt="">
+    <section class="party" id="party" aria-hidden="true" aria-labelledby="party-title">
+      <div class="party-copy">
+        <h1 id="party-title" tabindex="-1">Lia <em>faz 2</em></h1>
+        <div class="party-meta">
+          <p class="when"><time datetime="2027-05-22T15:00"><span class="date-long">22 de maio de 2027</span><span class="date-short">22 mai 2027</span><span class="date-dot" aria-hidden="true"></span> às 15h</time></p>
+          <p class="venue">Estação do Jardim</p>
+        </div>
+      </div>
+    </section>
+    <video id="film" class="frame" preload="none" playsinline poster="media/capa.webp" aria-label="O elefantinho sopra a vela e a fumaça cobre a cena"><source src="media/sopro.mp4" type="video/mp4"></video>
+    <canvas id="smoke" class="frame" aria-hidden="true" hidden></canvas>
+    <div id="hint" class="hint" hidden aria-hidden="true">
+      <span class="hint-track"></span>
+      <p>Passe o dedo para revelar</p>
+    </div>
+  </div>
+  <div id="actions" class="actions">
+    <span>Evento fictício</span>
+    <div>
+      <button type="button" id="skip">Revelar sem gesto</button>
+      <button type="button" id="replay" hidden>Ver novamente</button>
+    </div>
+  </div>
+  <p class="commercial"><a href="/?ocasiao=infantil&amp;formato=interativo#orcamento">Pedir um convite assim</a><a href="/#trabalhos">Voltar à vitrine</a></p>
+  <p id="playback-error" class="playback-error" hidden>O vídeo não iniciou. Use o botão de reprodução no próprio vídeo ou revele o convite pelo botão acima.</p>
+  <p class="announcement" id="announcement" aria-live="polite"></p>
+</main>
+</body>
+</html>
