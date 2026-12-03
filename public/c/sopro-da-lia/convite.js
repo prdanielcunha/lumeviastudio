@@ -1,10 +1,14 @@
-export function mountLia(root, mode) {
+import { bindOpening } from "/reproducao-convite.js?v=1";
+
+export function mountLia(root, mode, source = "/assets/vitrine/sopro-lia-abertura.mp4?v=1") {
   const film = root.querySelector('#film');
   const canvas = root.querySelector('#smoke');
   const ctx = canvas.getContext('2d');
   const scene = root.querySelector('#scene');
   const hint = root.querySelector('#hint');
-  const playbackError = root.querySelector('#playback-error');
+  const playbackStatus = root.querySelector('#playback-status');
+  const pause = root.querySelector('#pause-film');
+  const poster = root.querySelector('#opening-poster');
   const party = root.querySelector('#party');
   const skip = root.querySelector('#skip');
   const replay = root.querySelector('#replay');
@@ -17,7 +21,6 @@ export function mountLia(root, mode) {
   }
   const smokeCover = new Image();
   if (mode !== 'trem') smokeCover.src = '/c/sopro-da-lia/media/fumaca.webp';
-  let frameRequest;
 
   const grid = new Set();
   const strokes = [];
@@ -47,11 +50,10 @@ export function mountLia(root, mode) {
 
   function fitMask() {
     if (stage !== 'smoke' || !scene.clientWidth || !scene.clientHeight) return;
-    if (mode !== 'trem' && !smokeCover.naturalWidth) return;
     const scaleFactor = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(scene.clientWidth * scaleFactor);
     canvas.height = Math.round(scene.clientHeight * scaleFactor);
-    if (mode === 'trem') {
+    if (mode === 'trem' || !smokeCover.naturalWidth) {
       const veil = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
       veil.addColorStop(0, '#f6e5c5');
       veil.addColorStop(.62, '#f5d8acdb');
@@ -130,50 +132,26 @@ export function mountLia(root, mode) {
   new ResizeObserver(fitMask).observe(scene);
 
   function coverScene() {
-    if (stage !== 'playing') return;
     stage = 'smoke';
+    poster.hidden = true;
     canvas.hidden = false;
-    const showCover = () => {
-      if (stage !== 'smoke') return;
-      fitMask();
-      film.hidden = true;
-      hint.hidden = false;
-      announcement.textContent = mode === 'trem'
-        ? 'Passe o dedo para revelar o convite ou use Revelar sem gesto.'
-        : 'Passe o dedo sobre a fumaça ou use Revelar sem gesto.';
-    };
-    if (mode === 'trem') {
-      film.pause();
-      showCover();
-    } else if (smokeCover.complete) {
-      if (smokeCover.naturalWidth) showCover();
-      else reveal(true);
-    } else {
-      smokeCover.addEventListener('load', showCover, { once: true });
-    }
-  }
-
-  function stopFrameWatch() {
-    if (frameRequest != null) film.cancelVideoFrameCallback(frameRequest);
-    frameRequest = undefined;
-  }
-
-  function watchTrainFrame(_now, frame) {
-    frameRequest = undefined;
-    if (stage !== 'playing') return;
-    if (frame.mediaTime >= 11.6) coverScene();
-    else frameRequest = film.requestVideoFrameCallback(watchTrainFrame);
+    film.hidden = true;
+    hint.hidden = false;
+    skip.hidden = false;
+    fitMask();
+    announcement.textContent = mode === 'trem'
+      ? 'Passe o dedo para revelar o convite ou use Revelar sem gesto.'
+      : 'Passe o dedo sobre a fumaça ou use Revelar sem gesto.';
   }
 
   function reveal(moveFocus) {
-    stopFrameWatch();
+    if (stage !== 'smoke') return;
     stage = 'revealed';
     pointer = null;
     last = null;
     film.pause();
     film.hidden = true;
     start.hidden = true;
-    playbackError.hidden = true;
     canvas.hidden = true;
     hint.hidden = true;
     skip.hidden = true;
@@ -184,59 +162,40 @@ export function mountLia(root, mode) {
     if (moveFocus) root.querySelector('#party-title').focus();
   }
 
-  async function play() {
-    stopFrameWatch();
+  function playbackState(state, advanced) {
+    const initial = state === 'ready' || state === 'error';
+    start.hidden = !initial;
+    start.toggleAttribute('data-play-icon', state === 'ready');
+    start.textContent = state === 'error' ? 'Tentar de novo' : 'Assistir ao filme';
+    pause.hidden = state !== 'playing' && state !== 'paused';
+    pause.textContent = state === 'paused' ? 'Continuar filme' : 'Pausar filme';
+    poster.hidden = advanced && !initial;
+    playbackStatus.textContent = state === 'loading' ? 'Carregando filme…'
+      : state === 'error' ? 'O filme não carregou. Toque para tentar de novo.' : '';
+    playbackStatus.hidden = !playbackStatus.textContent;
+  }
+
+  const opening = bindOpening(film, { source, onState: playbackState, onFinish: coverScene });
+  playbackState('ready', false);
+
+  function play() {
     stage = 'playing';
     strokes.length = 0;
     grid.clear();
     canvas.hidden = true;
     hint.hidden = true;
     replay.hidden = true;
-    skip.hidden = false;
+    skip.hidden = true;
     film.hidden = false;
     party.classList.remove('sweeping');
     party.setAttribute('aria-hidden', 'true');
-    film.controls = embedded;
-    if (film.readyState) film.currentTime = 0;
-    if (root.activeElement === start || root.activeElement === replay) skip.focus({ preventScroll: true });
-    start.hidden = true;
-    playbackError.hidden = true;
-    announcement.textContent = 'Filme em reprodução.';
-    try {
-      await film.play();
-    } catch {
-      if (stage !== 'playing') return;
-      stage = 'opening';
-      film.controls = true;
-      playbackError.hidden = false;
-      start.hidden = false;
-      announcement.textContent = 'O filme não pôde ser reproduzido. Você pode revelar o convite sem gesto.';
-      start.focus({ preventScroll: true });
-    }
+    opening.start();
   }
 
   start.addEventListener('click', play);
   replay.addEventListener('click', play);
+  pause.addEventListener('click', opening.toggle);
   skip.addEventListener('click', () => reveal(true));
-  film.addEventListener('ended', () => {
-    if (stage === 'opening') stage = 'playing';
-    coverScene();
-  });
-  film.addEventListener('playing', () => {
-    stage = 'playing';
-    playbackError.hidden = true;
-    start.hidden = true;
-    if (root.host) root.host.dispatchEvent(new CustomEvent('lumevia-play', { bubbles: true, detail: film }));
-    if (mode === 'trem' && film.requestVideoFrameCallback && frameRequest == null) {
-      frameRequest = film.requestVideoFrameCallback(watchTrainFrame);
-    }
-  });
-  if (mode === 'trem' && !film.requestVideoFrameCallback) {
-    film.addEventListener('timeupdate', () => {
-      if (film.currentTime >= 11.6) coverScene();
-    });
-  }
-  smokeCover.addEventListener('error', () => {
-    if (stage === 'smoke') reveal(true);
-  });
+  root.host?.addEventListener('lumevia-pause', opening.cancel);
+  smokeCover.addEventListener('load', fitMask);
 }
