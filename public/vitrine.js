@@ -1,4 +1,5 @@
 const format = document.querySelector('#formato');
+const occasion = document.querySelector('[name=ocasiao]');
 const quoteTitle = document.querySelector('#quote-title');
 const menu = document.querySelector('.mobile-menu');
 const film = document.querySelector('#film-dialog');
@@ -12,6 +13,23 @@ function chooseFormat(value) {
   format.value = value;
   document.querySelector('#status').textContent = '';
   document.querySelector('#manual-copy').hidden = true;
+}
+
+function chooseOccasion(value) {
+  if ([...occasion.options].some(option => option.value === value)) occasion.value = value;
+}
+
+const quoteParams = new URLSearchParams(location.search);
+chooseOccasion(quoteParams.get('ocasiao'));
+if ([...format.options].some(option => option.value === quoteParams.get('formato'))) {
+  chooseFormat(quoteParams.get('formato'));
+}
+
+for (const link of document.querySelectorAll('[data-occasion]:not([data-film])')) {
+  link.addEventListener('click', () => {
+    chooseOccasion(link.dataset.occasion);
+    quoteTitle.focus({ preventScroll: true });
+  });
 }
 
 for (const link of document.querySelectorAll('[data-format]')) {
@@ -81,7 +99,11 @@ for (const link of document.querySelectorAll('[data-film]')) {
     event.preventDefault();
     teaser.pause();
     filmTrigger = link;
-    player.src ||= link.href;
+    document.querySelector('#film-title').textContent = link.dataset.title;
+    player.setAttribute('aria-label', link.dataset.title + ', filme de convite demonstrativo');
+    player.poster = link.dataset.poster;
+    if (player.getAttribute('src') !== link.href) player.src = link.href;
+    else if (player.readyState) player.currentTime = 0;
     film.showModal();
     player.play().catch(() => {});
   });
@@ -92,6 +114,7 @@ film.addEventListener('close', () => {
   player.pause();
   if (film.returnValue === 'orcamento') {
     chooseFormat('filme');
+    chooseOccasion(filmTrigger?.dataset.occasion);
     location.hash = 'orcamento';
     quoteTitle.focus();
   } else {
@@ -118,7 +141,7 @@ document.querySelector('#copy').addEventListener('click', async () => {
   const brief = [
     'Oi, Lumévia! Quero conversar sobre um orçamento.',
     'Formato: ' + format.selectedOptions[0].textContent,
-    'Ocasião: ' + (values.get('ocasiao') || 'Ainda não sei'),
+    'Ocasião: ' + occasion.selectedOptions[0].textContent,
     'Tema: ' + (values.get('tema').trim() || 'Ainda não sei'),
     'Data aproximada: ' + (values.get('data').trim() || 'Ainda não sei')
   ].join('\n');
