@@ -1,3 +1,34 @@
-import {test,expect} from '@playwright/test';
-test('vitrine orienta à demonstração e ao orçamento',async({page})=>{await page.goto('/');await expect(page.getByRole('heading',{name:'A festa começa antes da festa.'})).toBeVisible();await page.getByRole('link',{name:'Experimentar a magia'}).click();await expect(page.locator('#demo-dialog')).toBeVisible();await expect(page.frameLocator('#demo-frame').getByRole('button',{name:'Revelar sem gesto'})).toBeVisible();await page.getByRole('button',{name:'Fechar demonstração'}).click();await expect(page.locator('#demo-dialog')).toBeHidden();await page.getByRole('link',{name:'Quero essa experiência'}).click();await expect(page.locator('#product')).toHaveValue('Cinema Experience');await page.locator('#occasion').selectOption('Aniversário infantil');await page.locator('#theme').fill('Floresta encantada');await page.getByRole('button',{name:'Preparar meu orçamento'}).click();await expect(page.locator('#brief-message')).toHaveValue(/Cinema Experience/);await expect(page.getByRole('link',{name:'Abrir Instagram'})).toHaveAttribute('href','https://www.instagram.com/lumeviastudio/');});
-test('layout sem rolagem horizontal, ofertas e FAQ',async({page})=>{await page.goto('/');const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);await expect(page.locator('.price-card')).toHaveCount(6);await page.getByText('Os convidados precisam instalar um aplicativo?',{exact:true}).click();await expect(page.locator('details[open]')).toHaveCount(1)});
+import { test, expect } from '@playwright/test';
+
+test('filme, revelação separada e orçamento com formato selecionado', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'A festa começa antes da festa.' })).toBeVisible();
+  await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
+
+  await page.getByRole('link', { name: 'Assistir ao filme', exact: true }).click();
+  const film = page.getByRole('dialog', { name: 'O Trem da Lia' });
+  await expect(film).toBeVisible();
+  await expect(film.locator('video')).toHaveAttribute('src', /o-trem-da-lia\.mp4$/);
+  await film.getByRole('button', { name: 'Fechar', exact: true }).click();
+  await expect(film).toBeHidden();
+
+  await expect(page.getByRole('link', { name: 'Testar a revelação' })).toHaveAttribute('href', './c/demo/');
+  await page.getByRole('link', { name: 'Quero o filme', exact: true }).click();
+  await expect(page.getByLabel('Formato')).toHaveValue('filme');
+  await page.getByRole('link', { name: 'Quero filme + interativo', exact: true }).click();
+  await expect(page.getByLabel('Formato')).toHaveValue('interativo');
+  await expect(page.getByRole('link', { name: 'Conversar no Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/lumeviastudio/');
+});
+
+test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
+  await page.goto('/');
+  const sizes = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+  }));
+  expect(sizes.scroll).toBeLessThanOrEqual(sizes.width + 1);
+  await expect(page.locator('.offers article')).toHaveCount(2);
+  await page.getByText('Precisa instalar algo?', { exact: true }).click();
+  await expect(page.locator('.faq details[open]')).toHaveCount(1);
+});
