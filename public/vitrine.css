@@ -226,29 +226,32 @@ input::placeholder{color:#b7b9b8}
   mask-image:radial-gradient(ellipse at center,#000 22%,transparent 74%);
   -webkit-mask-image:radial-gradient(ellipse at center,#000 22%,transparent 74%);
 }
-.teaser-ending strong{font:400 clamp(2.6rem,5.4vw,5.5rem)/.98 Fraunces,Georgia,serif}
+.teaser-ending strong{font:400 clamp(2.15rem,4.45vw,4.65rem)/.98 Fraunces,Georgia,serif;letter-spacing:-.045em}
 .teaser-ending em{color:var(--gold)}
-.teaser-ending span{margin-top:8px;font-size:clamp(.8rem,1.5vw,1.05rem);font-weight:700}
+.teaser-ending span{margin-bottom:10px;color:var(--gold);font-size:clamp(.62rem,1.1vw,.86rem);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 @media(prefers-reduced-motion:no-preference){
   .teaser-ending:not([hidden]){animation:teaser-title-in .45s ease-out both}
   @keyframes teaser-title-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 }
-#sopro-na-vitrine{scroll-margin-top:16px}
-.sopro-screen{position:relative;aspect-ratio:16/9;margin-bottom:54px;min-width:0}
-.sopro-screen iframe{display:block;width:100%;height:calc(100% + 54px);border:0;background:#17212a;position:absolute;inset:0}
+#filme-trem{scroll-margin-top:16px}
+.lia-exhibits{min-width:0}
+.lia-choices{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;padding:0 10px 9px}
+.lia-choices button{color:var(--soft);background:none;border:0;border-bottom:1px solid transparent;min-height:44px;padding:3px 5px;font-size:.8rem;font-weight:750}
+.lia-choices button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
 .inline-film{position:relative;aspect-ratio:16/9;overflow:hidden;background:#101721}
 .inline-film video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 .inline-film .play-badge{cursor:pointer;color:var(--cream)}
 .inline-film .play-badge:hover{background:#efe6d6;color:#101721}
 .film-feedback{position:absolute;inset:0 0 auto;padding:8px 12px;background:#111a24ed;color:var(--cream);font-size:.8rem;pointer-events:none}
-.collection{grid-template-columns:repeat(2,minmax(0,1fr))}
+.collection{grid-template-columns:minmax(0,1fr)}
+.wedding-showpiece .inline-film{align-self:center}
 .constellation-showpiece{grid-template-columns:minmax(240px,340px) minmax(0,1fr);margin-top:30px}
 .constellation-screen{min-width:0;background:#080d16}
-.constellation-screen iframe{display:block;width:100%;height:auto;aspect-ratio:512/910;border:0}
+.constellation-screen clara-convite{display:block;width:100%;aspect-ratio:512/910}
 @media(max-width:760px){
   .teaser-ending{right:auto;left:20px;top:13%;bottom:auto;padding:0}
-  .teaser-ending strong{font-size:clamp(2.35rem,10vw,3.6rem)}
-  .teaser-ending span{margin-top:4px}
+  .teaser-ending strong{font-size:clamp(1.85rem,8.7vw,3.4rem)}
+  .teaser-ending span{margin-bottom:6px}
   .collection,.constellation-showpiece{grid-template-columns:minmax(0,1fr)}
-  .constellation-screen iframe{width:min(100%,340px);margin-inline:auto}
+  .constellation-screen clara-convite{width:min(100%,340px);margin-inline:auto}
 }
