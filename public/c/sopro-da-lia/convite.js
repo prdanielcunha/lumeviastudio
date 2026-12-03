@@ -9,6 +9,11 @@ const skip = document.querySelector('#skip');
 const replay = document.querySelector('#replay');
 const start = document.querySelector('#start');
 const announcement = document.querySelector('#announcement');
+const embedded = new URLSearchParams(location.search).has('embed');
+if (embedded) {
+  document.body.classList.add('embedded');
+  scene.append(start);
+}
 const cover = new Image();
 cover.src = 'media/fumaca.webp';
 
@@ -154,7 +159,7 @@ async function play() {
   skip.hidden = false;
   film.hidden = false;
   party.setAttribute('aria-hidden', 'true');
-  film.controls = false;
+  film.controls = embedded;
   if (film.readyState) film.currentTime = 0;
   if (document.activeElement === start || document.activeElement === replay) skip.focus({ preventScroll: true });
   start.hidden = true;

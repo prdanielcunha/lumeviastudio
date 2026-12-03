@@ -1,17 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-test('filme, revelação separada e orçamento com formato selecionado', async ({ page }) => {
+test('filme da Lia na vitrine e orçamento', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'A festa começa antes da festa.' })).toBeVisible();
   await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
-
-  await page.getByRole('link', { name: 'Assistir ao filme da Lia', exact: true }).click();
-  const film = page.getByRole('dialog', { name: 'O Trem da Lia' });
-  await expect(film).toBeVisible();
-  await expect(film.locator('video')).toHaveAttribute('src', /o-trem-da-lia\.mp4$/);
-  await film.getByRole('button', { name: 'Fechar', exact: true }).click();
-  await expect(film).toBeHidden();
+  await page.getByRole('button', { name: 'Assistir ao filme da Lia', exact: true }).click();
+  await expect(page.locator('#filme-trem video')).toBeVisible();
+  await expect(page.locator('#filme-trem source')).toHaveAttribute('src', /o-trem-da-lia\.mp4\?v=3$/);
+  await expect(page.locator('#filme-trem video')).toHaveAttribute('playsinline', '');
+  await expect(page.locator('#film-dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
 
   await expect(page.getByRole('link', { name: 'Testar a revelação' })).toHaveAttribute('href', './c/demo/');
   await page.getByRole('link', { name: 'Quero o filme', exact: true }).click();
@@ -33,30 +32,45 @@ test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
   await expect(page.locator('.faq details[open]')).toHaveCount(1);
 });
 
-test('portfólio, casamento e retorno dos convites oficiais ao orçamento', async ({ page }) => {
+test('players na página, convite da Lia e constelação aprovada com três painéis', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Experimentar o convite', exact: true })).toHaveAttribute('href', '/c/sopro-da-lia/');
-  await page.getByRole('link', { name: 'Assistir ao filme do casal', exact: true }).click();
-  const wedding = page.getByRole('dialog', { name: 'Helena & Tomás' });
-  await expect(wedding.locator('video')).toHaveAttribute('src', /helena-e-tomas\.mp4$/);
-  await wedding.getByRole('button', { name: 'Quero um convite assim' }).click();
+  await page.getByRole('link', { name: 'Experimentar um convite', exact: true }).click();
+  await expect(page).toHaveURL(/#sopro-na-vitrine$/);
+  const sopro = page.frameLocator('#sopro-na-vitrine iframe');
+  await expect(sopro.getByRole('button', { name: 'Assistir ao filme' })).toBeVisible();
+  await sopro.getByRole('button', { name: 'Assistir ao filme' }).click();
+  await expect(sopro.locator('video')).toHaveAttribute('playsinline', '');
+  await sopro.getByRole('button', { name: 'Revelar sem gesto' }).click();
+  await expect(sopro.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Assistir ao filme do casal' }).click();
+  await expect(page.locator('#filme-casal source')).toHaveAttribute('src', /helena-e-tomas\.mp4$/);
+  await page.getByRole('link', { name: 'Quero um filme de casamento' }).click();
   await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('casamento');
   await expect(page.getByLabel('Formato')).toHaveValue('filme');
-  await page.getByRole('link', { name: 'Experimentar o convite da Clara' }).click();
-  await page.getByRole('button', { name: 'Abrir convite', exact: true }).click();
-  const reveal = page.getByRole('button', { name: 'Revelar convite', exact: true });
-  const skip = page.getByRole('button', { name: 'Pular abertura', exact: true });
-  await expect(reveal.or(skip)).toBeVisible();
+
+  const clara = page.frameLocator('#constelacoes-na-vitrine iframe');
+  await clara.getByRole('button', { name: 'Reproduzir abertura' }).click();
+  const skip = clara.getByRole('button', { name: 'Pular abertura', exact: true });
+  const next = clara.locator('#next-star');
+  await expect(next.or(skip).filter({ visible: true })).toBeVisible();
   if (await skip.isVisible()) await skip.click();
-  await reveal.click();
-  await expect(page.getByRole('heading', { name: 'Clara', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Pedir um convite assim' }).click();
+  for (const label of ['Acender a esfera', 'Acender primeira estrela', 'Acender segunda estrela']) {
+    await clara.getByRole('button', { name: label, exact: true }).click();
+  }
+  await expect(clara.getByRole('heading', { name: 'Clara', exact: true })).toBeHidden();
+  await clara.getByRole('button', { name: 'Acender terceira estrela', exact: true }).click();
+  await expect(clara.getByRole('heading', { name: 'Clara', exact: true })).toBeVisible();
+  for (const label of ['Acender quarta estrela', 'Revelar o convite']) {
+    await clara.getByRole('button', { name: label, exact: true }).click();
+  }
+  for (const [button, title] of [['Evento', 'O evento'], ['Mapa', 'Como chegar'], ['O que levar', 'O que levar']]) {
+    await clara.getByRole('button', { name: button, exact: true }).click();
+    const panel = clara.getByRole('dialog', { name: title, exact: true });
+    await expect(panel).toBeVisible();
+    await panel.getByRole('button', { name: 'Fechar', exact: true }).click();
+  }
+  await page.getByRole('link', { name: 'Quero um convite de 15 anos' }).click();
   await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('quinze-anos');
-  await expect(page.getByLabel('Formato')).toHaveValue('interativo');
-  await page.goto('/c/sopro-da-lia/');
-  await page.getByRole('button', { name: 'Revelar sem gesto' }).click();
-  await expect(page.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
-  await page.getByRole('link', { name: 'Pedir um convite assim' }).click();
-  await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('infantil');
   await expect(page.getByLabel('Formato')).toHaveValue('interativo');
 });
