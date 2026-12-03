@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
 const local = 'http://127.0.0.1:4173/';
@@ -31,7 +33,6 @@ for (const [foreground, background] of [
 
 const browser = await chromium.launch();
 try {
-  const results = [];
   for (const [name, width, height] of [['desktop',1280,800], ['celular-390',390,844]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     await page.goto(local, { waitUntil: 'load' });
@@ -60,6 +61,30 @@ try {
       <figure><figcaption>Nova vitrine</figcaption><img width="${width}" height="${height}" src="data:image/jpeg;base64,${updated}"></figure></main>`);
     await page.screenshot({path:`review/comparativo-${name}.jpg`, type:'jpeg', quality:92});
     await page.close();
+  }
+
+  const filePage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await filePage.goto(pathToFileURL(resolve('review/Lumevia_Vitrine.html')).href);
+  await filePage.getByRole('link', { name: 'Pedir orçamento para Filme de Convite', exact: true }).click();
+  assert.equal(await filePage.getByLabel('Formato').inputValue(), 'filme');
+  assert.equal(await filePage.locator('.invitation img').evaluate(img => img.naturalWidth), 780);
+  assert.equal(await filePage.getByRole('link', { name: 'Testar a revelação' }).getAttribute('href'), published + 'c/demo/');
+  console.log('HTML portátil testado em file:// com arte e seleção de oferta.');
+
+  const gallery = await browser.newPage();
+  for (const [capture, width, height] of [
+    ['comparativo-desktop', 1000, 350],
+    ['comparativo-celular-390', 670, 740],
+    ['pagina-completa-desktop', 580, 1550],
+    ['orcamento-celular-390', 270, 540]
+  ]) {
+    await gallery.setViewportSize({width, height});
+    const bytes = await readFile('review/' + capture + '.jpg', 'base64');
+    await gallery.setContent('<style>body{margin:0;background:#141b2b}img{max-width:100vw;max-height:100vh;display:block;margin:auto}</style><img src="data:image/jpeg;base64,' + bytes + '">');
+    const thumbnail = await gallery.screenshot({type:'jpeg', quality:52});
+    for (const chunk of thumbnail.toString('base64').match(/.{1,8000}/g)) {
+      console.log('GALLERY|' + capture + '|' + chunk);
+    }
   }
 } finally {
   await browser.close();
