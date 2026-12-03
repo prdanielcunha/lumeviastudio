@@ -15,9 +15,9 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=5">
+  <link rel="stylesheet" href="./vitrine.css?v=6">
   <script defer src="./vitrine.js?v=4"></script>
-  <script type="module" src="./lia-vitrine.js?v=2"></script>
+  <script type="module" src="./lia-vitrine.js?v=3"></script>
   <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=2"></script>
 </head>
 <body>
@@ -59,7 +59,7 @@
         </div>
         <div class="hero-actions">
           <a class="button primary" id="hero-quote" href="#orcamento">Pedir orçamento</a>
-          <a class="watch" href="#filme-trem"><span aria-hidden="true"></span> Experimentar um convite</a>
+          <a class="watch" href="#sopro-na-vitrine"><span aria-hidden="true"></span> Experimentar um convite</a>
         </div>
         <div class="hero-credit">
           <div><strong>Prévia da Lumévia</strong><small>Demonstração · Evento fictício</small></div>
@@ -84,24 +84,27 @@
       </div>
 
       <article class="showpiece" id="filme-trem">
-        <div class="lia-exhibits">
-          <div id="lia-trem">
-            <lia-convite data-film="trem"></lia-convite>
-          </div>
-          <div id="lia-sopro" hidden>
-            <lia-convite data-film="sopro"></lia-convite>
-          </div>
-          <div class="lia-choices" id="sopro-na-vitrine" role="group" aria-label="Histórias da Lia">
-            <button type="button" data-lia-story="trem" aria-controls="lia-trem" aria-pressed="true">O Trem da Lia</button>
-            <button type="button" data-lia-story="sopro" aria-controls="lia-sopro" aria-pressed="false">O Sopro da Lia</button>
-          </div>
+        <div class="inline-film" data-inline-film>
+          <video controls playsinline preload="none" poster="/assets/vitrine/partida-lia.webp" aria-label="O Trem da Lia">
+            <source src="/assets/vitrine/o-trem-da-lia.mp4?v=4" type="video/mp4">
+          </video>
+          <button class="play-badge" type="button" data-play aria-label="Assistir a O Trem da Lia"></button>
+          <p class="film-feedback" role="status" hidden>Tente iniciar o vídeo pelos controles do player.</p>
         </div>
         <div class="showpiece-copy">
+          <p class="eyebrow">Aniversário infantil · Filme</p>
+          <h3>O Trem <em>da Lia.</em></h3>
+          <p>Acompanhe o trenzinho até a festa. No fim do filme, o elefantinho apresenta o convite de aniversário.</p>
+          <a class="button primary" href="#orcamento" data-occasion="infantil" data-format="filme">Quero um filme assim</a>
+        </div>
+      </article>
+
+      <article class="showpiece" id="sopro-na-vitrine">
+        <lia-convite></lia-convite>
+        <div class="showpiece-copy">
           <p class="eyebrow">Aniversário infantil · Filme + interação</p>
-          <h3 data-lia-caption="trem">O Trem <em>da Lia.</em></h3>
-          <h3 data-lia-caption="sopro" hidden>O Sopro <em>da Lia.</em></h3>
-          <p data-lia-caption="trem">Acompanhe o trenzinho até a festa. No fim do filme, passe o dedo sobre a cena para revelar o convite.</p>
-          <p data-lia-caption="sopro" hidden>O elefantinho apaga a vela. Passe o dedo pela fumaça para descobrir a festa.</p>
+          <h3>O Sopro <em>da Lia.</em></h3>
+          <p>O elefantinho apaga a vela. Passe o dedo pela fumaça para descobrir a festa.</p>
           <a class="button primary" href="#orcamento" data-occasion="infantil" data-format="interativo">Quero um convite assim</a>
         </div>
       </article>

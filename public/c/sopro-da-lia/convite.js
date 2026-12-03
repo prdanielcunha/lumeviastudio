@@ -1,6 +1,6 @@
 import { bindOpening } from "/reproducao-convite.js?v=1";
 
-export function mountLia(root, mode, source = "/assets/vitrine/sopro-lia-abertura.mp4?v=1") {
+export function mountLia(root) {
   const film = root.querySelector('#film');
   const canvas = root.querySelector('#smoke');
   const ctx = canvas.getContext('2d');
@@ -14,13 +14,13 @@ export function mountLia(root, mode, source = "/assets/vitrine/sopro-lia-abertur
   const replay = root.querySelector('#replay');
   const start = root.querySelector('#start');
   const announcement = root.querySelector('#announcement');
-  const embedded = Boolean(mode) || new URLSearchParams(location.search).has('embed');
+  const embedded = Boolean(root.host) || new URLSearchParams(location.search).has('embed');
   if (embedded) {
     (root.host ? root.querySelector('.lia-layout') : document.body).classList.add('embedded');
     scene.append(start);
   }
   const smokeCover = new Image();
-  if (mode !== 'trem') smokeCover.src = '/c/sopro-da-lia/media/fumaca.webp';
+  smokeCover.src = '/c/sopro-da-lia/media/fumaca.webp';
 
   const grid = new Set();
   const strokes = [];
@@ -53,19 +53,13 @@ export function mountLia(root, mode, source = "/assets/vitrine/sopro-lia-abertur
     const scaleFactor = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(scene.clientWidth * scaleFactor);
     canvas.height = Math.round(scene.clientHeight * scaleFactor);
-    if (mode === 'trem' || !smokeCover.naturalWidth) {
-      const veil = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      veil.addColorStop(0, '#f6e5c5');
-      veil.addColorStop(.62, '#f5d8acdb');
-      veil.addColorStop(1, '#b88c5850');
-      ctx.fillStyle = veil;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    } else {
-      const scale = Math.max(canvas.width / smokeCover.naturalWidth, canvas.height / smokeCover.naturalHeight);
-      const width = smokeCover.naturalWidth * scale;
-      const height = smokeCover.naturalHeight * scale;
-      ctx.drawImage(smokeCover, (canvas.width - width) * .42, (canvas.height - height) * .50, width, height);
-    }
+    const smoke = smokeCover.naturalWidth ? smokeCover : film;
+    const sourceWidth = smokeCover.naturalWidth || film.videoWidth;
+    const sourceHeight = smokeCover.naturalHeight || film.videoHeight;
+    const scale = Math.max(canvas.width / sourceWidth, canvas.height / sourceHeight);
+    const width = sourceWidth * scale;
+    const height = sourceHeight * scale;
+    ctx.drawImage(smoke, (canvas.width - width) * .42, (canvas.height - height) * .50, width, height);
     brushRadius = Math.min(canvas.width, canvas.height) * .092;
     for (const [from, to] of strokes) drawLine(from, to);
   }
@@ -93,10 +87,6 @@ export function mountLia(root, mode, source = "/assets/vitrine/sopro-lia-abertur
       }
     }
     if (grid.size > cols * rows * .09) hint.hidden = true;
-    if (mode === 'trem' && grid.size > cols * rows * .09) {
-      party.removeAttribute('aria-hidden');
-      party.classList.add('sweeping');
-    }
     if (grid.size > cols * rows * .58) reveal(false);
   }
 
@@ -139,9 +129,7 @@ export function mountLia(root, mode, source = "/assets/vitrine/sopro-lia-abertur
     hint.hidden = false;
     skip.hidden = false;
     fitMask();
-    announcement.textContent = mode === 'trem'
-      ? 'Passe o dedo para revelar o convite ou use Revelar sem gesto.'
-      : 'Passe o dedo sobre a fumaça ou use Revelar sem gesto.';
+    announcement.textContent = 'Passe o dedo sobre a fumaça ou use Revelar sem gesto.';
   }
 
   function reveal(moveFocus) {
@@ -156,7 +144,6 @@ export function mountLia(root, mode, source = "/assets/vitrine/sopro-lia-abertur
     hint.hidden = true;
     skip.hidden = true;
     replay.hidden = false;
-    party.classList.remove('sweeping');
     party.removeAttribute('aria-hidden');
     announcement.textContent = 'Convite revelado. Lia faz 2.';
     if (moveFocus) root.querySelector('#party-title').focus();
@@ -175,7 +162,11 @@ export function mountLia(root, mode, source = "/assets/vitrine/sopro-lia-abertur
     playbackStatus.hidden = !playbackStatus.textContent;
   }
 
-  const opening = bindOpening(film, { source, onState: playbackState, onFinish: coverScene });
+  const opening = bindOpening(film, {
+    source: '/assets/vitrine/sopro-lia-abertura.mp4?v=1',
+    onState: playbackState,
+    onFinish: coverScene
+  });
   playbackState('ready', false);
 
   function play() {
@@ -187,7 +178,6 @@ export function mountLia(root, mode, source = "/assets/vitrine/sopro-lia-abertur
     replay.hidden = true;
     skip.hidden = true;
     film.hidden = false;
-    party.classList.remove('sweeping');
     party.setAttribute('aria-hidden', 'true');
     opening.start();
   }
@@ -196,6 +186,5 @@ export function mountLia(root, mode, source = "/assets/vitrine/sopro-lia-abertur
   replay.addEventListener('click', play);
   pause.addEventListener('click', opening.toggle);
   skip.addEventListener('click', () => reveal(true));
-  root.host?.addEventListener('lumevia-pause', opening.cancel);
   smokeCover.addEventListener('load', fitMask);
 }

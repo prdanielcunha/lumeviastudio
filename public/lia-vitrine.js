@@ -1,4 +1,4 @@
-import { mountLia } from './c/sopro-da-lia/convite.js?v=9';
+import { mountLia } from './c/sopro-da-lia/convite.js?v=10';
 
 const experience = document.createElement('template');
 experience.innerHTML = `<style>
@@ -9,12 +9,6 @@ experience.innerHTML = `<style>
 .party-copy{inset:10% auto auto 6%;max-width:64%}
 .party h1{font-size:clamp(27px,9cqw,65px)}
 .party .when,.party .venue{font-size:clamp(.75rem,2.9cqw,1rem)}
-:host([data-film=trem]) #smoke:not([hidden]){animation:lia-veil-in .55s ease-out both}
-.party.sweeping{animation:lia-type-in .45s ease-out both}
-@keyframes lia-veil-in{from{opacity:0}to{opacity:1}}
-@keyframes lia-type-in{from{opacity:.2}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){:host([data-film=trem]) #smoke:not([hidden]){animation:none}
-.party.sweeping{animation:none}}
 </style>
 <main class="lia-layout">
   <div id="scene" class="scene">
@@ -49,46 +43,9 @@ experience.innerHTML = `<style>
   <p class="announcement" id="announcement" aria-live="polite"></p>
 </main>`;
 
-const films = {
-  trem: {
-    src: '/assets/vitrine/trem-lia-abertura.mp4?v=1',
-    poster: '/assets/vitrine/partida-lia.webp',
-    label: 'O Trem da Lia'
-  },
-  sopro: {
-    src: '/assets/vitrine/sopro-lia-abertura.mp4?v=1',
-    poster: '/c/sopro-da-lia/media/capa.webp',
-    label: 'O Sopro da Lia'
-  }
-};
-
 for (const host of document.querySelectorAll('lia-convite')) {
-  const mode = host.dataset.film;
-  const details = films[mode];
   const root = host.attachShadow({ mode: 'open' });
   root.append(experience.content.cloneNode(true));
-  const video = root.getElementById('film');
-  root.getElementById('opening-poster').src = details.poster;
-  video.setAttribute('aria-label', details.label);
-  if (mode === 'trem') root.getElementById('garden').src = '/assets/vitrine/final-trem-lia.webp';
-  mountLia(root, mode, details.src);
+  root.getElementById('opening-poster').src = '/c/sopro-da-lia/media/capa.webp';
+  mountLia(root);
 }
-
-const storyButtons = [...document.querySelectorAll('[data-lia-story]')];
-const captions = [...document.querySelectorAll('[data-lia-caption]')];
-
-function selectStory(mode) {
-  for (const button of storyButtons) {
-    const selected = button.dataset.liaStory === mode;
-    button.setAttribute('aria-pressed', selected);
-    const panel = document.getElementById(button.getAttribute('aria-controls'));
-    panel.hidden = !selected;
-    if (!selected) panel.querySelector('lia-convite').dispatchEvent(new Event('lumevia-pause'));
-  }
-  for (const caption of captions) caption.hidden = caption.dataset.liaCaption !== mode;
-}
-
-for (const button of storyButtons) {
-  button.addEventListener('click', () => selectStory(button.dataset.liaStory));
-}
-if (location.hash === '#sopro-na-vitrine') selectStory('sopro');

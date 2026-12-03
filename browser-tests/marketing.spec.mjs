@@ -1,27 +1,24 @@
 import { test, expect } from '@playwright/test';
 
-test('filme da Lia na vitrine e orçamento', async ({ page }) => {
+test('filme completo do Trem da Lia na vitrine e orçamento', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'A festa começa antes da festa.' })).toBeVisible();
   await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
-  const train = page.locator('#lia-trem');
-  await train.getByRole('button', { name: 'Assistir ao filme', exact: true }).click();
-  await expect(train.locator('video')).toBeVisible();
-  await expect(train.locator('video')).toHaveAttribute('src', /trem-lia-abertura\.mp4\?v=1$/);
-  await expect(train.locator('video')).toHaveAttribute('playsinline', '');
+  const train = page.locator('#filme-trem');
+  const sopro = page.locator('#sopro-na-vitrine');
+  await expect(sopro.getByRole('heading', { name: 'O Sopro da Lia.' })).toBeVisible();
+  await train.getByRole('button', { name: 'Assistir a O Trem da Lia' }).click();
+  const video = train.locator('video');
+  await expect(video).toBeVisible();
+  await expect(video.locator('source')).toHaveAttribute('src', /o-trem-da-lia\.mp4\?v=4$/);
+  await expect(video).toHaveAttribute('playsinline', '');
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(0);
+  await expect.poll(() => video.evaluate(element => element.duration)).toBeGreaterThan(15);
+  await expect(train.locator('canvas')).toHaveCount(0);
   await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
 
-  const revealTrain = train.getByRole('button', { name: 'Revelar sem gesto' });
-  await expect(revealTrain).toBeHidden();
-  await expect(train.getByRole('button', { name: 'Pausar filme' })).toBeVisible({ timeout: 12000 });
-  await train.getByRole('button', { name: 'Pausar filme' }).click();
-  await expect(train.locator('video')).toHaveJSProperty('paused', true);
-  await train.getByRole('button', { name: 'Continuar filme' }).click();
-  await expect(revealTrain).toBeVisible({ timeout: 17000 });
-  await revealTrain.click();
-  await expect(train.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
   await page.getByRole('link', { name: 'Quero o filme', exact: true }).click();
   await expect(page.getByLabel('Formato')).toHaveValue('filme');
   await page.getByRole('link', { name: 'Quero filme + interativo', exact: true }).click();
@@ -45,16 +42,22 @@ test('players na página, convite da Lia e constelação aprovada com três pain
   test.setTimeout(45000);
   await page.goto('/');
   await page.getByRole('link', { name: 'Experimentar um convite', exact: true }).click();
-  await expect(page).toHaveURL(/#filme-trem$/);
-  await page.getByRole('button', { name: 'O Sopro da Lia', exact: true }).click();
-  await expect(page.locator('#lia-trem')).toBeHidden();
-  const sopro = page.locator('#lia-sopro');
+  await expect(page).toHaveURL(/#sopro-na-vitrine$/);
+  const sopro = page.locator('#sopro-na-vitrine');
   await expect(sopro.getByRole('button', { name: 'Assistir ao filme' })).toBeVisible();
   await sopro.getByRole('button', { name: 'Assistir ao filme' }).click();
-  await expect(sopro.locator('video')).toHaveAttribute('playsinline', '');
+  const candle = sopro.locator('video');
+  await expect(candle).toHaveAttribute('src', /sopro-lia-abertura\.mp4\?v=1$/);
+  await expect(candle).toHaveAttribute('playsinline', '');
   const revealSopro = sopro.getByRole('button', { name: 'Revelar sem gesto' });
   await expect(revealSopro).toBeHidden();
+  await expect(sopro.getByRole('button', { name: 'Pausar filme' })).toBeVisible();
+  await sopro.getByRole('button', { name: 'Pausar filme' }).click();
+  await expect(candle).toHaveJSProperty('paused', true);
+  await sopro.getByRole('button', { name: 'Continuar filme' }).click();
   await expect(sopro.locator('#smoke')).toBeVisible({ timeout: 15000 });
+  await expect(candle).toHaveJSProperty('ended', true);
+  await expect(sopro.getByText('Passe o dedo para revelar', { exact: true })).toBeVisible();
   await revealSopro.click();
   await expect(sopro.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
 
@@ -94,7 +97,7 @@ test('uma abertura que falha mantém a capa e oferece nova tentativa', async ({ 
   await page.route('**/*-abertura.mp4?v=1', route => route.abort());
   await page.goto('/');
 
-  const lia = page.locator('#lia-trem');
+  const lia = page.locator('#sopro-na-vitrine');
   await lia.getByRole('button', { name: 'Assistir ao filme' }).click();
   await expect(lia.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
   await expect(lia.locator('#opening-poster')).toBeVisible();

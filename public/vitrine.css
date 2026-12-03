@@ -233,18 +233,15 @@ input::placeholder{color:#b7b9b8}
   .teaser-ending:not([hidden]){animation:teaser-title-in .45s ease-out both}
   @keyframes teaser-title-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 }
-#filme-trem{scroll-margin-top:16px}
-.lia-exhibits{min-width:0}
-.lia-choices{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;padding:0 10px 9px}
-.lia-choices button{color:var(--soft);background:none;border:0;border-bottom:1px solid transparent;min-height:44px;padding:3px 5px;font-size:.8rem;font-weight:750}
-.lia-choices button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#filme-trem,#sopro-na-vitrine{scroll-margin-top:16px}
+#sopro-na-vitrine{margin-top:28px}
 .inline-film{position:relative;aspect-ratio:16/9;overflow:hidden;background:#101721}
 .inline-film video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 .inline-film .play-badge{cursor:pointer;color:var(--cream)}
 .inline-film .play-badge:hover{background:#efe6d6;color:#101721}
 .film-feedback{position:absolute;inset:0 0 auto;padding:8px 12px;background:#111a24ed;color:var(--cream);font-size:.8rem;pointer-events:none}
 .collection{grid-template-columns:minmax(0,1fr)}
-.wedding-showpiece .inline-film{align-self:center}
+.showpiece .inline-film{align-self:center}
 .constellation-showpiece{grid-template-columns:minmax(240px,340px) minmax(0,1fr);margin-top:30px}
 .constellation-screen{min-width:0;background:#080d16}
 .constellation-screen clara-convite{display:block;width:100%;aspect-ratio:512/910}
