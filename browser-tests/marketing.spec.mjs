@@ -5,14 +5,16 @@ test('filme da Lia na vitrine e orçamento', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'A festa começa antes da festa.' })).toBeVisible();
   await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
-  await page.getByRole('button', { name: 'Assistir ao filme da Lia', exact: true }).click();
-  await expect(page.locator('#filme-trem video')).toBeVisible();
-  await expect(page.locator('#filme-trem source')).toHaveAttribute('src', /o-trem-da-lia\.mp4\?v=3$/);
-  await expect(page.locator('#filme-trem video')).toHaveAttribute('playsinline', '');
-  await expect(page.locator('#film-dialog')).toHaveCount(0);
+  const train = page.locator('#lia-trem');
+  await train.getByRole('button', { name: 'Assistir ao filme', exact: true }).click();
+  await expect(train.locator('video')).toBeVisible();
+  await expect(train.locator('source')).toHaveAttribute('src', /o-trem-da-lia\.mp4\?v=3$/);
+  await expect(train.locator('video')).toHaveAttribute('playsinline', '');
+  await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
 
-  await expect(page.getByRole('link', { name: 'Testar a revelação' })).toHaveAttribute('href', './c/demo/');
+  await train.getByRole('button', { name: 'Revelar sem gesto' }).click();
+  await expect(train.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
   await page.getByRole('link', { name: 'Quero o filme', exact: true }).click();
   await expect(page.getByLabel('Formato')).toHaveValue('filme');
   await page.getByRole('link', { name: 'Quero filme + interativo', exact: true }).click();
@@ -35,8 +37,10 @@ test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
 test('players na página, convite da Lia e constelação aprovada com três painéis', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Experimentar um convite', exact: true }).click();
-  await expect(page).toHaveURL(/#sopro-na-vitrine$/);
-  const sopro = page.frameLocator('#sopro-na-vitrine iframe');
+  await expect(page).toHaveURL(/#filme-trem$/);
+  await page.getByRole('button', { name: 'O Sopro da Lia', exact: true }).click();
+  await expect(page.locator('#lia-trem')).toBeHidden();
+  const sopro = page.locator('#lia-sopro');
   await expect(sopro.getByRole('button', { name: 'Assistir ao filme' })).toBeVisible();
   await sopro.getByRole('button', { name: 'Assistir ao filme' }).click();
   await expect(sopro.locator('video')).toHaveAttribute('playsinline', '');
@@ -49,7 +53,7 @@ test('players na página, convite da Lia e constelação aprovada com três pain
   await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('casamento');
   await expect(page.getByLabel('Formato')).toHaveValue('filme');
 
-  const clara = page.frameLocator('#constelacoes-na-vitrine iframe');
+  const clara = page.locator('#constelacoes-na-vitrine clara-convite');
   await clara.getByRole('button', { name: 'Reproduzir abertura' }).click();
   const skip = clara.getByRole('button', { name: 'Pular abertura', exact: true });
   const next = clara.locator('#next-star');

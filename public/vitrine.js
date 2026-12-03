@@ -7,6 +7,16 @@ const teaserControl = document.querySelector('#teaser-control');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const teaserEnding = document.querySelector('#teaser-ending');
 const inlineFilms = [...document.querySelectorAll('[data-inline-film]')];
+let currentVideo;
+
+function pauseOtherFilms(video) {
+  if (currentVideo !== video) currentVideo?.pause();
+  currentVideo = video;
+}
+
+document.addEventListener('lumevia-play', event => {
+  pauseOtherFilms(event.detail);
+});
 
 function chooseFormat(value) {
   format.value = value;
@@ -68,7 +78,10 @@ function playTeaser() {
   });
 }
 
-teaser.addEventListener('play', syncTeaser);
+teaser.addEventListener('play', () => {
+  pauseOtherFilms(teaser);
+  syncTeaser();
+});
 teaser.addEventListener('pause', syncTeaser);
 function teardownEnding() {
   teaserEnding.hidden = true;
@@ -96,7 +109,7 @@ function applyMotionPreference() {
 applyMotionPreference();
 motion.addEventListener('change', applyMotionPreference);
 if (!motion.matches && !navigator.connection?.saveData) {
-  const start = () => { if (!motion.matches && !inlineFilms.some(element => !element.querySelector('video').paused)) playTeaser(); };
+  const start = () => { if (!motion.matches && !currentVideo) playTeaser(); };
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start, { once: true });
 }
@@ -119,10 +132,7 @@ for (const container of inlineFilms) {
     video.play().catch(fallback);
   });
   video.addEventListener('playing', () => {
-    teaser.pause();
-    for (const other of inlineFilms) {
-      if (other !== container) other.querySelector('video').pause();
-    }
+    pauseOtherFilms(video);
     button.hidden = true;
     feedback.hidden = true;
   });

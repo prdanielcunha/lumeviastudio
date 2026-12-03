@@ -15,8 +15,10 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=4">
-  <script defer src="./vitrine.js?v=3"></script>
+  <link rel="stylesheet" href="./vitrine.css?v=5">
+  <script defer src="./vitrine.js?v=4"></script>
+  <script type="module" src="./lia-vitrine.js?v=1"></script>
+  <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -45,8 +47,8 @@
         <img src="./assets/vitrine/chegada-lia.webp" width="910" height="512" alt="Um elefantinho de feltro chega de trem a um jardim preparado para uma festa de aniversário." fetchpriority="high">
         <video id="teaser" data-src="./assets/vitrine/abertura-lia.mp4" muted playsinline preload="none" aria-hidden="true" hidden></video>
         <div class="teaser-ending" id="teaser-ending" hidden aria-hidden="true">
-          <strong>Lia <em>faz 2</em></strong>
-          <span>22 mai 2027 · 15h</span>
+          <span>Demonstração · Aniversário infantil</span>
+          <strong>Veja os convites<br><em>em ação.</em></strong>
         </div>
       </div>
       <div class="wrap hero-layout">
@@ -57,10 +59,10 @@
         </div>
         <div class="hero-actions">
           <a class="button primary" id="hero-quote" href="#orcamento">Pedir orçamento</a>
-          <a class="watch" href="#sopro-na-vitrine"><span aria-hidden="true"></span> Experimentar um convite</a>
+          <a class="watch" href="#filme-trem"><span aria-hidden="true"></span> Experimentar um convite</a>
         </div>
         <div class="hero-credit">
-          <div><strong>O Trem da Lia</strong><small>Demonstração · Evento fictício</small></div>
+          <div><strong>Prévia da Lumévia</strong><small>Demonstração · Evento fictício</small></div>
           <button type="button" id="teaser-control" hidden>Pausar prévia</button>
         </div>
       </div>
@@ -81,33 +83,31 @@
         <p>Do primeiro sopro ao primeiro brinde, cada celebração pede uma história. Assista aos filmes e experimente os convites como seus convidados vão receber.</p>
       </div>
 
-      <article class="showpiece" id="sopro-na-vitrine">
-        <div class="sopro-screen">
-          <iframe src="/c/sopro-da-lia/?embed=1" title="O Sopro da Lia, filme e revelação pela fumaça" loading="lazy" allow="autoplay"></iframe>
+      <article class="showpiece" id="filme-trem">
+        <div class="lia-exhibits">
+          <div id="lia-trem">
+            <lia-convite data-film="trem"></lia-convite>
+          </div>
+          <div id="lia-sopro" hidden>
+            <lia-convite data-film="sopro"></lia-convite>
+          </div>
+          <div class="lia-choices" id="sopro-na-vitrine" role="group" aria-label="Histórias da Lia">
+            <button type="button" data-lia-story="trem" aria-controls="lia-trem" aria-pressed="true">O Trem da Lia</button>
+            <button type="button" data-lia-story="sopro" aria-controls="lia-sopro" aria-pressed="false">O Sopro da Lia</button>
+          </div>
         </div>
         <div class="showpiece-copy">
           <p class="eyebrow">Aniversário infantil · Filme + interação</p>
-          <h3>O Sopro<br class="wide-only"> <em>da Lia.</em></h3>
-          <p>Dê o play. Quando a fumaça cobrir a cena, passe o dedo para revelar o convite.</p>
+          <h3 data-lia-caption="trem">O Trem <em>da Lia.</em></h3>
+          <h3 data-lia-caption="sopro" hidden>O Sopro <em>da Lia.</em></h3>
+          <p data-lia-caption="trem">Acompanhe o trenzinho até a festa. No fim do filme, passe o dedo sobre a cena para revelar o convite.</p>
+          <p data-lia-caption="sopro" hidden>O elefantinho apaga a vela. Passe o dedo pela fumaça para descobrir a festa.</p>
           <a class="button primary" href="#orcamento" data-occasion="infantil" data-format="interativo">Quero um convite assim</a>
         </div>
       </article>
 
       <div class="collection">
-        <article class="collection-item" id="filme-trem">
-          <div class="inline-film" data-inline-film>
-            <video controls playsinline preload="none" poster="/assets/vitrine/partida-lia.webp" aria-label="O Trem da Lia">
-              <source src="/assets/vitrine/o-trem-da-lia.mp4?v=3" type="video/mp4">
-            </video>
-            <button class="play-badge" type="button" data-play aria-label="Assistir ao filme da Lia"></button>
-            <p class="film-feedback" role="status" hidden>Tente iniciar o vídeo pelos controles do player.</p>
-          </div>
-          <p class="eyebrow">Aniversário infantil · Filme</p>
-          <h3>O Trem da Lia</h3>
-          <p>O tema da festa vira uma aventura, do passeio de trem à chegada ao jardim.</p>
-          <a class="work-link" href="#orcamento" data-occasion="infantil" data-format="filme">Quero um filme infantil</a>
-        </article>
-        <article class="collection-item" id="filme-casal">
+        <article class="showpiece wedding-showpiece" id="filme-casal">
           <div class="inline-film" data-inline-film>
             <video controls playsinline preload="none" poster="/assets/vitrine/helena-e-tomas.webp" aria-label="Helena e Tomás">
               <source src="/assets/vitrine/helena-e-tomas.mp4" type="video/mp4">
@@ -115,15 +115,17 @@
             <button class="play-badge" type="button" data-play aria-label="Assistir ao filme do casal"></button>
             <p class="film-feedback" role="status" hidden>Tente iniciar o vídeo pelos controles do player.</p>
           </div>
-          <p class="eyebrow">Casamento · Filme</p>
-          <h3>Helena &amp; Tomás</h3>
-          <p>Uma dança anuncia o casamento e dá aos convidados o primeiro vislumbre da celebração.</p>
-          <a class="work-link" href="#orcamento" data-occasion="casamento" data-format="filme">Quero um filme de casamento</a>
+          <div class="showpiece-copy">
+            <p class="eyebrow">Casamento · Filme</p>
+            <h3>Helena <em>&amp; Tomás.</em></h3>
+            <p>Uma dança anuncia o casamento e dá aos convidados o primeiro vislumbre da celebração.</p>
+            <a class="button light-outline" href="#orcamento" data-occasion="casamento" data-format="filme">Quero um filme de casamento</a>
+          </div>
         </article>
       </div>
       <article class="showpiece constellation-showpiece" id="constelacoes-na-vitrine">
         <div class="constellation-screen">
-          <iframe src="/c/noite-das-constelacoes/?embed=1" title="Noite das Constelações, convite interativo da Clara" loading="lazy" allow="autoplay"></iframe>
+          <clara-convite embedded></clara-convite>
         </div>
         <div class="showpiece-copy">
           <p class="eyebrow">15 anos · Filme + interação</p>
@@ -134,7 +136,6 @@
       </article>
       <div class="works-note">
         <p>Os exemplos são demonstrações com eventos fictícios.</p>
-        <a class="work-link" href="./c/demo/">Testar a revelação</a>
       </div>
     </section>
 
