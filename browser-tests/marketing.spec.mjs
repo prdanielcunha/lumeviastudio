@@ -1,21 +1,17 @@
 import { test, expect } from '@playwright/test';
 
-test('filme completo do Trem da Lia na vitrine e orçamento', async ({ page }) => {
+test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'A festa começa antes da festa.' })).toBeVisible();
   await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
-  const train = page.locator('#filme-trem');
-  const sopro = page.locator('#sopro-na-vitrine');
-  await expect(sopro.getByRole('heading', { name: 'O Sopro da Lia.' })).toBeVisible();
-  await train.getByRole('button', { name: 'Assistir a O Trem da Lia' }).click();
-  const video = train.locator('video');
-  await expect(video).toBeVisible();
-  await expect(video.locator('source')).toHaveAttribute('src', /o-trem-da-lia\.mp4\?v=4$/);
-  await expect(video).toHaveAttribute('playsinline', '');
-  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(0);
-  await expect.poll(() => video.evaluate(element => element.duration)).toBeGreaterThan(15);
-  await expect(train.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('#teaser')).toHaveAttribute('data-src', /abertura-lia\.mp4$/);
+  await expect(page.locator('#filme-trem')).toHaveCount(0);
+  const examples = page.locator('#trabalhos article');
+  await expect(examples).toHaveCount(3);
+  await expect(examples.nth(0)).toHaveAttribute('id', 'filme-casal');
+  await expect(examples.nth(1)).toHaveAttribute('id', 'sopro-na-vitrine');
+  await expect(examples.nth(2)).toHaveAttribute('id', 'constelacoes-na-vitrine');
   await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
 
