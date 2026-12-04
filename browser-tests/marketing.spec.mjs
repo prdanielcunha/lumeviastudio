@@ -234,7 +234,7 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
     await page.goto('/');
     await expect(page.locator('.header-quote')).toBeVisible();
     await expect(page.locator('#hero-quote')).toBeVisible();
-    await expect(page.locator('#hero-title')).toHaveCSS('font-family', /Manrope/);
+    await expect(page.locator('#hero-title')).toHaveCSS('font-family', /Fraunces/);
     await expect(page.locator('#trabalhos .showpiece')).toHaveCount(4);
     await expect(page.locator('#trabalhos .collection > .showpiece')).toHaveCount(4);
     const dimensions = await page.evaluate(() => ({
@@ -257,6 +257,9 @@ test('Cinema 2027: capa editorial mantém CTA antes do filme e mídia sem recort
     const stage = page.locator('.hero-stage .hero-media');
     const cta = page.locator('#hero-quote');
     await expect(title).toBeVisible();
+    await expect(title).toHaveCSS('font-family', /Fraunces/);
+    await expect(title.locator('em')).toHaveCSS('font-style', 'italic');
+    await expect(page.locator('body')).toHaveCSS('font-family', /Manrope/);
     await expect(stage).toBeVisible();
     await expect(stage.locator('img')).toHaveCSS('object-fit', 'contain');
     await expect(page.locator('.hero-intro')).toHaveCSS('text-align', 'center');
