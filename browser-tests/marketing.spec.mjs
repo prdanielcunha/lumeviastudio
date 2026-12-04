@@ -213,3 +213,24 @@ test('Miguel mantém a capa se as duas tentativas falharem e permite tentar nova
   await retry.click();
   await expect(demo.locator('.stage')).toHaveClass(/show-video/);
 });
+
+test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 360–1440px', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [360, 390, 430, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/');
+    await expect(page.locator('.header-quote')).toBeVisible();
+    await expect(page.locator('#hero-quote')).toBeVisible();
+    await expect(page.locator('#hero-title')).toHaveCSS('font-family', /Manrope/);
+    await expect(page.locator('#trabalhos .showpiece')).toHaveCount(4);
+    await expect(page.locator('#trabalhos .collection > .showpiece')).toHaveCount(4);
+    const dimensions = await page.evaluate(() => ({
+      client: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+      cta: document.querySelector('#hero-quote').getBoundingClientRect().bottom
+    }));
+    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
+    expect(dimensions.cta).toBeLessThan(850);
+    await expect(page.locator('.offers article')).toHaveCount(2);
+  }
+});
