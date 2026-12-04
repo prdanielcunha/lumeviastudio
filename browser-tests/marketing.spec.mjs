@@ -20,7 +20,20 @@ test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page })
   await expect(page.getByLabel('Formato')).toHaveValue('filme');
   await page.getByRole('link', { name: 'Quero filme + interativo', exact: true }).click();
   await expect(page.getByLabel('Formato')).toHaveValue('interativo');
-  await expect(page.getByRole('link', { name: 'Conversar no Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/lumeviastudio/');
+  await page.getByLabel('Ocasião').selectOption('infantil');
+  await page.getByLabel('Tema', { exact: true }).fill('Trenzinho & Estrelas');
+  await page.getByLabel('Data aproximada').fill('Maio de 2027');
+  const whatsapp = page.getByRole('link', { name: 'Continuar no WhatsApp' });
+  const draft = new URL(await whatsapp.getAttribute('href'));
+  expect(draft.origin).toBe('https://wa.me');
+  expect(draft.pathname).toBe('/554399907071');
+  const message = draft.searchParams.get('text');
+  expect(message).toContain('Formato: Filme + Convite Interativo');
+  expect(message).toContain('Ocasião: Aniversário infantil');
+  expect(message).toContain('Tema: Trenzinho & Estrelas');
+  expect(message).toContain('Data aproximada: Maio de 2027');
+  expect(message).toContain('[mn-support:v1:lumevia:website:sales]');
+  await expect(page.getByRole('link', { name: 'Conversar no Instagram' })).toHaveAttribute('href', 'https://ig.me/m/lumeviastudio');
 });
 
 test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
