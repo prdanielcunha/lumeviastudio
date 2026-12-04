@@ -4,7 +4,6 @@ export function bindOpening(video, { source, onState, onFinish, fallback }) {
   let advanced = false;
   let timeout;
   let attempt = 0;
-  let fallbackSource;
   let triedFallback = false;
 
   function setState(next) {
@@ -16,26 +15,20 @@ export function bindOpening(video, { source, onState, onFinish, fallback }) {
     }
   }
 
-  async function fail() {
+  function fail() {
     if (!['loading', 'playing'].includes(state)) return;
-    const current = ++attempt;
+    attempt++;
     if (!fallback || triedFallback) {
       setState('error');
       video.pause();
       return;
     }
     triedFallback = true;
-    setState('recovering');
+    advanced = false;
     video.pause();
-    try {
-      fallbackSource = await fallback();
-      if (current !== attempt) return;
-      advanced = false;
-      video.src = fallbackSource;
-      await play();
-    } catch {
-      if (current === attempt) setState('error');
-    }
+    video.src = fallback;
+    video.load();
+    play();
   }
 
   async function play(restart = false) {
@@ -43,8 +36,8 @@ export function bindOpening(video, { source, onState, onFinish, fallback }) {
     if (restart) {
       advanced = false;
       if (state === 'error' || !video.hasAttribute('src')) {
-        triedFallback = Boolean(fallbackSource);
-        video.src = fallbackSource || source;
+        triedFallback = false;
+        video.src = source;
         video.load();
       } else if (video.readyState) {
         video.currentTime = 0;
@@ -55,7 +48,7 @@ export function bindOpening(video, { source, onState, onFinish, fallback }) {
       await video.play();
     } catch (error) {
       if (current !== attempt) return;
-      if (fallbackSource && !video.muted && error.name === 'NotAllowedError') {
+      if (triedFallback && !video.muted && error.name === 'NotAllowedError') {
         video.muted = true;
         await play();
       } else {
@@ -75,7 +68,7 @@ export function bindOpening(video, { source, onState, onFinish, fallback }) {
     if (state === 'playing' && !video.paused) setState('loading');
   });
   video.addEventListener('pause', () => {
-    if (!video.ended && ['loading', 'playing'].includes(state)) {
+    if (video.paused && !video.ended && ['loading', 'playing'].includes(state)) {
       attempt++;
       setState('paused');
     }
@@ -98,7 +91,7 @@ export function bindOpening(video, { source, onState, onFinish, fallback }) {
       else if (state === 'paused') play();
     },
     cancel: () => {
-      if (['loading', 'recovering'].includes(state)) {
+      if (state === 'loading') {
         attempt++;
         setState('paused');
       }

@@ -1,10 +1,10 @@
-import { bindOpening } from '/reproducao-convite.js?v=3';
+import { bindOpening } from '/reproducao-convite.js?v=5';
 
 const movieUrl = '/assets/vitrine/passagem-secreta-miguel.mp4';
 const template = document.createElement('template');
 template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css?v=3">
   <section class="stage" aria-label="Convite interativo de aniversário">
-    <video playsinline preload="none" aria-hidden="true" poster="/c/passagem-secreta/abertura.jpg" src="${movieUrl}" aria-label="Filme de abertura do convite"></video>
+    <video controls playsinline preload="none" aria-hidden="true" poster="/c/passagem-secreta/abertura.jpg" src="${movieUrl}" aria-label="Filme de abertura do convite"></video>
     <article class="invitation" aria-hidden="true">
       <div class="invite-title">
         <p class="occasion">Aniversário</p>
@@ -132,27 +132,14 @@ function mountConvite(root) {
   skip.addEventListener('click', () => finishReveal(true));
   const playback = bindOpening(video, {
     source: movieUrl,
-    async fallback() {
-      const controller = new AbortController();
-      const deadline = setTimeout(() => controller.abort(), 18000);
-      try {
-        const response = await fetch(movieUrl, {cache:'reload', signal:controller.signal});
-        if (response.status !== 200 || !response.headers.get('content-type')?.startsWith('video/mp4')) {
-          throw new Error('Filme indisponível');
-        }
-        return URL.createObjectURL(await response.blob());
-      } finally {
-        clearTimeout(deadline);
-      }
-    },
+    fallback: `${movieUrl}?replay=1`,
     onState(next, advanced) {
       if (next === 'finished') return;
       const visible = next === 'playing' || (advanced && ['loading', 'paused'].includes(next));
       stage.classList.toggle('show-video', visible);
-      video.controls = visible;
       sound.hidden = !visible || !video.muted;
       video.setAttribute('aria-hidden', String(!visible));
-      const busy = ['loading', 'recovering'].includes(next);
+      const busy = next === 'loading';
       watch.hidden = visible || busy;
       watch.textContent = next === 'error' ? 'Tentar de novo' : 'Assistir ao filme do Miguel';
       playbackStatus.textContent = busy && !visible ? 'Carregando o filme…' : '';
