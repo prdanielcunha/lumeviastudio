@@ -53,8 +53,14 @@ export function bindOpening(video, { source, onState, onFinish, fallback }) {
     setState('loading');
     try {
       await video.play();
-    } catch {
-      if (current === attempt) fail();
+    } catch (error) {
+      if (current !== attempt) return;
+      if (fallbackSource && !video.muted && error.name === 'NotAllowedError') {
+        video.muted = true;
+        await play();
+      } else {
+        fail();
+      }
     }
   }
 

@@ -131,6 +131,9 @@ test('Miguel tenta outra forma de carregar automaticamente após falha do player
       if (this.getAttribute('src')?.endsWith('/passagem-secreta-miguel.mp4')) {
         return Promise.reject(new DOMException('Falha de reprodução direta', 'NotSupportedError'));
       }
+      if (this.src.startsWith('blob:') && !this.muted && !this.currentTime) {
+        return Promise.reject(new DOMException('O toque anterior expirou', 'NotAllowedError'));
+      }
       return play.call(this);
     };
   });
@@ -142,6 +145,8 @@ test('Miguel tenta outra forma de carregar automaticamente após falha do player
   await expect(demo.locator('.stage')).toHaveClass(/show-video/);
   await expect.poll(() => film.evaluate(video => video.currentTime)).toBeGreaterThan(0);
   await expect(demo.getByRole('button', { name: 'Tentar de novo' })).toBeHidden();
+  await demo.getByRole('button', { name: 'Ativar som' }).click();
+  await expect.poll(() => film.evaluate(video => video.muted)).toBe(false);
 });
 
 test('Miguel mantém a capa se as duas tentativas falharem e permite tentar novamente', async ({ page }) => {

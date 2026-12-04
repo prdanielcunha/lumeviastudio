@@ -32,3 +32,4 @@ h1{margin:.04em 0 0;font:400 clamp(46px,19.5cqw,105px)/.98 "Palatino Linotype",P
 .playback-options{position:absolute;z-index:4;inset:auto 12px 12%;display:grid;justify-items:center;text-align:center;pointer-events:none}
 .playback-options button{pointer-events:auto}
 .playback-options p{margin:0;padding:8px 14px;border-radius:30px;background:#08101ce6}
+#sound{position:absolute;z-index:4;inset:12px 12px auto auto}

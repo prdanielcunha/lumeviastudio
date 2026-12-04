@@ -1,8 +1,8 @@
-import { bindOpening } from '/reproducao-convite.js?v=2';
+import { bindOpening } from '/reproducao-convite.js?v=3';
 
 const movieUrl = '/assets/vitrine/passagem-secreta-miguel.mp4';
 const template = document.createElement('template');
-template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css?v=2">
+template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css?v=3">
   <section class="stage" aria-label="Convite interativo de aniversário">
     <video playsinline preload="none" aria-hidden="true" poster="/c/passagem-secreta/abertura.jpg" src="${movieUrl}" aria-label="Filme de abertura do convite"></video>
     <article class="invitation" aria-hidden="true">
@@ -20,6 +20,7 @@ template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.c
       <button id="watch" type="button">Assistir ao filme do Miguel</button>
       <p id="playback-status" role="status" hidden></p>
     </div>
+    <button id="sound" type="button" hidden>Ativar som</button>
     <img class="still" src="/c/passagem-secreta/quadro-passagem.webp" alt="" hidden>
     <canvas class="cover" width="512" height="910" aria-hidden="true"></canvas>
     <p class="hint" hidden>Passe o dedo para revelar</p>
@@ -35,6 +36,7 @@ function mountConvite(root) {
   const video = stage.querySelector('video');
   const replay = root.querySelector('#replay');
   const watch = root.querySelector('#watch');
+  const sound = root.querySelector('#sound');
   const skip = root.querySelector('#skip');
   const actions = root.querySelector('.actions');
   const playbackStatus = root.querySelector('#playback-status');
@@ -62,6 +64,7 @@ function mountConvite(root) {
     }
     stage.classList.add('revealing');
     video.hidden = true;
+    sound.hidden = true;
     actions.hidden = false;
     playbackStatus.hidden = true;
     skip.hidden = false;
@@ -147,6 +150,7 @@ function mountConvite(root) {
       const visible = next === 'playing' || (advanced && ['loading', 'paused'].includes(next));
       stage.classList.toggle('show-video', visible);
       video.controls = visible;
+      sound.hidden = !visible || !video.muted;
       video.setAttribute('aria-hidden', String(!visible));
       const busy = ['loading', 'recovering'].includes(next);
       watch.hidden = visible || busy;
@@ -156,7 +160,17 @@ function mountConvite(root) {
     },
     onFinish: beginReveal
   });
-  watch.addEventListener('click', () => playback.start());
+  watch.addEventListener('click', () => {
+    video.muted = false;
+    playback.start();
+  });
+  sound.addEventListener('click', () => {
+    video.muted = false;
+    if (video.paused) playback.toggle();
+  });
+  video.addEventListener('volumechange', () => {
+    sound.hidden = video.hidden || !stage.classList.contains('show-video') || !video.muted;
+  });
 
   function preparePlayback() {
     state = 'opening';
@@ -174,6 +188,7 @@ function mountConvite(root) {
   }
   replay.addEventListener('click', () => {
     preparePlayback();
+    video.muted = false;
     playback.start();
   });
 }
