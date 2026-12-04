@@ -7,7 +7,7 @@ test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page })
   await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
   await expect(page.locator('#teaser')).toHaveAttribute('data-src', /abertura-lia\.mp4$/);
   await expect(page.locator('#filme-trem')).toHaveCount(0);
-  const examples = page.locator('#trabalhos article');
+  const examples = page.locator('#trabalhos .showpiece');
   await expect(examples).toHaveCount(4);
   await expect(examples.nth(0)).toHaveAttribute('id', 'filme-casal');
   await expect(examples.nth(1)).toHaveAttribute('id', 'sopro-na-vitrine');

@@ -1,5 +1,32 @@
 const template = document.createElement('template');
-template.innerHTML = "<link rel=\"stylesheet\" href=\"/c/passagem-secreta/convite.css\">\n  <section class=\"stage\" aria-label=\"Convite interativo de aniversário\">\n    <video controls playsinline preload=\"none\" poster=\"/c/passagem-secreta/abertura.jpg\" src=\"/c/passagem-secreta/filme.mp4\" aria-label=\"Filme de abertura do convite\"></video>\n    <article class=\"invitation\" aria-hidden=\"true\">\n      <div class=\"invite-title\">\n        <p class=\"occasion\">Aniversário</p>\n        <h1 tabindex=\"-1\">Miguel</h1>\n        <p class=\"age\">7 anos</p>\n      </div>\n      <div class=\"invite-details\">\n        <p class=\"info\">20 de dezembro <span aria-hidden=\"true\">·</span> 16h</p>\n        <p class=\"venue\">Salão dos Encantos</p>\n      </div>\n    </article>\n    <button id=\"watch\" type=\"button\" hidden>Assistir ao filme do Miguel</button>\n    <img class=\"still\" src=\"/c/passagem-secreta/quadro-passagem.webp\" alt=\"\" hidden>\n    <canvas class=\"cover\" width=\"512\" height=\"910\" aria-hidden=\"true\"></canvas>\n    <p class=\"hint\" hidden>Passe o dedo para revelar</p>\n  </section>\n  <div class=\"actions\" hidden>\n    <button id=\"skip\" type=\"button\">Revelar sem gesto</button>\n    <button id=\"replay\" type=\"button\" hidden>Ver novamente</button>\n  </div>\n  <section class=\"playback-options\" aria-label=\"Carregamento do filme\">\n    <button id=\"retry\" type=\"button\" hidden>Carregar o filme de outro jeito</button>\n    <p id=\"playback-status\" role=\"status\" hidden></p>\n  </section>\n";
+template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css">
+  <section class="stage" aria-label="Convite interativo de aniversário">
+    <video controls playsinline preload="none" poster="/c/passagem-secreta/abertura.jpg" src="/c/passagem-secreta/filme.mp4" aria-label="Filme de abertura do convite"></video>
+    <article class="invitation" aria-hidden="true">
+      <div class="invite-title">
+        <p class="occasion">Aniversário</p>
+        <h1 tabindex="-1">Miguel</h1>
+        <p class="age">7 anos</p>
+      </div>
+      <div class="invite-details">
+        <p class="info">20 de dezembro <span aria-hidden="true">·</span> 16h</p>
+        <p class="venue">Salão dos Encantos</p>
+      </div>
+    </article>
+    <button id="watch" type="button" hidden>Assistir ao filme do Miguel</button>
+    <img class="still" src="/c/passagem-secreta/quadro-passagem.webp" alt="" hidden>
+    <canvas class="cover" width="512" height="910" aria-hidden="true"></canvas>
+    <p class="hint" hidden>Passe o dedo para revelar</p>
+  </section>
+  <div class="actions" hidden>
+    <button id="skip" type="button">Revelar sem gesto</button>
+    <button id="replay" type="button" hidden>Ver novamente</button>
+  </div>
+  <section class="playback-options" aria-label="Carregamento do filme">
+    <button id="retry" type="button" hidden>Carregar o filme de outro jeito</button>
+    <p id="playback-status" role="status" hidden></p>
+  </section>
+`;
 
 function mountConvite(root) {
   const stage = root.querySelector('.stage');
