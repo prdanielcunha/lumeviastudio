@@ -111,6 +111,8 @@ test('A Passagem Secreta revela o convite do Miguel após o filme', async ({ pag
   await page.goto('/#passagem-secreta');
   const demo = page.locator('#passagem-secreta miguel-convite');
   const film = demo.locator('video');
+  const menu = demo.getByRole('navigation', {name:'Informações e ações da festa'});
+  await expect(menu).toBeHidden();
   await expect(film).toBeVisible();
   await expect(film).toHaveAttribute('playsinline', '');
   await expect(demo.getByText('Passe o dedo para revelar')).toBeHidden();
@@ -119,9 +121,39 @@ test('A Passagem Secreta revela o convite do Miguel após o filme', async ({ pag
   await film.evaluate(video => { video.currentTime = video.duration - 0.5; });
   await expect(demo.getByText('Passe o dedo para revelar')).toBeVisible();
   await expect(film).toBeHidden();
+  await expect(menu).toBeHidden();
   await demo.getByRole('button', { name: 'Revelar sem gesto' }).click();
   await expect(demo.getByRole('heading', { name: 'Miguel', exact: true })).toBeVisible();
   await expect(demo.getByText('Salão dos Encantos')).toBeVisible();
+  await expect(menu).toBeVisible();
+  const sheet = demo.getByRole('dialog');
+  const event = menu.getByRole('button', {name:'Evento',exact:true});
+  await event.click();
+  await expect(sheet.getByRole('heading', {name:'O aniversário'})).toBeVisible();
+  await sheet.getByRole('button', {name:'Fechar'}).click();
+  await expect(event).toBeFocused();
+
+  await menu.getByRole('button', {name:'Local',exact:true}).click();
+  await expect(sheet.getByRole('link', {name:'Abrir mapa de exemplo'})).toHaveAttribute('href', /google\.com\/maps/);
+  await sheet.getByRole('button', {name:'Fechar'}).click();
+
+  await menu.getByRole('button', {name:'Presentes',exact:true}).click();
+  await expect(sheet.getByText('Sua presença já é um presente.')).toBeVisible();
+  await sheet.getByRole('button', {name:'Fechar'}).click();
+
+  const presence = menu.getByRole('button', {name:'Presença',exact:true});
+  await presence.click();
+  await sheet.getByRole('button', {name:'Vou à festa'}).click();
+  await expect(sheet.getByRole('status')).toHaveText('Presença confirmada nesta demonstração.');
+  await sheet.getByRole('button', {name:'Fechar'}).click();
+  await presence.click();
+  await expect(sheet.getByRole('button', {name:'Vou à festa'})).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByRole('button', {name:'Não poderei ir'}).click();
+  await expect(sheet.getByRole('status')).toHaveText('Ausência registrada nesta demonstração.');
+  await sheet.getByRole('button', {name:'Fechar'}).click();
+  await demo.getByRole('button', {name:'Ver novamente'}).click();
+  await expect(menu).toBeHidden();
+
 });
 
 test('Miguel tenta outra forma de carregar automaticamente após falha do player', async ({ page, isMobile }) => {

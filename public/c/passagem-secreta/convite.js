@@ -2,7 +2,7 @@ import { bindOpening } from '/reproducao-convite.js?v=5';
 
 const movieUrl = '/assets/vitrine/passagem-secreta-miguel-v2.mp4';
 const template = document.createElement('template');
-template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css?v=3">
+template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css?v=4">
   <section class="stage" aria-label="Convite interativo de aniversário">
     <video controls playsinline preload="none" aria-hidden="true" poster="/c/passagem-secreta/abertura.jpg" src="${movieUrl}" aria-label="Filme de abertura do convite"></video>
     <article class="invitation" aria-hidden="true">
@@ -11,9 +11,25 @@ template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.c
         <h1 tabindex="-1">Miguel</h1>
         <p class="age">7 anos</p>
       </div>
-      <div class="invite-details">
-        <p class="info">20 de dezembro <span aria-hidden="true">·</span> 16h</p>
-        <p class="venue">Salão dos Encantos</p>
+      <div class="invite-footer">
+        <div class="invite-details">
+          <p class="info">20 de dezembro <span aria-hidden="true">·</span> 16h</p>
+          <p class="venue">Salão dos Encantos</p>
+        </div>
+        <nav class="invite-menu" aria-label="Informações e ações da festa" inert>
+          <button type="button" data-panel="evento" aria-haspopup="dialog">
+            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 11h16m-12 4h3m2 0h3"/></svg></span>Evento
+          </button>
+          <button type="button" data-panel="local" aria-haspopup="dialog">
+            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg></span>Local
+          </button>
+          <button type="button" data-panel="presentes" aria-haspopup="dialog">
+            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 11h14v9H5zM4 7h16v4H4zm8 0v13m0-13H9a2 2 0 1 1 2-2l1 2Zm0 0h3a2 2 0 1 0-2-2l-1 2Z"/></svg></span>Presentes
+          </button>
+          <button type="button" data-panel="presenca" aria-haspopup="dialog">
+            <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.4 2.5 4.6-5"/></svg></span>Presença
+          </button>
+        </nav>
       </div>
     </article>
     <div class="playback-options">
@@ -29,6 +45,34 @@ template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.c
     <button id="skip" type="button">Revelar sem gesto</button>
     <button id="replay" type="button" hidden>Ver novamente</button>
   </div>
+  <dialog class="invite-sheet" aria-labelledby="sheet-title">
+    <form class="sheet-close" method="dialog">
+      <button type="submit" aria-label="Fechar" autofocus>×</button>
+    </form>
+    <h2 id="sheet-title"></h2>
+    <div class="sheet-body"></div>
+  </dialog>
+  <template id="panel-evento" data-title="O aniversário">
+    <p class="sheet-lead">Miguel faz 7 anos!</p>
+    <p>20 de dezembro, às 16h.<br>Salão dos Encantos</p>
+  </template>
+  <template id="panel-local" data-title="Local da festa">
+    <p class="sheet-lead">Salão dos Encantos</p>
+    <p>O salão é fictício. Nesta demonstração, o mapa abre a cidade de Curitiba.</p>
+    <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Curitiba%2C%20Paran%C3%A1" target="_blank" rel="noopener noreferrer">Abrir mapa de exemplo <span aria-hidden="true">↗</span></a>
+  </template>
+  <template id="panel-presentes" data-title="Presentes">
+    <p class="sheet-lead">Sua presença já é um presente.</p>
+    <p>Se quiser levar um mimo, escolha algo que o Miguel possa usar para brincar e criar.</p>
+  </template>
+  <template id="panel-presenca" data-title="Confirmar presença">
+    <p>Você vem comemorar com o Miguel? Esta é uma demonstração. Sua resposta fica nesta página.</p>
+    <div class="rsvp-options">
+      <button type="button" data-rsvp="yes" aria-pressed="false">Vou à festa</button>
+      <button type="button" data-rsvp="no" aria-pressed="false">Não poderei ir</button>
+    </div>
+    <p class="rsvp-status" role="status"></p>
+  </template>
 `;
 
 function mountConvite(root) {
@@ -41,6 +85,10 @@ function mountConvite(root) {
   const actions = root.querySelector('.actions');
   const playbackStatus = root.querySelector('#playback-status');
   const invitation = stage.querySelector('.invitation');
+  const menu = invitation.querySelector('.invite-menu');
+  const sheet = root.querySelector('.invite-sheet');
+  const sheetTitle = sheet.querySelector('#sheet-title');
+  const sheetBody = sheet.querySelector('.sheet-body');
   const cover = stage.querySelector('.cover');
   const still = stage.querySelector('.still');
   const hint = stage.querySelector('.hint');
@@ -51,6 +99,40 @@ function mountConvite(root) {
   let pointer = null;
   let last;
   let lastCheck = 0;
+  let menuTrigger;
+  let rsvp;
+
+  function updateRsvp() {
+    for (const button of sheetBody.querySelectorAll('[data-rsvp]')) {
+      button.setAttribute('aria-pressed', String(rsvp === button.dataset.rsvp));
+    }
+    sheetBody.querySelector('.rsvp-status').textContent =
+      rsvp === 'yes' ? 'Presença confirmada nesta demonstração.' : 'Ausência registrada nesta demonstração.';
+  }
+
+  menu.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-panel]');
+    if (!trigger || state !== 'revealed' || sheet.open) return;
+    const panel = root.getElementById(`panel-${trigger.dataset.panel}`);
+    menuTrigger = trigger;
+    sheetTitle.textContent = panel.dataset.title;
+    sheetBody.replaceChildren(panel.content.cloneNode(true));
+    if (trigger.dataset.panel === 'presenca' && rsvp) updateRsvp();
+    sheet.showModal();
+  });
+  sheetBody.addEventListener('click', event => {
+    const button = event.target.closest('[data-rsvp]');
+    if (!button) return;
+    rsvp = button.dataset.rsvp;
+    updateRsvp();
+  });
+  sheet.addEventListener('click', event => {
+    if (event.target !== sheet) return;
+    const {left, right, top, bottom} = sheet.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) sheet.close();
+  });
+  sheet.addEventListener('close', () => menuTrigger?.focus({preventScroll:true}));
+
 
   function beginReveal() {
     state = 'interactive';
@@ -81,6 +163,8 @@ function mountConvite(root) {
     hint.hidden = true;
     still.hidden = true;
     invitation.removeAttribute('aria-hidden');
+    invitation.classList.add('is-revealed');
+    menu.inert = false;
     skip.hidden = true;
     replay.hidden = false;
     if (focus) invitation.querySelector('h1').focus({preventScroll:true});
@@ -166,6 +250,8 @@ function mountConvite(root) {
     lastCheck = 0;
     stage.classList.remove('revealing');
     invitation.setAttribute('aria-hidden','true');
+    invitation.classList.remove('is-revealed');
+    menu.inert = true;
     cover.classList.remove('active');
     still.hidden = true;
     hint.hidden = true;
