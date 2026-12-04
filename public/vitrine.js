@@ -145,22 +145,46 @@ const status = document.querySelector('#status');
 const manual = document.querySelector('#manual-copy');
 const textarea = manual.querySelector('textarea');
 
-form.addEventListener('submit', event => event.preventDefault());
-form.addEventListener('input', () => {
-  status.textContent = '';
-  manual.hidden = true;
-});
+const whatsapp = document.querySelector('#whatsapp-contact');
+// Public number confirmed by the official Connect contact endpoint. Keep the
+// no-JS link on Connect so it resolves the current provider number directly.
+const whatsappNumber = '554399907071';
 
-document.querySelector('#copy').hidden = false;
-document.querySelector('#copy').addEventListener('click', async () => {
+function quoteSummary() {
   const values = new FormData(form);
-  const brief = [
+  const detail = key => values.get(key).replace(/[\r\n\[\]]/g, ' ').trim() || 'Ainda não sei';
+  return [
     'Oi, Lumévia! Quero conversar sobre um orçamento.',
     'Formato: ' + format.selectedOptions[0].textContent,
     'Ocasião: ' + occasion.selectedOptions[0].textContent,
-    'Tema: ' + (values.get('tema').trim() || 'Ainda não sei'),
-    'Data aproximada: ' + (values.get('data').trim() || 'Ainda não sei')
+    'Tema: ' + detail('tema'),
+    'Data aproximada: ' + detail('data')
   ].join('\n');
+}
+
+function updateWhatsAppDraft() {
+  const url = new URL('https://wa.me/' + whatsappNumber);
+  url.searchParams.set('text', quoteSummary() + '\n[mn-support:v1:lumevia:website:sales]');
+  whatsapp.href = url.href;
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  updateWhatsAppDraft();
+  whatsapp.click();
+});
+form.addEventListener('input', () => {
+  status.textContent = '';
+  manual.hidden = true;
+  updateWhatsAppDraft();
+});
+whatsapp.addEventListener('focus', updateWhatsAppDraft);
+whatsapp.addEventListener('click', updateWhatsAppDraft);
+updateWhatsAppDraft();
+
+document.querySelector('#copy').hidden = false;
+document.querySelector('#copy').addEventListener('click', async () => {
+  const brief = quoteSummary();
   manual.hidden = true;
   try {
     await navigator.clipboard.writeText(brief);
