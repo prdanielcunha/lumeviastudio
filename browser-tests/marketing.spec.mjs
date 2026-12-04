@@ -123,3 +123,54 @@ test('A Passagem Secreta revela o convite do Miguel após o filme', async ({ pag
   await expect(demo.getByRole('heading', { name: 'Miguel', exact: true })).toBeVisible();
   await expect(demo.getByText('Salão dos Encantos')).toBeVisible();
 });
+
+test('Miguel tenta outra forma de carregar automaticamente após falha do player', async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.getAttribute('src')?.endsWith('/passagem-secreta-miguel.mp4')) {
+        return Promise.reject(new DOMException('Falha de reprodução direta', 'NotSupportedError'));
+      }
+      return play.call(this);
+    };
+  });
+  await page.goto('/#passagem-secreta');
+  const demo = page.locator('miguel-convite');
+  const film = demo.locator('video');
+  await demo.getByRole('button', { name: 'Assistir ao filme do Miguel' }).click();
+  await expect(film).toHaveAttribute('src', /^blob:/);
+  await expect(demo.locator('.stage')).toHaveClass(/show-video/);
+  await expect.poll(() => film.evaluate(video => video.currentTime)).toBeGreaterThan(0);
+  await expect(demo.getByRole('button', { name: 'Tentar de novo' })).toBeHidden();
+});
+
+test('Miguel mantém a capa se as duas tentativas falharem e permite tentar novamente', async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.getAttribute('src')?.endsWith('/passagem-secreta-miguel.mp4') &&
+          !window.sessionStorage.getItem('liberar-filme')) {
+        return Promise.reject(new DOMException('Falha de reprodução direta', 'NotSupportedError'));
+      }
+      return play.call(this);
+    };
+  });
+  const movie = '**/assets/vitrine/passagem-secreta-miguel.mp4';
+  await page.route(movie, route => route.fulfill({status:503}));
+  await page.goto('/#passagem-secreta');
+
+  const demo = page.locator('miguel-convite');
+  const film = demo.locator('video');
+  await demo.getByRole('button', {name:'Assistir ao filme do Miguel'}).click();
+  const retry = demo.getByRole('button', {name:'Tentar de novo'});
+  await expect(retry).toBeVisible();
+  await expect(film).toHaveCSS('opacity', '0');
+  await expect(film).not.toHaveAttribute('controls', '');
+  await expect(demo.locator('.stage')).toHaveCSS('background-image', /abertura\.jpg/);
+  await expect(demo.getByText('Passe o dedo para revelar')).toBeHidden();
+
+  await page.unroute(movie);
+  await page.evaluate(() => window.sessionStorage.setItem('liberar-filme', '1'));
+  await retry.click();
+  await expect(demo.locator('.stage')).toHaveClass(/show-video/);
+});

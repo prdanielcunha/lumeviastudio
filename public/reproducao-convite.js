@@ -1,9 +1,11 @@
 // Only release the next scene after the opening has visibly advanced and finished.
-export function bindOpening(video, { source, onState, onFinish }) {
+export function bindOpening(video, { source, onState, onFinish, fallback }) {
   let state = 'ready';
   let advanced = false;
   let timeout;
   let attempt = 0;
+  let fallbackSource;
+  let triedFallback = false;
 
   function setState(next) {
     clearTimeout(timeout);
@@ -14,11 +16,26 @@ export function bindOpening(video, { source, onState, onFinish }) {
     }
   }
 
-  function fail() {
+  async function fail() {
     if (!['loading', 'playing'].includes(state)) return;
-    attempt++;
-    setState('error');
+    const current = ++attempt;
+    if (!fallback || triedFallback) {
+      setState('error');
+      video.pause();
+      return;
+    }
+    triedFallback = true;
+    setState('recovering');
     video.pause();
+    try {
+      fallbackSource = await fallback();
+      if (current !== attempt) return;
+      advanced = false;
+      video.src = fallbackSource;
+      await play();
+    } catch {
+      if (current === attempt) setState('error');
+    }
   }
 
   async function play(restart = false) {
@@ -26,7 +43,8 @@ export function bindOpening(video, { source, onState, onFinish }) {
     if (restart) {
       advanced = false;
       if (state === 'error' || !video.hasAttribute('src')) {
-        video.src = source;
+        triedFallback = Boolean(fallbackSource);
+        video.src = fallbackSource || source;
         video.load();
       } else if (video.readyState) {
         video.currentTime = 0;
@@ -74,7 +92,7 @@ export function bindOpening(video, { source, onState, onFinish }) {
       else if (state === 'paused') play();
     },
     cancel: () => {
-      if (state === 'loading') {
+      if (['loading', 'recovering'].includes(state)) {
         attempt++;
         setState('paused');
       }

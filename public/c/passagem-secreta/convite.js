@@ -1,7 +1,10 @@
+import { bindOpening } from '/reproducao-convite.js?v=2';
+
+const movieUrl = '/assets/vitrine/passagem-secreta-miguel.mp4';
 const template = document.createElement('template');
-template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css">
+template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css?v=2">
   <section class="stage" aria-label="Convite interativo de aniversário">
-    <video controls playsinline preload="none" poster="/c/passagem-secreta/abertura.jpg" src="/c/passagem-secreta/filme.mp4" aria-label="Filme de abertura do convite"></video>
+    <video playsinline preload="none" aria-hidden="true" poster="/c/passagem-secreta/abertura.jpg" src="${movieUrl}" aria-label="Filme de abertura do convite"></video>
     <article class="invitation" aria-hidden="true">
       <div class="invite-title">
         <p class="occasion">Aniversário</p>
@@ -13,7 +16,10 @@ template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.c
         <p class="venue">Salão dos Encantos</p>
       </div>
     </article>
-    <button id="watch" type="button" hidden>Assistir ao filme do Miguel</button>
+    <div class="playback-options">
+      <button id="watch" type="button">Assistir ao filme do Miguel</button>
+      <p id="playback-status" role="status" hidden></p>
+    </div>
     <img class="still" src="/c/passagem-secreta/quadro-passagem.webp" alt="" hidden>
     <canvas class="cover" width="512" height="910" aria-hidden="true"></canvas>
     <p class="hint" hidden>Passe o dedo para revelar</p>
@@ -22,10 +28,6 @@ template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.c
     <button id="skip" type="button">Revelar sem gesto</button>
     <button id="replay" type="button" hidden>Ver novamente</button>
   </div>
-  <section class="playback-options" aria-label="Carregamento do filme">
-    <button id="retry" type="button" hidden>Carregar o filme de outro jeito</button>
-    <p id="playback-status" role="status" hidden></p>
-  </section>
 `;
 
 function mountConvite(root) {
@@ -35,10 +37,7 @@ function mountConvite(root) {
   const watch = root.querySelector('#watch');
   const skip = root.querySelector('#skip');
   const actions = root.querySelector('.actions');
-  const retry = root.querySelector('#retry');
   const playbackStatus = root.querySelector('#playback-status');
-  const movieUrl = video.getAttribute('src');
-  let blobUrl;
   const invitation = stage.querySelector('.invitation');
   const cover = stage.querySelector('.cover');
   const still = stage.querySelector('.still');
@@ -64,7 +63,6 @@ function mountConvite(root) {
     stage.classList.add('revealing');
     video.hidden = true;
     actions.hidden = false;
-    retry.hidden = true;
     playbackStatus.hidden = true;
     skip.hidden = false;
     hint.hidden = !cover.classList.contains('active');
@@ -129,55 +127,39 @@ function mountConvite(root) {
     });
   }
   skip.addEventListener('click', () => finishReveal(true));
-  video.addEventListener('ended', () => { if (state === 'video') beginReveal(); });
-  function showPlaybackStatus(message) {
-    playbackStatus.textContent = message;
-    playbackStatus.hidden = !message;
-  }
-  function onPlaybackError() {
-    state = 'opening';
-    showPlaybackStatus('O player não conseguiu carregar o filme. Use o botão para baixar o vídeo inteiro antes de reproduzir.');
-  }
-  retry.hidden = false;
-  watch.hidden = false;
-  watch.addEventListener('click', async () => {
-    watch.hidden = true;
-    try { await video.play(); } catch { onPlaybackError(); }
+  const playback = bindOpening(video, {
+    source: movieUrl,
+    async fallback() {
+      const controller = new AbortController();
+      const deadline = setTimeout(() => controller.abort(), 18000);
+      try {
+        const response = await fetch(movieUrl, {cache:'reload', signal:controller.signal});
+        if (response.status !== 200 || !response.headers.get('content-type')?.startsWith('video/mp4')) {
+          throw new Error('Filme indisponível');
+        }
+        return URL.createObjectURL(await response.blob());
+      } finally {
+        clearTimeout(deadline);
+      }
+    },
+    onState(next, advanced) {
+      if (next === 'finished') return;
+      const visible = next === 'playing' || (advanced && ['loading', 'paused'].includes(next));
+      stage.classList.toggle('show-video', visible);
+      video.controls = visible;
+      video.setAttribute('aria-hidden', String(!visible));
+      const busy = ['loading', 'recovering'].includes(next);
+      watch.hidden = visible || busy;
+      watch.textContent = next === 'error' ? 'Tentar de novo' : 'Assistir ao filme do Miguel';
+      playbackStatus.textContent = busy && !visible ? 'Carregando o filme…' : '';
+      playbackStatus.hidden = !playbackStatus.textContent;
+    },
+    onFinish: beginReveal
   });
-  retry.addEventListener('click', async () => {
-    if (blobUrl) {
-      try { await video.play(); } catch { onPlaybackError(); }
-      return;
-    }
-    retry.disabled = true;
-    showPlaybackStatus('Carregando o filme completo…');
-    try {
-      const response = await fetch(movieUrl, {credentials:'same-origin', cache:'no-store', signal:AbortSignal.timeout(20000)});
-      if (!response.ok || response.status === 206) throw new Error('Filme incompleto');
-      const bytes = await response.arrayBuffer();
-      const fileType = new TextDecoder().decode(bytes.slice(4,8));
-      if (fileType !== 'ftyp') throw new Error('A resposta não é um MP4');
-      blobUrl = URL.createObjectURL(new Blob([bytes], {type:'video/mp4'}));
-      state = 'opening';
-      video.src = blobUrl;
-      video.load();
-      retry.textContent = 'Reproduzir filme carregado';
-      showPlaybackStatus('Filme carregado. Toque em Reproduzir.');
-    } catch {
-      showPlaybackStatus('O filme não carregou. Tente novamente.');
-    } finally {
-      retry.disabled = false;
-    }
-  });
-  video.addEventListener('playing', () => {
-    watch.hidden = true;
-    retry.hidden = true;
-    showPlaybackStatus('');
-  });
-  video.addEventListener('stalled', () => { if (state === 'video') retry.hidden = false; });
+  watch.addEventListener('click', () => playback.start());
 
   function preparePlayback() {
-    state = 'video';
+    state = 'opening';
     pointer = null;
     last = null;
     lastCheck = 0;
@@ -189,18 +171,11 @@ function mountConvite(root) {
     actions.hidden = true;
     replay.hidden = true;
     video.hidden = false;
-    showPlaybackStatus('');
   }
-  video.addEventListener('play', () => {
-    if (state === 'opening') preparePlayback();
-    video.dispatchEvent(new CustomEvent('lumevia-play', {bubbles:true, composed:true, detail:video}));
-  });
-  replay.addEventListener('click', async () => {
+  replay.addEventListener('click', () => {
     preparePlayback();
-    video.currentTime = 0;
-    try { await video.play(); } catch { onPlaybackError(); }
+    playback.start();
   });
-  video.addEventListener('error', onPlaybackError);
 }
 
 customElements.define('miguel-convite', class extends HTMLElement {
