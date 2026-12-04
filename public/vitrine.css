@@ -252,3 +252,6 @@ input::placeholder{color:#b7b9b8}
   .collection,.constellation-showpiece{grid-template-columns:minmax(0,1fr)}
   .constellation-screen clara-convite{width:min(100%,340px);margin-inline:auto}
 }
+
+#passagem-secreta{scroll-margin-top:16px}
+#passagem-secreta miguel-convite{width:min(100%,340px);margin-inline:auto}

@@ -8,10 +8,11 @@ test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page })
   await expect(page.locator('#teaser')).toHaveAttribute('data-src', /abertura-lia\.mp4$/);
   await expect(page.locator('#filme-trem')).toHaveCount(0);
   const examples = page.locator('#trabalhos article');
-  await expect(examples).toHaveCount(3);
+  await expect(examples).toHaveCount(4);
   await expect(examples.nth(0)).toHaveAttribute('id', 'filme-casal');
   await expect(examples.nth(1)).toHaveAttribute('id', 'sopro-na-vitrine');
   await expect(examples.nth(2)).toHaveAttribute('id', 'constelacoes-na-vitrine');
+  await expect(examples.nth(3)).toHaveAttribute('id', 'passagem-secreta');
   await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
 
@@ -104,4 +105,21 @@ test('uma abertura que falha mantém a capa e oferece nova tentativa', async ({ 
   await expect(clara.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
   await expect(clara.locator('#opening-poster')).toBeVisible();
   await expect(clara.locator('#next-star')).toBeHidden();
+});
+
+test('A Passagem Secreta revela o convite do Miguel após o filme', async ({ page }) => {
+  await page.goto('/#passagem-secreta');
+  const demo = page.locator('#passagem-secreta miguel-convite');
+  const film = demo.locator('video');
+  await expect(film).toBeVisible();
+  await expect(film).toHaveAttribute('playsinline', '');
+  await expect(demo.getByText('Passe o dedo para revelar')).toBeHidden();
+  await demo.getByRole('button', { name: 'Assistir ao filme do Miguel' }).click();
+  await expect.poll(() => film.evaluate(video => video.currentTime)).toBeGreaterThan(0);
+  await film.evaluate(video => { video.currentTime = video.duration - 0.5; });
+  await expect(demo.getByText('Passe o dedo para revelar')).toBeVisible();
+  await expect(film).toBeHidden();
+  await demo.getByRole('button', { name: 'Revelar sem gesto' }).click();
+  await expect(demo.getByRole('heading', { name: 'Miguel', exact: true })).toBeVisible();
+  await expect(demo.getByText('Salão dos Encantos')).toBeVisible();
 });
