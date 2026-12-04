@@ -55,6 +55,7 @@ test('players na página, convite da Lia e constelação aprovada com três pain
   await expect(page).toHaveURL(/#sopro-na-vitrine$/);
   const sopro = page.locator('#sopro-na-vitrine');
   await expect(sopro.getByRole('button', { name: 'Assistir ao filme' })).toBeVisible();
+  await expect(sopro.locator('#actions')).toBeHidden();
   await sopro.getByRole('button', { name: 'Assistir ao filme' }).click();
   const candle = sopro.locator('video');
   await expect(candle).toHaveAttribute('src', /sopro-lia-abertura\.mp4\?v=1$/);
@@ -68,6 +69,7 @@ test('players na página, convite da Lia e constelação aprovada com três pain
   await expect(sopro.locator('#smoke')).toBeVisible({ timeout: 15000 });
   await expect(candle).toHaveJSProperty('ended', true);
   await expect(sopro.getByText('Passe o dedo para revelar', { exact: true })).toBeVisible();
+  await expect(sopro.locator('#actions')).toBeVisible();
   await revealSopro.click();
   await expect(sopro.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
 
@@ -76,6 +78,8 @@ test('players na página, convite da Lia e constelação aprovada com três pain
   await page.getByRole('link', { name: 'Quero um filme de casamento' }).click();
   await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('casamento');
   await expect(page.getByLabel('Formato')).toHaveValue('filme');
+  const weddingDraft = new URL(await page.locator('#whatsapp-contact').getAttribute('href'));
+  expect(weddingDraft.searchParams.get('text')).toContain('Ocasião: Casamento');
 
   const clara = page.locator('#constelacoes-na-vitrine clara-convite');
   await clara.getByRole('button', { name: 'Reproduzir abertura' }).click();
@@ -248,7 +252,7 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
   }
 });
 
-test('Cinema 2027: capa editorial mantém CTA antes do filme e mídia sem recorte', async ({ page }) => {
+test('Lumévia Signature: capa editorial mantém CTA antes do filme e mídia sem recorte', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [360, 390, 430, 768, 1440]) {
     await page.setViewportSize({ width, height: 850 });

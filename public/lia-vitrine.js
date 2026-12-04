@@ -5,6 +5,8 @@ experience.innerHTML = `<style>
 @import url('/c/sopro-da-lia/convite.css?v=11');
 :host{display:block;color:var(--cream);font:16px/1.4 Manrope,system-ui,sans-serif;--gold:#e8cf9f;--ivory:#fff4de}
 .embedded{background:transparent}
+.lia-layout.embedded{width:100%;padding:0}
+.embedded .actions:not(:has(button:not([hidden]))){display:none}
 .scene{container-type:inline-size}
 .party-copy{inset:10% auto auto 6%;max-width:64%}
 .party h1{font-size:clamp(27px,9cqw,65px)}

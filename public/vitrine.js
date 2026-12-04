@@ -34,16 +34,11 @@ if ([...format.options].some(option => option.value === quoteParams.get('formato
   chooseFormat(quoteParams.get('formato'));
 }
 
-for (const link of document.querySelectorAll('[data-occasion]')) {
+for (const link of document.querySelectorAll('[data-occasion], [data-format]')) {
   link.addEventListener('click', () => {
-    chooseOccasion(link.dataset.occasion);
-    quoteTitle.focus({ preventScroll: true });
-  });
-}
-
-for (const link of document.querySelectorAll('[data-format]')) {
-  link.addEventListener('click', () => {
-    chooseFormat(link.dataset.format);
+    if (link.dataset.occasion) chooseOccasion(link.dataset.occasion);
+    if (link.dataset.format) chooseFormat(link.dataset.format);
+    updateWhatsAppDraft();
     quoteTitle.focus({ preventScroll: true });
   });
 }
@@ -122,11 +117,14 @@ for (const container of inlineFilms) {
   const video = container.querySelector('video');
   const button = container.querySelector('[data-play]');
   const feedback = container.querySelector('.film-feedback');
+  video.controls = false;
   const fallback = () => {
+    video.controls = true;
     button.hidden = true;
     feedback.hidden = false;
   };
   button.addEventListener('click', () => {
+    video.controls = true;
     button.hidden = true;
     feedback.hidden = true;
     video.play().catch(fallback);
