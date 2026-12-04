@@ -128,10 +128,10 @@ test('Miguel tenta outra forma de carregar automaticamente após falha do player
   await page.addInitScript(() => {
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
-      if (this.getAttribute('src')?.endsWith('/passagem-secreta-miguel.mp4')) {
+      if (this.getAttribute('src')?.endsWith('/passagem-secreta-miguel-v2.mp4')) {
         return Promise.reject(new DOMException('Falha de reprodução direta', 'NotSupportedError'));
       }
-      if (this.src.includes('/passagem-secreta-miguel.mp4?replay=1') && !this.muted && !this.currentTime) {
+      if (this.src.includes('/passagem-secreta-miguel-v2.mp4?replay=1') && !this.muted && !this.currentTime) {
         return Promise.reject(new DOMException('O toque anterior expirou', 'NotAllowedError'));
       }
       return play.call(this);
@@ -143,7 +143,7 @@ test('Miguel tenta outra forma de carregar automaticamente após falha do player
   const watch = demo.getByRole('button', { name: 'Assistir ao filme do Miguel' });
   if (isMobile) await watch.tap();
   else await watch.click();
-  await expect(film).toHaveAttribute('src', /passagem-secreta-miguel\.mp4\?replay=1$/);
+  await expect(film).toHaveAttribute('src', /passagem-secreta-miguel-v2\.mp4\?replay=1$/);
   await expect(demo.locator('.stage')).toHaveClass(/show-video/);
   await expect.poll(() => film.evaluate(video => video.currentTime)).toBeGreaterThan(0);
   await expect(demo.getByRole('button', { name: 'Tentar de novo' })).toBeHidden();
@@ -155,7 +155,7 @@ test('Miguel mantém a capa se as duas tentativas falharem e permite tentar nova
   await page.addInitScript(() => {
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
-      if (this.getAttribute('src')?.includes('/passagem-secreta-miguel.mp4') &&
+      if (this.getAttribute('src')?.includes('/passagem-secreta-miguel-v2.mp4') &&
           !window.sessionStorage.getItem('liberar-filme')) {
         return Promise.reject(new DOMException('Falha de reprodução direta', 'NotSupportedError'));
       }

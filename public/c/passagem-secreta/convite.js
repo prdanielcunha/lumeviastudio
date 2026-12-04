@@ -1,6 +1,6 @@
 import { bindOpening } from '/reproducao-convite.js?v=5';
 
-const movieUrl = '/assets/vitrine/passagem-secreta-miguel.mp4';
+const movieUrl = '/assets/vitrine/passagem-secreta-miguel-v2.mp4';
 const template = document.createElement('template');
 template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css?v=3">
   <section class="stage" aria-label="Convite interativo de aniversário">
