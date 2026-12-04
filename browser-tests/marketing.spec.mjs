@@ -121,6 +121,9 @@ test('A Passagem Secreta revela o convite do Miguel após o filme', async ({ pag
   await film.evaluate(video => { video.currentTime = video.duration - 0.5; });
   await expect(demo.getByText('Passe o dedo para revelar')).toBeVisible();
   await expect(film).toBeHidden();
+  await demo.locator('canvas.cover').click({position:{x:40,y:45}});
+  await expect(demo.getByText('Continue passando o dedo')).toBeVisible();
+  await expect.poll(async () => Number(await demo.locator('progress').getAttribute('value'))).toBeGreaterThan(0);
   await expect(menu).toBeHidden();
   await demo.getByRole('button', { name: 'Revelar sem gesto' }).click();
   await expect(demo.getByRole('heading', { name: 'Miguel', exact: true })).toBeVisible();

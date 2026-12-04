@@ -4,3 +4,11 @@
 .wand:not(.fallback){transform-origin:5% 90%;transform:translate(-5%,-90%) rotate(62deg)}.wand.fallback{transform-origin:6% 50%;transform:translate(-6%,-50%) rotate(35deg)}
 .wand:not(.fallback){width:var(--object-scale,46%);transform-origin:var(--anchor-x,5%) var(--anchor-y,90%);transform:translate(var(--anchor-tx,-5%),var(--anchor-ty,-90%)) rotate(var(--object-angle,62deg))}.glow{opacity:var(--intensity,.7)}.tap-reveal{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;padding:9%;background:radial-gradient(ellipse at 50% 38%,#294943,#101f24 55%,#060e15);overflow:hidden}.tap-reveal h2{font:italic 34px Georgia,serif;margin:10px 0;color:#f5dba6}.tap-reveal p{font-size:13px;color:#d5dfdf;margin:0}.tap-object{width:85%;max-height:44%;object-fit:contain;filter:drop-shadow(0 0 22px #e5c78a44)}.tap-trigger{z-index:1;padding:13px 20px;color:#f7e6bc;background:#192c2b;border:1px solid #bba66b;border-radius:9px;font:inherit}.tap-reveal.opening{animation:reveal-flash .9s ease-in-out forwards}.tap-reveal:has(.effect-video){animation:none;background:#000}.effect-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.tap-reveal:has(.effect-video) .tap-trigger{position:absolute;bottom:15%}@keyframes reveal-flash{40%{filter:brightness(2.4)}100%{opacity:0;transform:scale(1.04)}}@media(prefers-reduced-motion:reduce){.tap-reveal.opening{animation:none}}
 .sound-toggle{position:absolute;top:2%;right:3%;z-index:5;background:#09251fdd;color:#f8e4b4;border:1px solid #c7a66999;border-radius:8px;padding:8px;font-size:11px}.scene:has(.intro) .sound-toggle{display:none}.scene:has(.sound-toggle) .instruction{top:11%}
+.rsvp-dialog[open]{display:block;position:fixed;inset:0;width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;margin:auto;border:0;border-radius:18px;background:transparent;color:#fff5e1}
+.rsvp-dialog::backdrop{background:#070d14b5}
+.rsvp-dialog>div{text-align:start;padding:22px}
+.rsvp-dialog h2{margin-top:0}
+.rsvp-dialog [hidden]{display:none!important}
+.rsvp-access{display:grid;gap:8px}
+.rsvp-access p,.rsvp-form p{margin:3px 0}
+.rsvp-dialog button{min-height:44px}

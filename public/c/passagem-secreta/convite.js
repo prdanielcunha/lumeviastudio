@@ -1,10 +1,10 @@
 import { bindOpening } from '/reproducao-convite.js?v=5';
 
-const movieUrl = '/assets/vitrine/passagem-secreta-miguel-v2.mp4';
+export const passagemMovieUrl = '/assets/vitrine/passagem-secreta-miguel-v2.mp4';
 const template = document.createElement('template');
-template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css?v=4">
+template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.css?v=5">
   <section class="stage" aria-label="Convite interativo de aniversário">
-    <video controls playsinline preload="none" aria-hidden="true" poster="/c/passagem-secreta/abertura.jpg" src="${movieUrl}" aria-label="Filme de abertura do convite"></video>
+    <video controls playsinline preload="none" aria-hidden="true" poster="/c/passagem-secreta/abertura.jpg" src="${passagemMovieUrl}" aria-label="Filme de abertura do convite"></video>
     <article class="invitation" aria-hidden="true">
       <div class="invite-title">
         <p class="occasion">Aniversário</p>
@@ -39,7 +39,11 @@ template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.c
     <button id="sound" type="button" hidden>Ativar som</button>
     <img class="still" src="/c/passagem-secreta/quadro-passagem.webp" alt="" hidden>
     <canvas class="cover" width="512" height="910" aria-hidden="true"></canvas>
-    <p class="hint" hidden>Passe o dedo para revelar</p>
+    <div class="hint" hidden>
+      <span class="gesture-indicator" aria-hidden="true"></span>
+      <span class="hint-label">Passe o dedo para revelar</span>
+      <progress class="reveal-progress" max="100" value="0" aria-label="Progresso da revelação"></progress>
+    </div>
   </section>
   <div class="actions" hidden>
     <button id="skip" type="button">Revelar sem gesto</button>
@@ -75,12 +79,14 @@ template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.c
   </template>
 `;
 
-function mountConvite(root) {
+function mountConvite(root, config) {
   const stage = root.querySelector('.stage');
   const video = stage.querySelector('video');
   const replay = root.querySelector('#replay');
   const watch = root.querySelector('#watch');
   const sound = root.querySelector('#sound');
+  if (config) watch.textContent = 'Assistir ao filme';
+  const openingLabel = watch.textContent;
   const skip = root.querySelector('#skip');
   const actions = root.querySelector('.actions');
   const playbackStatus = root.querySelector('#playback-status');
@@ -92,6 +98,9 @@ function mountConvite(root) {
   const cover = stage.querySelector('.cover');
   const still = stage.querySelector('.still');
   const hint = stage.querySelector('.hint');
+  const hintLabel = hint.querySelector('.hint-label');
+  const progress = hint.querySelector('progress');
+  const revealThreshold = .54;
   const ctx = cover.getContext('2d', {willReadFrequently:true});
   const width = cover.width;
   const height = cover.height;
@@ -101,6 +110,28 @@ function mountConvite(root) {
   let lastCheck = 0;
   let menuTrigger;
   let rsvp;
+
+  if (config) {
+    stage.querySelector('h1').textContent = config.name;
+    stage.querySelector('.age').textContent = config.age;
+    stage.querySelector('.info').textContent = config.date;
+    stage.querySelector('.venue').textContent = config.venue;
+    if (config.art) invitation.style.backgroundImage = `url("${CSS.escape(config.art)}")`;
+    const event = root.getElementById('panel-evento').content;
+    event.querySelector('.sheet-lead').textContent = [config.name,config.age].filter(Boolean).join(' · ');
+    event.querySelector('p:last-child').textContent = [config.date,config.venue].join(' · ');
+    const local = root.getElementById('panel-local').content;
+    local.querySelector('.sheet-lead').textContent = config.venue;
+    local.querySelector('p:nth-child(2)').textContent = config.address || 'Endereço a confirmar.';
+    const map = local.querySelector('a');
+    map.hidden = !config.address;
+    if (config.address) {
+      map.textContent = 'Abrir no Google Maps';
+      map.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(config.address);
+    }
+    root.getElementById('panel-presentes').content.querySelector('p:last-child').textContent =
+      config.gifts || 'Presentes são opcionais.';
+  }
 
   function updateRsvp() {
     for (const button of sheetBody.querySelectorAll('[data-rsvp]')) {
@@ -113,6 +144,10 @@ function mountConvite(root) {
   menu.addEventListener('click', event => {
     const trigger = event.target.closest('[data-panel]');
     if (!trigger || state !== 'revealed' || sheet.open) return;
+    if (trigger.dataset.panel === 'presenca' && config?.onRsvp) {
+      config.onRsvp(trigger);
+      return;
+    }
     const panel = root.getElementById(`panel-${trigger.dataset.panel}`);
     menuTrigger = trigger;
     sheetTitle.textContent = panel.dataset.title;
@@ -150,6 +185,8 @@ function mountConvite(root) {
     actions.hidden = false;
     playbackStatus.hidden = true;
     skip.hidden = false;
+    progress.value = 0;
+    hintLabel.textContent = 'Passe o dedo para revelar';
     hint.hidden = !cover.classList.contains('active');
   }
 
@@ -187,7 +224,7 @@ function mountConvite(root) {
     const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / 12));
     for (let i = 1; i <= steps; i++) erase(from.x + (x-from.x)*i/steps, from.y + (y-from.y)*i/steps);
     last = {x,y};
-    hint.hidden = true;
+    hintLabel.textContent = 'Continue passando o dedo';
     if (performance.now() - lastCheck < 65) return;
     lastCheck = performance.now();
     const pixels = ctx.getImageData(0,0,width,height).data;
@@ -199,7 +236,9 @@ function mountConvite(root) {
         if (pixels[(row * width + col) * 4 + 3] < 90) erased++;
       }
     }
-    if (erased / total >= .54) finishReveal();
+    const revealed = erased / total / revealThreshold;
+    progress.value = Math.min(100, Math.round(revealed * 100));
+    if (revealed >= 1) finishReveal();
   }
   cover.addEventListener('pointerdown', event => {
     if (state !== 'interactive' || pointer !== null) return;
@@ -215,8 +254,8 @@ function mountConvite(root) {
   }
   skip.addEventListener('click', () => finishReveal(true));
   const playback = bindOpening(video, {
-    source: movieUrl,
-    fallback: `${movieUrl}?replay=1`,
+    source: passagemMovieUrl,
+    fallback: `${passagemMovieUrl}?replay=1`,
     onState(next, advanced) {
       if (next === 'finished') return;
       const visible = next === 'playing' || (advanced && ['loading', 'paused'].includes(next));
@@ -225,7 +264,7 @@ function mountConvite(root) {
       video.setAttribute('aria-hidden', String(!visible));
       const busy = next === 'loading';
       watch.hidden = visible || busy;
-      watch.textContent = next === 'error' ? 'Tentar de novo' : 'Assistir ao filme do Miguel';
+      watch.textContent = next === 'error' ? 'Tentar de novo' : openingLabel;
       playbackStatus.textContent = busy && !visible ? 'Carregando o filme…' : '';
       playbackStatus.hidden = !playbackStatus.textContent;
     },
@@ -271,6 +310,6 @@ customElements.define('miguel-convite', class extends HTMLElement {
     if (this.shadowRoot) return;
     const root = this.attachShadow({mode:'open'});
     root.append(template.content.cloneNode(true));
-    mountConvite(root);
+    mountConvite(root, this.inviteConfig);
   }
 });
