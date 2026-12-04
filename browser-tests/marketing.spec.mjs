@@ -234,3 +234,37 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
     await expect(page.locator('.offers article')).toHaveCount(2);
   }
 });
+
+test('Cinema 2027: capa editorial mantém CTA antes do filme e mídia sem recorte', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [360, 390, 430, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/');
+    const title = page.locator('#hero-title');
+    const stage = page.locator('.hero-stage .hero-media');
+    const cta = page.locator('#hero-quote');
+    await expect(title).toBeVisible();
+    await expect(stage).toBeVisible();
+    await expect(stage.locator('img')).toHaveCSS('object-fit', 'contain');
+    await expect(page.locator('.hero-intro')).toHaveCSS('text-align', 'center');
+    const geometry = await page.evaluate(() => {
+      const bounds = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const media = bounds('.hero-stage .hero-media');
+      return {
+        titleBottom: bounds('#hero-title').bottom,
+        ctaTop: bounds('#hero-quote').top,
+        ctaBottom: bounds('#hero-quote').bottom,
+        mediaTop: media.top,
+        mediaRatio: media.width / media.height,
+        viewport: document.documentElement.clientWidth,
+        scroll: document.documentElement.scrollWidth
+      };
+    });
+    expect(geometry.titleBottom).toBeLessThan(geometry.ctaTop);
+    expect(geometry.ctaBottom).toBeLessThan(geometry.mediaTop);
+    expect(geometry.ctaBottom).toBeLessThan(850);
+    expect(geometry.mediaRatio).toBeCloseTo(16 / 9, 1);
+    expect(geometry.scroll).toBeLessThanOrEqual(geometry.viewport + 1);
+    await expect(page.locator('#trabalhos .collection > .showpiece')).toHaveCount(4);
+  }
+});
