@@ -387,8 +387,8 @@ test('identidade oficial: símbolo e lettering originais, sem sobreposição', a
     await expect(page.locator('.brand span')).toHaveCount(0);
     for (const brand of await page.locator('.brand').all()) {
       await expect(brand).toBeVisible();
-      await expect(brand.locator('.brand-wordmark')).toHaveAttribute('src', './assets/brand-wordmark.svg');
-      await expect(brand.locator('.brand-symbol')).toHaveAttribute('src', './assets/brand-symbol.webp');
+      await expect(brand.locator('.brand-wordmark')).toHaveAttribute('src', './assets/brand-lettering-oficial.webp');
+      await expect(brand.locator('.brand-symbol')).toHaveAttribute('src', './assets/brand-symbol-oficial.webp');
       await expect.poll(() => brand.locator('img').evaluateAll(images => images.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
       const geometry = await brand.evaluate(el => {
         const symbol = el.querySelector('.brand-symbol').getBoundingClientRect();
@@ -397,7 +397,7 @@ test('identidade oficial: símbolo e lettering originais, sem sobreposição', a
       });
       expect(geometry.gap).toBeGreaterThanOrEqual(0);
       expect(geometry.width).toBeGreaterThan(55);
-      expect(geometry.ratio).toBeCloseTo(970 / 266, 1);
+      expect(geometry.ratio).toBeCloseTo(556 / 162, 1);
     }
     const header = await page.evaluate(() => {
       const word = document.querySelector('.header .brand-wordmark').getBoundingClientRect();
@@ -409,10 +409,10 @@ test('identidade oficial: símbolo e lettering originais, sem sobreposição', a
   }
   const pixels = await page.locator('.header .brand-wordmark').evaluate(img => {
     const canvas = document.createElement('canvas');
-    canvas.width = 970; canvas.height = 266;
+    canvas.width = 556; canvas.height = 162;
     const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, 970, 266);
-    const { data } = ctx.getImageData(0, 0, 970, 266);
+    ctx.drawImage(img, 0, 0, 556, 162);
+    const { data } = ctx.getImageData(0, 0, 556, 162);
     let clear = 0, white = 0, gold = 0;
     for (let i = 0; i < data.length; i += 4) {
       if (data[i + 3] < 10) clear++;
@@ -421,7 +421,7 @@ test('identidade oficial: símbolo e lettering originais, sem sobreposição', a
     }
     return { clear, white, gold };
   });
-  expect(pixels.clear).toBeGreaterThan(100000);
-  expect(pixels.white).toBeGreaterThan(10000);
+  expect(pixels.clear).toBeGreaterThan(30000);
+  expect(pixels.white).toBeGreaterThan(3500);
   expect(pixels.gold).toBeGreaterThan(100);
 });
