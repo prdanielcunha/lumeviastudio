@@ -266,7 +266,7 @@ test('Lumévia Signature: capa editorial mantém margens, CTA e filme sem recort
     await expect(page.locator('body')).toHaveCSS('font-family', /Manrope/);
     await expect(stage).toBeVisible();
     await expect(stage.locator('img')).toHaveCSS('object-fit', 'contain');
-    await expect(page.locator('.hero-intro')).toHaveCSS('text-align', width < 1020 ? 'center' : 'left');
+    await expect(page.locator('.hero-intro')).toHaveCSS('text-align', 'center');
     const geometry = await page.evaluate(() => {
       const bounds = (selector) => document.querySelector(selector).getBoundingClientRect();
       const media = bounds('.hero-stage .hero-media');
@@ -289,7 +289,7 @@ test('Lumévia Signature: capa editorial mantém margens, CTA e filme sem recort
     });
     expect(geometry.titleTop).toBeLessThan(geometry.ctaTop);
     expect(geometry.titleBottom).toBeLessThan(geometry.mediaTop);
-    if (width < 1020) expect(geometry.titleBottom).toBeLessThan(geometry.ctaTop);
+    expect(geometry.titleBottom).toBeLessThan(geometry.ctaTop);
     expect(geometry.ctaBottom).toBeLessThan(geometry.mediaTop);
     expect(geometry.ctaBottom).toBeLessThan(850);
     expect(geometry.mediaRatio).toBeCloseTo(16 / 9, 1);
