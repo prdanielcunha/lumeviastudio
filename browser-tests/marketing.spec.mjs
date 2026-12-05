@@ -56,11 +56,40 @@ test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
   await expect(page.locator('.faq details[open]')).toHaveCount(1);
 });
 
+test('a demonstração começa na capa e leva o convite revelado ao orçamento', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('link', { name: 'Experimentar um convite', exact: true });
+  const premiere = page.getByRole('dialog', { name: 'O Sopro da Lia' });
+
+  await trigger.click();
+  await expect(premiere).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  const film = premiere.locator('video');
+  await expect(film).toHaveAttribute('src', /sopro-lia-abertura\.mp4\?v=1$/);
+  const quote = premiere.getByRole('link', { name: 'Quero um convite assim', exact: true });
+  await expect(quote).toBeHidden();
+  await premiere.getByRole('button', { name: 'Fechar demonstração' }).click();
+  await expect(premiere).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await expect(premiere.getByText('Passe o dedo para revelar')).toBeVisible({ timeout: 18000 });
+  await expect(film).toHaveJSProperty('ended', true);
+  await premiere.getByRole('button', { name: 'Revelar sem gesto' }).click();
+  await expect(premiere.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
+  await expect(quote).toBeVisible();
+
+  await quote.click();
+  await expect(premiere).toBeHidden();
+  await expect(page).toHaveURL(/#orcamento$/);
+  await expect(page.locator('#quote-title')).toBeFocused();
+  await expect(page.getByLabel('Formato')).toHaveValue('interativo');
+  await expect(page.getByLabel('Ocasião')).toHaveValue('infantil');
+});
+
 test('players na página, convite da Lia e constelação aprovada com três painéis', async ({ page }) => {
   test.setTimeout(45000);
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Experimentar um convite', exact: true }).click();
-  await expect(page).toHaveURL(/#sopro-na-vitrine$/);
+  await page.goto('/#sopro-na-vitrine');
   const sopro = page.locator('#sopro-na-vitrine');
   await expect(sopro.getByRole('button', { name: 'Assistir ao filme' })).toBeVisible();
   await expect(sopro.locator('#actions')).toBeHidden();
