@@ -33,7 +33,7 @@ template.innerHTML = `<link rel="stylesheet" href="/c/passagem-secreta/convite.c
       </div>
     </article>
     <div class="playback-options">
-      <button id="watch" type="button">Assistir ao filme do Miguel</button>
+      <button part="abertura" id="watch" type="button">Assistir ao filme do Miguel</button>
       <p id="playback-status" role="status" hidden></p>
     </div>
     <button id="sound" type="button" hidden>Ativar som</button>

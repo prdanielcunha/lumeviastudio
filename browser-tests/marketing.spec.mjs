@@ -44,6 +44,14 @@ test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
   }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.width + 1);
   await expect(page.locator('.offers article')).toHaveCount(2);
+  const gallery = page.getByRole('region', { name: 'A história continua com um gesto.' });
+  const screens = gallery.locator('.constellation-screen');
+  await expect(screens).toHaveCount(2);
+  for (const screen of await screens.all()) {
+    const bounds = await screen.boundingBox();
+    expect(bounds.width).toBeGreaterThanOrEqual(150);
+    expect(bounds.height).toBeGreaterThan(bounds.width);
+  }
   await page.getByText('Precisa instalar algo?', { exact: true }).click();
   await expect(page.locator('.faq details[open]')).toHaveCount(1);
 });
@@ -241,7 +249,7 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
     await expect(page.locator('#hero-quote')).toBeVisible();
     await expect(page.locator('#hero-title')).toHaveCSS('font-family', /Fraunces/);
     await expect(page.locator('#trabalhos .showpiece')).toHaveCount(4);
-    await expect(page.locator('#trabalhos .collection > .showpiece')).toHaveCount(4);
+    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(4);
     const dimensions = await page.evaluate(() => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth,
@@ -303,7 +311,7 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
     expect(geometry.captionLeft).toBeCloseTo(geometry.galleryLeft, 0);
     expect(geometry.captionLeft).toBeCloseTo(geometry.headerLeft, 0);
     expect(geometry.scroll).toBeLessThanOrEqual(geometry.viewport + 1);
-    await expect(page.locator('#trabalhos .collection > .showpiece')).toHaveCount(4);
+    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(4);
   }
 });
 
