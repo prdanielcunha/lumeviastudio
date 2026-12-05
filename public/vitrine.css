@@ -388,7 +388,7 @@ input::placeholder { color: var(--night-muted); }
   .constellation-showpiece { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 18px; }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 767px) {
   :root { --gutter: clamp(16px, 5vw, 27px); }
   html { scroll-padding-top: 72px; }
   .header-inner { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 60px; gap: 8px; }
@@ -407,7 +407,7 @@ input::placeholder { color: var(--night-muted); }
   .mobile-menu a + a { border-top: 1px solid var(--night-line); }
   .hero-content { padding-block: 21px 25px; }
   .hero-label { font-size: .62rem; letter-spacing: .12em; }
-  .hero h1 { font-size: clamp(41px, 11vw, 72px); }
+  .hero h1 { font-size: clamp(41px, 11vw, 60px); }
   .hero-details > p { max-width: 34ch; line-height: 1.52; }
   .hero-actions { gap: 3px 12px; margin-top: 15px; }
   .hero-actions .button { padding-inline: 13px; font-size: .78rem; }

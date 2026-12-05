@@ -234,7 +234,7 @@ test('Miguel mantém a capa se as duas tentativas falharem e permite tentar nova
 
 test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 320–1440px', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 430, 767, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
     await expect(page.locator('.header-quote')).toBeVisible();
@@ -255,7 +255,7 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
 
 test('capa cinematográfica: filme à frente com ações legíveis e acessíveis', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 430, 767, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
     const title = page.locator('#hero-title');
