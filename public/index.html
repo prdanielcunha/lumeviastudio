@@ -15,8 +15,8 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol-oficial.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=18">
-  <script defer src="./vitrine.js?v=9"></script>
+  <link rel="stylesheet" href="./vitrine.css?v=19">
+  <script defer src="./vitrine.js?v=10"></script>
   <script type="module" src="./lia-vitrine.js?v=5"></script>
   <script type="module" src="/c/passagem-secreta/convite.js?v=9"></script>
   <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=3"></script>
@@ -207,10 +207,11 @@
         <div><p class="eyebrow">Orçamento</p><h2 id="quote-title" tabindex="-1">Tudo começa com <em>a sua ideia.</em></h2><p>Conte o que está imaginando. Conversamos pelo WhatsApp para definir a proposta, os ajustes e o prazo.</p></div>
         <form id="quote-form">
           <div class="fields">
+            <label class="quote-name">Seu nome (opcional) <input name="nome" type="text" autocomplete="name" maxlength="100"></label>
             <label>Formato <select name="formato" id="formato"><option value="">Ainda não sei</option><option value="filme">Filme de Convite</option><option value="interativo">Filme + Convite Interativo</option><option value="sob-medida">Revelação avulsa ou sob medida</option></select></label>
             <label>Ocasião <select name="ocasiao"><option value="">Ainda não sei</option><option value="infantil">Aniversário infantil</option><option value="quinze-anos">15 anos</option><option value="casamento">Casamento</option><option value="cha">Chá de bebê</option><option value="outra">Outra ocasião</option></select></label>
             <label>Tema <input name="tema" type="text" maxlength="100" placeholder="Ex. Trenzinho ou ainda não sei"></label>
-            <label>Data aproximada <input name="data" type="text" maxlength="50" placeholder="Ex. Maio de 2027"></label>
+            <label>Data do evento (opcional) <input name="data" type="date"></label>
           </div>
           <p id="handoff-note">Ao continuar no WhatsApp, confira o resumo e toque em Enviar.</p>
           <div class="quote-actions">

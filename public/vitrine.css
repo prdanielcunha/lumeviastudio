@@ -408,6 +408,7 @@ summary::-webkit-details-marker { display: none; }
 .quote-grid > div > p:last-child { margin-top: 14px; max-width: 37ch; }
 #quote-form { padding: clamp(17px, 3vw, 32px); border: 1px solid #fae7cb38; border-radius: 15px; background: #fff6e90d; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.quote-name { grid-column: 1 / -1; }
 label { display: grid; gap: 5px; min-width: 0; color: var(--white); font-size: .86rem; font-weight: 700; }
 input, select, textarea { width: 100%; min-width: 0; min-height: 47px; padding: 9px 11px; border: 1px solid #ac8baa9c; border-radius: 9px; background: #241d2a; color: var(--white); font-size: 1rem; font-weight: 500; }
 input::placeholder { color: var(--night-muted); }

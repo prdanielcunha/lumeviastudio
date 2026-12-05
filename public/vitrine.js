@@ -149,11 +149,14 @@ function quoteSummary({ whatsappFormatting = false } = {}) {
     const value = values.get(name).replace(/\s+/g, ' ').trim();
     return /^ainda não sei[.!]?$/i.test(value) ? '' : value;
   };
+  // The native input returns a calendar date without a time zone.
+  const eventDate = values.get('data').split('-').reverse().join('/');
   const lines = [
+    ['Nome', values.get('nome').replace(/\s+/g, ' ').trim()],
     ['Formato', format.value && format.selectedOptions[0].textContent],
     ['Ocasião', occasion.value && occasion.selectedOptions[0].textContent],
     ['Tema', detail('tema')],
-    ['Data aproximada', detail('data')]
+    ['Data do evento', eventDate]
   ].filter(([, value]) => value).map(([label, value]) =>
     `${whatsappFormatting ? `*${label}:*` : `${label}:`} ${value}`
   );
