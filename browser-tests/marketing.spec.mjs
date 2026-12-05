@@ -22,7 +22,11 @@ test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page })
   await expect(page.getByLabel('Formato')).toHaveValue('interativo');
   await page.getByLabel('Ocasião').selectOption('infantil');
   await page.getByLabel('Tema', { exact: true }).fill('Trenzinho & Estrelas');
-  await page.getByLabel('Data aproximada').fill('Maio de 2027');
+  const name = page.getByLabel('Seu nome (opcional)', { exact: true });
+  const date = page.getByLabel('Data do evento (opcional)', { exact: true });
+  await expect(date).toHaveAttribute('type', 'date');
+  await name.fill('Ana Luísa');
+  await date.fill('2027-05-09');
   const whatsapp = page.getByRole('link', { name: 'Continuar no WhatsApp' });
   const draft = new URL(await whatsapp.getAttribute('href'));
   expect(draft.origin).toBe('https://wa.me');
@@ -31,14 +35,16 @@ test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page })
   expect(message).toBe([
     'Oi, Lumévia! Vim pelo site e gostaria de pedir um orçamento.',
     '',
+    '*Nome:* Ana Luísa',
     '*Formato:* Filme + Convite Interativo',
     '*Ocasião:* Aniversário infantil',
     '*Tema:* Trenzinho & Estrelas',
-    '*Data aproximada:* Maio de 2027'
+    '*Data do evento:* 09/05/2027'
   ].join('\n'));
-  await page.getByLabel('Data aproximada').fill('Ainda não sei');
+  await name.clear();
+  await date.clear();
   expect(new URL(await whatsapp.getAttribute('href')).searchParams.get('text')).toBe(
-    message.replace('\n*Data aproximada:* Maio de 2027', '')
+    message.replace('*Nome:* Ana Luísa\n', '').replace('\n*Data do evento:* 09/05/2027', '')
   );
   await expect(page.getByRole('link', { name: 'Conversar no Instagram' })).toHaveAttribute('href', 'https://ig.me/m/lumeviastudio');
 });
