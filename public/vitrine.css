@@ -181,7 +181,7 @@ button, summary { cursor: pointer; }
 .watch span { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #f3dcc473; border-radius: 50%; }
 .watch span::before { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
 
-@media (min-width: 850px) {
+@media (min-width: 768px) {
   .hero-stage, .hero-content { grid-area: 1 / 1; }
   .hero-stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
   .hero-media { height: clamp(500px, 52vw, 800px); aspect-ratio: auto; }

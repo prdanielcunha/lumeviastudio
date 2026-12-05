@@ -266,7 +266,7 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
     await expect(title.locator('em')).toHaveCSS('font-style', 'italic');
     await expect(page.locator('body')).toHaveCSS('font-family', /Manrope/);
     await expect(stage).toBeVisible();
-    await expect(stage.locator('img')).toHaveCSS('object-fit', width < 850 ? 'contain' : 'cover');
+    await expect(stage.locator('img')).toHaveCSS('object-fit', width < 768 ? 'contain' : 'cover');
     const geometry = await page.evaluate(() => {
       const bounds = (selector) => document.querySelector(selector).getBoundingClientRect();
       const media = bounds('.hero-stage .hero-media');
@@ -291,7 +291,7 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
     });
     expect(geometry.titleTop).toBeLessThan(geometry.ctaTop);
     expect(geometry.titleBottom).toBeLessThan(geometry.ctaTop);
-    if (width < 850) {
+    if (width < 768) {
       expect(geometry.mediaRatio).toBeCloseTo(16 / 9, 1);
       expect(geometry.captionBottom).toBeLessThan(geometry.titleTop);
     } else {
