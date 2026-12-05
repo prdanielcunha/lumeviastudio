@@ -87,4 +87,8 @@ jobs:
           curl --retry 3 --fail --silent --show-error "https://$SITE.web.app/api/healthz" | jq -e '.ok==true and .service=="lumevia-api"'
           curl --retry 3 --fail --silent --show-error https://lumevia.millionsnest.com/api/healthz | jq -e '.ok==true and .service=="lumevia-api"'
           test "$(curl -s -o /dev/null -w '%{http_code}' https://lumevia.millionsnest.com/api/studio/projects)" = 401
+          curl --retry 3 --fail --silent --show-error "https://lumevia.millionsnest.com/pricing.json" -o /tmp/lumevia-pricing-live.json
+          node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('config/lumevia-pricing.v1.json'));const b=JSON.parse(fs.readFileSync('/tmp/lumevia-pricing-live.json'));require('assert/strict').deepEqual(a,b);console.log('LUMEVIA_PRICING_LIVE_VERSION='+b.version)"
+          curl --retry 3 --fail --silent --show-error "https://lumevia.millionsnest.com/" -o /tmp/lumevia-home-live.html
+          node -e "const fs=require('fs');const x=fs.readFileSync('/tmp/lumevia-home-live.html','utf8');const d=JSON.parse(fs.readFileSync('config/lumevia-pricing.v1.json'));for(const p of d.products.filter(p=>d.policy.publicFormats.includes(p.id))){const v='R$ '+(p.launchCents/100).toFixed(2).replace('.',',');if(!x.includes('data-pricing=\\"'+p.id+'\\"><span>A partir de</span><strong>'+v+'</strong>'))process.exit(1)}"
           echo "LUMEVIA_HOSTING=https://$SITE.web.app"
