@@ -1,1 +1,117 @@
-export const catalog=[{"name":"Digital","price":39.9,"description":"Arte personalizada e botões; sem filme ou revelação.","regularPrice":49.9,"id":"digital"},{"name":"Magic","price":79.9,"description":"Arte, efeito de revelação disponível, música e menu; sem filme.","regularPrice":99.9,"id":"magic"},{"name":"Cinema","price":119.9,"description":"Modelo adaptado, até 30 s, falas, trilha, edição e MP4.","regularPrice":149.9,"id":"cinema"},{"name":"Cinema Experience","price":179.9,"description":"Modelo adaptado, até 40 s, transição, efeito, link e menu conforme escopo.","regularPrice":219.9,"id":"cinema-experience"},{"name":"Signature","price":249.9,"description":"Roteiro, personagens, cenários e falas do zero; MP4; orçamento conforme complexidade.","regularPrice":299.9,"id":"signature"},{"name":"Signature Experience","price":349.9,"description":"Filme original, interação sob medida, link, menu e minivídeo; orçamento conforme complexidade.","regularPrice":449.9,"id":"signature-experience"}];
+// Gerado a partir de config/lumevia-pricing.v1.json; igualdade verificada em testes.
+export const commercialCatalog={
+  "version": "2026-12-05.1",
+  "brand": "Lumévia Studio",
+  "currency": "BRL",
+  "status": "referencia_de_lancamento_a_validar",
+  "firstOrdersTarget": 10,
+  "products": [
+    {
+      "id": "digital",
+      "name": "Digital",
+      "launchCents": 3990,
+      "regularCents": 4990,
+      "scope": "Arte personalizada e botões; sem filme ou revelação."
+    },
+    {
+      "id": "magic",
+      "name": "Magic",
+      "launchCents": 7990,
+      "regularCents": 9990,
+      "scope": "Arte, efeito de revelação disponível, música e menu; sem filme."
+    },
+    {
+      "id": "cinema",
+      "name": "Cinema",
+      "launchCents": 11990,
+      "regularCents": 14990,
+      "scope": "Modelo adaptado, até 30 s, falas, trilha, edição e MP4."
+    },
+    {
+      "id": "cinema-experience",
+      "name": "Cinema Experience",
+      "launchCents": 17990,
+      "regularCents": 21990,
+      "scope": "Modelo adaptado, até 40 s, transição, efeito, link e menu conforme escopo."
+    },
+    {
+      "id": "signature",
+      "name": "Signature",
+      "launchCents": 24990,
+      "regularCents": 29990,
+      "scope": "Roteiro, personagens, cenários e falas do zero; MP4; orçamento conforme complexidade."
+    },
+    {
+      "id": "signature-experience",
+      "name": "Signature Experience",
+      "launchCents": 34990,
+      "regularCents": 44990,
+      "scope": "Filme original, interação sob medida, link, menu e minivídeo; orçamento conforme complexidade."
+    }
+  ],
+  "extras": [
+    {
+      "name": "Cena adicional",
+      "minCents": 3990
+    },
+    {
+      "name": "Mascote personalizado",
+      "minCents": 4990
+    },
+    {
+      "name": "Save the date animado",
+      "minCents": 2990
+    },
+    {
+      "name": "Lembrete animado",
+      "minCents": 1990
+    },
+    {
+      "name": "Vídeo de agradecimento",
+      "minCents": 4990
+    },
+    {
+      "name": "Abertura para telão",
+      "minCents": 9990,
+      "maxCents": 24990
+    },
+    {
+      "name": "Retrospectiva",
+      "minCents": 9990,
+      "maxCents": 29990
+    },
+    {
+      "name": "Identidade visual",
+      "minCents": 14990,
+      "maxCents": 29990
+    },
+    {
+      "name": "Experiência digital completa",
+      "minCents": 39990,
+      "maxCents": 69990
+    },
+    {
+      "name": "Ajuste adicional após aprovação",
+      "minCents": 1990
+    },
+    {
+      "name": "Novo efeito exclusivo",
+      "minCents": 9990
+    }
+  ],
+  "policy": {
+    "depositPercent": 50,
+    "approvalBalancePercent": 50,
+    "minorRevisionRounds": 2,
+    "ownErrorsFree": true,
+    "urgentSurchargePercent": 30,
+    "finalQuoteRequired": true,
+    "linkValidityByQuote": true,
+    "deliveryByQuote": true,
+    "publicFormats": [
+      "cinema",
+      "cinema-experience"
+    ]
+  }
+};
+export const catalog=commercialCatalog.products.map(p=>({name:p.name,price:p.launchCents/100,description:p.scope,regularPrice:p.regularCents/100,id:p.id}));
