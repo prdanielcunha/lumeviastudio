@@ -5,7 +5,7 @@ const menu = document.querySelector('.mobile-menu');
 const teaser = document.querySelector('#teaser');
 const teaserControl = document.querySelector('#teaser-control');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const teaserEnding = document.querySelector('#teaser-ending');
+const teaserLabel = teaserControl.querySelector('.teaser-label');
 const inlineFilms = [...document.querySelectorAll('[data-inline-film]')];
 let currentVideo;
 
@@ -57,18 +57,17 @@ document.addEventListener('click', event => {
 });
 
 function syncTeaser() {
-  teaserControl.textContent = teaser.ended ? 'Rever prévia' : teaser.paused ? 'Reproduzir prévia' : 'Pausar prévia';
+  teaserControl.dataset.state = teaser.ended ? 'replay' : teaser.paused ? 'play' : 'pause';
+  teaserLabel.textContent = teaser.ended ? 'Rever prévia' : teaser.paused ? 'Reproduzir prévia' : 'Pausar prévia';
 }
 
 function playTeaser() {
   teaser.src ||= teaser.dataset.src;
   if (teaser.ended) teaser.currentTime = 0;
-  teaserEnding.hidden = true;
   teaser.hidden = false;
   teaser.muted = true;
   teaser.play().catch(() => {
     teaser.hidden = true;
-    teardownEnding();
     syncTeaser();
   });
 }
@@ -78,17 +77,9 @@ teaser.addEventListener('play', () => {
   syncTeaser();
 });
 teaser.addEventListener('pause', syncTeaser);
-function teardownEnding() {
-  teaserEnding.hidden = true;
-}
-
-teaser.addEventListener('timeupdate', () => {
-  if (!teaser.hidden) teaserEnding.hidden = teaser.currentTime < 4.8;
-});
 teaser.addEventListener('ended', syncTeaser);
 teaser.addEventListener('error', () => {
   teaser.hidden = true;
-  teardownEnding();
   teaserControl.hidden = true;
 });
 
@@ -97,7 +88,6 @@ function applyMotionPreference() {
   if (motion.matches) {
     teaser.pause();
     teaser.hidden = true;
-    teardownEnding();
   }
 }
 

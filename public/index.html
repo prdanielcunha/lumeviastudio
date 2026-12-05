@@ -15,15 +15,15 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=11">
-  <script defer src="./vitrine.js?v=5"></script>
+  <link rel="stylesheet" href="./vitrine.css?v=12">
+  <script defer src="./vitrine.js?v=6"></script>
   <script type="module" src="./lia-vitrine.js?v=4"></script>
   <script type="module" src="/c/passagem-secreta/convite.js?v=8"></script>
   <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=2"></script>
 </head>
-<body>
+<body id="topo">
   <a class="skip" href="#main">Pular para o conteúdo</a>
-  <header class="header site-header" id="topo">
+  <header class="header site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#topo" aria-label="Lumévia Studio, início">
         <img class="brand-symbol" src="./assets/brand-symbol.webp" width="34" height="42" alt="">
@@ -48,26 +48,26 @@
         <div class="hero-intro">
           <p class="eyebrow hero-label">Convites cinematográficos e interativos</p>
           <h1 id="hero-title">A festa começa<br><em>antes da festa.</em></h1>
-          <p>Criamos filmes de convite para a sua celebração. No formato interativo, um gesto revela os detalhes que a última cena esconde.</p>
         </div>
-        <div class="hero-actions">
-          <a class="button primary" id="hero-quote" href="#orcamento">Pedir orçamento</a>
-          <a class="watch" href="#sopro-na-vitrine"><span aria-hidden="true"></span> Experimentar um convite</a>
+        <div class="hero-details">
+          <p>Criamos filmes de convite para a sua celebração. No formato interativo, seus convidados revelam os detalhes com um gesto.</p>
+          <div class="hero-actions">
+            <a class="button primary" id="hero-quote" href="#orcamento">Pedir orçamento</a>
+            <a class="watch" href="#sopro-na-vitrine"><span aria-hidden="true"></span> Experimentar um convite</a>
+          </div>
         </div>
-        <div class="hero-stage">
-      <div class="hero-media">
-        <img src="./assets/vitrine/chegada-lia.webp" width="910" height="512" alt="Um elefantinho de feltro chega de trem a um jardim preparado para uma festa de aniversário." fetchpriority="high">
-        <video id="teaser" data-src="./assets/vitrine/abertura-lia.mp4" muted playsinline preload="none" aria-hidden="true" hidden></video>
-        <div class="teaser-ending" id="teaser-ending" hidden aria-hidden="true">
-          <span>Demonstração · Aniversário infantil</span>
-          <strong>O começo de uma história.</strong>
-        </div>
-      </div>
-        <div class="hero-credit">
-          <div><strong>Trenzinho da Lia</strong><small>Demonstração · Evento fictício</small></div>
-          <button type="button" id="teaser-control" hidden>Pausar prévia</button>
-        </div>
-        </div>
+        <figure class="hero-stage">
+          <div class="hero-media">
+            <img src="./assets/vitrine/chegada-lia.webp" width="910" height="512" alt="Um elefantinho de feltro chega de trem a um jardim preparado para uma festa de aniversário." fetchpriority="high">
+            <video id="teaser" data-src="./assets/vitrine/abertura-lia.mp4" muted playsinline preload="none" aria-hidden="true" hidden></video>
+          </div>
+          <figcaption class="hero-credit">
+            <div><strong>Trenzinho da Lia</strong><small>Demonstração · Aniversário infantil</small></div>
+            <button type="button" id="teaser-control" data-state="play" hidden>
+              <span class="teaser-icon" aria-hidden="true"></span><span class="teaser-label">Reproduzir prévia</span>
+            </button>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -83,7 +83,7 @@
     <section class="wrap works" id="trabalhos" aria-labelledby="works-title">
       <div class="section-head">
         <div><p class="eyebrow">Portfólio</p><h2 id="works-title">Histórias que ganham <em>vida.</em></h2></div>
-        <p>Do primeiro plano ao último gesto, veja como cada convite conta a história de uma celebração.</p>
+        <p>Assista aos filmes e experimente o que seus convidados podem descobrir com um gesto.</p>
       </div>
 
       <div class="collection">

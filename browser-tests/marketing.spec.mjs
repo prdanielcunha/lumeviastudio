@@ -231,9 +231,9 @@ test('Miguel mantém a capa se as duas tentativas falharem e permite tentar nova
   await expect(demo.locator('.stage')).toHaveClass(/show-video/);
 });
 
-test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 360–1440px', async ({ page }) => {
+test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 320–1440px', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [360, 390, 430, 768, 1440]) {
+  for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
     await expect(page.locator('.header-quote')).toBeVisible();
@@ -252,9 +252,9 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
   }
 });
 
-test('Lumévia Signature: capa editorial mantém CTA antes do filme e mídia sem recorte', async ({ page }) => {
+test('Lumévia Signature: capa editorial mantém margens, CTA e filme sem recorte', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [360, 390, 430, 768, 1440]) {
+  for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
     const title = page.locator('#hero-title');
@@ -266,12 +266,19 @@ test('Lumévia Signature: capa editorial mantém CTA antes do filme e mídia sem
     await expect(page.locator('body')).toHaveCSS('font-family', /Manrope/);
     await expect(stage).toBeVisible();
     await expect(stage.locator('img')).toHaveCSS('object-fit', 'contain');
-    await expect(page.locator('.hero-intro')).toHaveCSS('text-align', 'center');
+    await expect(page.locator('.hero-intro')).toHaveCSS('text-align', width < 1020 ? 'center' : 'left');
     const geometry = await page.evaluate(() => {
       const bounds = (selector) => document.querySelector(selector).getBoundingClientRect();
       const media = bounds('.hero-stage .hero-media');
+      const caption = bounds('.hero-credit');
       return {
+        titleTop: bounds('#hero-title').top,
         titleBottom: bounds('#hero-title').bottom,
+        captionTop: caption.top,
+        mediaBottom: media.bottom,
+        frameLeft: bounds('.hero-stage').left,
+        galleryLeft: bounds('.works .section-head').left,
+        headerLeft: bounds('.header-inner').left,
         ctaTop: bounds('#hero-quote').top,
         ctaBottom: bounds('#hero-quote').bottom,
         mediaTop: media.top,
@@ -280,11 +287,42 @@ test('Lumévia Signature: capa editorial mantém CTA antes do filme e mídia sem
         scroll: document.documentElement.scrollWidth
       };
     });
-    expect(geometry.titleBottom).toBeLessThan(geometry.ctaTop);
+    expect(geometry.titleTop).toBeLessThan(geometry.ctaTop);
+    expect(geometry.titleBottom).toBeLessThan(geometry.mediaTop);
+    if (width < 1020) expect(geometry.titleBottom).toBeLessThan(geometry.ctaTop);
     expect(geometry.ctaBottom).toBeLessThan(geometry.mediaTop);
     expect(geometry.ctaBottom).toBeLessThan(850);
     expect(geometry.mediaRatio).toBeCloseTo(16 / 9, 1);
+    expect(geometry.captionTop).toBeCloseTo(geometry.mediaBottom, 0);
+    expect(geometry.frameLeft).toBeCloseTo(geometry.galleryLeft, 0);
+    expect(geometry.frameLeft).toBeCloseTo(geometry.headerLeft, 0);
     expect(geometry.scroll).toBeLessThanOrEqual(geometry.viewport + 1);
     await expect(page.locator('#trabalhos .collection > .showpiece')).toHaveCount(4);
   }
+});
+
+test('Trenzinho termina com quadro livre, legenda estável e controle de replay', async ({ page }) => {
+  await page.goto('/');
+  const stage = page.locator('.hero-stage');
+  const film = stage.locator('video');
+  const credit = stage.locator('figcaption');
+  await expect(credit).toContainText('Demonstração · Aniversário infantil');
+  await expect(film).toHaveAttribute('playsinline', '');
+  const pause = credit.getByRole('button', { name: 'Pausar prévia' });
+  // A prévia pode aguardar toque em navegadores que bloqueiam autoplay.
+  if (!await film.evaluate(video => !video.paused)) {
+    const play = credit.getByRole('button', { name: 'Reproduzir prévia' });
+    await Promise.race([pause.waitFor(), play.waitFor()]);
+    if (await play.isVisible()) await play.click();
+  }
+  await expect(pause).toBeVisible();
+  const first = await credit.boundingBox();
+  await expect(film).toHaveJSProperty('ended', true, { timeout: 15000 });
+  const replay = credit.getByRole('button', { name: 'Rever prévia' });
+  await expect(replay).toBeVisible();
+  expect(await credit.boundingBox()).toEqual(first);
+  await expect(stage.locator('.hero-media').locator('img, video')).toHaveCount(2);
+  await replay.click();
+  await expect(pause).toBeVisible();
+  await expect(film).toHaveJSProperty('ended', false);
 });
