@@ -15,11 +15,11 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=14">
+  <link rel="stylesheet" href="./vitrine.css?v=15">
   <script defer src="./vitrine.js?v=7"></script>
   <script type="module" src="./lia-vitrine.js?v=4"></script>
-  <script type="module" src="/c/passagem-secreta/convite.js?v=8"></script>
-  <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=2"></script>
+  <script type="module" src="/c/passagem-secreta/convite.js?v=9"></script>
+  <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=3"></script>
 </head>
 <body id="topo">
   <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -84,8 +84,8 @@
 
     <section class="wrap works" id="trabalhos" aria-labelledby="works-title">
       <div class="section-head">
-        <div><p class="eyebrow">Portfólio</p><h2 id="works-title">Uma história para <em>cada festa.</em></h2></div>
-        <p>Dê o play. Nos convites interativos, siga o gesto na tela para descobrir o que o filme escondeu.</p>
+        <div><p class="eyebrow">Portfólio</p><h2 id="works-title">Filmes e convites <em>em cena.</em></h2></div>
+        <p>Assista às histórias. Nos convites interativos, faça o gesto indicado na tela para revelar a festa.</p>
       </div>
 
       <div class="collection">
@@ -94,7 +94,7 @@
             <video controls playsinline preload="none" poster="/assets/vitrine/helena-e-tomas.webp" aria-label="Helena e Tomás">
               <source src="/assets/vitrine/helena-e-tomas.mp4" type="video/mp4">
             </video>
-            <button class="play-badge" type="button" data-play aria-label="Assistir ao filme do casal"></button>
+            <button class="play-badge" type="button" data-play aria-label="Assistir ao filme do casal"><span>Assistir ao filme</span></button>
             <p class="film-feedback" role="status" hidden>Tente iniciar o vídeo pelos controles do player.</p>
           </div>
           <div class="showpiece-copy">
@@ -104,38 +104,46 @@
             <a class="button light-outline" href="#orcamento" data-occasion="casamento" data-format="filme">Quero um filme de casamento</a>
           </div>
         </article>
-      <article class="showpiece" id="sopro-na-vitrine">
-        <lia-convite></lia-convite>
-        <div class="showpiece-copy">
-          <p class="eyebrow">Aniversário infantil · Filme + interação</p>
-          <h3>O Sopro <em>da Lia.</em></h3>
-          <p>O elefantinho apaga a vela. Passe o dedo pela fumaça para descobrir a festa.</p>
-          <a class="button primary" href="#orcamento" data-occasion="infantil" data-format="interativo">Quero um convite assim</a>
-        </div>
-      </article>
+        <article class="showpiece" id="sopro-na-vitrine">
+          <lia-convite></lia-convite>
+          <div class="showpiece-copy">
+            <p class="eyebrow">Aniversário infantil · Filme + interação</p>
+            <h3>O Sopro <em>da Lia.</em></h3>
+            <p>O elefantinho apaga a vela. Passe o dedo pela fumaça para descobrir a festa.</p>
+            <a class="button primary" href="#orcamento" data-occasion="infantil" data-format="interativo">Quero um convite assim</a>
+          </div>
+        </article>
 
-      <article class="showpiece constellation-showpiece" id="constelacoes-na-vitrine">
-        <div class="constellation-screen">
-          <clara-convite embedded></clara-convite>
-        </div>
-        <div class="showpiece-copy">
-          <p class="eyebrow">15 anos · Filme + interação</p>
-          <h3>Noite das <em>Constelações.</em></h3>
-          <p>Ligue as estrelas para revelar o convite da Clara. Ao final, veja os detalhes da festa, o mapa e o que levar.</p>
-          <a class="button light-outline" href="#orcamento" data-occasion="quinze-anos" data-format="interativo">Quero um convite de 15 anos</a>
-        </div>
-      </article>
-      <article class="showpiece constellation-showpiece" id="passagem-secreta">
-        <div class="constellation-screen">
-          <miguel-convite></miguel-convite>
-        </div>
-        <div class="showpiece-copy">
-          <p class="eyebrow">Aniversário infantil · Filme + interação</p>
-          <h3>A Passagem <em>Secreta.</em></h3>
-          <p>Uma varinha abre uma passagem escondida no castelo. Ao fim do filme, passe o dedo sobre a cena para revelar o convite do Miguel.</p>
-          <a class="button light-outline" href="#orcamento" data-occasion="infantil" data-format="interativo">Quero um convite assim</a>
-        </div>
-      </article>
+        <section class="reveal-gallery" aria-labelledby="reveal-gallery-title">
+          <div class="reveal-gallery-intro">
+            <h3 id="reveal-gallery-title">A história continua <em>com um gesto.</em></h3>
+            <p>Conecte as estrelas da Clara ou descubra a passagem secreta do Miguel.</p>
+          </div>
+          <div class="reveal-gallery-grid">
+            <article class="showpiece constellation-showpiece" id="constelacoes-na-vitrine">
+              <div class="constellation-screen">
+                <clara-convite embedded></clara-convite>
+              </div>
+              <div class="showpiece-copy">
+                <p class="eyebrow">15 anos · Filme + interação</p>
+                <h4>Noite das <em>Constelações.</em></h4>
+                <p>Ligue as estrelas para revelar o convite da Clara. Ao final, veja os detalhes da festa, o mapa e o que levar.</p>
+                <a class="button light-outline" href="#orcamento" data-occasion="quinze-anos" data-format="interativo">Quero um convite de 15 anos</a>
+              </div>
+            </article>
+            <article class="showpiece constellation-showpiece" id="passagem-secreta">
+              <div class="constellation-screen">
+                <miguel-convite></miguel-convite>
+              </div>
+              <div class="showpiece-copy">
+                <p class="eyebrow">Aniversário infantil · Filme + interação</p>
+                <h4>A Passagem <em>Secreta.</em></h4>
+                <p>Uma varinha abre uma passagem escondida no castelo. Ao fim do filme, passe o dedo sobre a cena para revelar o convite do Miguel.</p>
+                <a class="button light-outline" href="#orcamento" data-occasion="infantil" data-format="interativo">Quero um convite assim</a>
+              </div>
+            </article>
+          </div>
+        </section>
       </div>
       <div class="works-note">
         <p>Os exemplos são demonstrações com eventos fictícios.</p>
@@ -145,18 +153,26 @@
     <section class="formats" id="formatos" aria-labelledby="formats-title">
       <span id="pacotes" class="anchor" aria-hidden="true"></span><span id="servicos" class="anchor" aria-hidden="true"></span>
       <div class="wrap">
-        <div class="section-head"><div><p class="eyebrow">Formatos</p><h2 id="formats-title">Como você quer <em>convidar?</em></h2></div><p>Escolha entre um filme personalizado ou uma experiência que continua no celular.</p></div>
+        <div class="section-head"><div><p class="eyebrow">Formatos</p><h2 id="formats-title">Escolha como <em>convidar.</em></h2></div><p>Compare o que você recebe em cada formato.</p></div>
         <div class="offers">
           <article class="offer">
             <div class="delivery"><span class="media-icon film-icon" aria-hidden="true"></span><span>Arquivo MP4</span></div>
             <h3>Filme de Convite</h3>
-            <p>Um filme personalizado com a história e os dados da festa, pronto para compartilhar no WhatsApp.</p>
+            <ul class="offer-includes">
+              <li>Filme personalizado com o tema da celebração</li>
+              <li>Informações da festa no próprio vídeo</li>
+              <li>Arquivo pronto para compartilhar no WhatsApp</li>
+            </ul>
             <a class="button outline" href="#orcamento" data-format="filme">Quero o filme</a>
           </article>
           <article class="offer">
             <div class="delivery"><span class="media-icon link-icon" aria-hidden="true"></span><span>Arquivo MP4 + link</span></div>
             <h3>Filme + Convite Interativo</h3>
-            <p>Você recebe o MP4 e um link. No navegador, o convidado assiste ao filme e faz um gesto para revelar os detalhes da festa.</p>
+            <ul class="offer-includes">
+              <li>Filme personalizado em MP4</li>
+              <li>Link que abre no navegador do celular</li>
+              <li>Gesto para revelar os detalhes da festa</li>
+            </ul>
             <a class="button outline" href="#orcamento" data-format="interativo">Quero filme + interativo</a>
           </article>
         </div>

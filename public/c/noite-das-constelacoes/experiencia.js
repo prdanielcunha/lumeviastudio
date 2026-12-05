@@ -9,7 +9,7 @@ template.innerHTML = `<link rel="stylesheet" href="/c/noite-das-constelacoes/exp
   <img id="opening-poster" class="cover" src="/c/noite-das-constelacoes/primeiro.png" alt="">
   <p id="playback-status" role="status" hidden></p>
   <button id="pause-film" hidden>Pausar filme</button>
-  <section id="start-layer" class="layer"><button class="primary" id="start">Reproduzir abertura</button></section>
+  <section id="start-layer" class="layer"><button part="abertura" class="primary" id="start">Reproduzir abertura</button></section>
 
   <div class="scene" aria-hidden="true" hidden>
     <img class="scene-sky" src="/c/noite-das-constelacoes/ceu-aberto.webp" alt="" decoding="async">
