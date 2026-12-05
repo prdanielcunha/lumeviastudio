@@ -8,6 +8,7 @@ on:
       - 'firebase.api.json'
       - '.firebaserc'
       - 'scripts/release-guard.mjs'
+      - 'scripts/prepare-marketing-release.mjs'
       - '.github/workflows/firebase-deploy.yml'
   workflow_dispatch:
 permissions:
@@ -68,6 +69,9 @@ jobs:
         run: |
           set -euo pipefail
           curl --retry 3 --fail --silent --show-error https://lumevia-api-555464791734.us-central1.run.app/api/healthz | jq -e '.ok==true and .service=="lumevia-api"'
+          curl --retry 3 --fail --silent --show-error https://lumevia.millionsnest.com/api/healthz -o /tmp/lumevia-marketing-health.json
+          MARKETING_EXPECTED="$(node scripts/prepare-marketing-release.mjs /tmp/lumevia-marketing-health.json)"
+          echo "MARKETING_EXPECTED=$MARKETING_EXPECTED" >> "$GITHUB_ENV"
           for attempt in 1 2 3; do
             if npx --no-install firebase deploy --only hosting:lumevia --config firebase.api.json --project millionsnest --non-interactive > /tmp/lumevia-deploy.log 2>&1; then
               cat /tmp/lumevia-deploy.log
@@ -100,6 +104,8 @@ jobs:
             assert.ok(html.includes('data-pricing="'+p.id+'"><span>A partir de</span><strong>'+value+'</strong>'));
           }
           for(const p of d.products){const row=html.match(new RegExp('<li class="catalog-row" data-catalog-product="'+p.id+'">([\\s\\S]*?)</li>'));assert.ok(row,p.id);assert.ok(row[1].includes('R$ '+(p.launchCents/100).toFixed(2).replace('.',',')));}
+          assert.ok(html.includes('data-marketing-enabled="'+process.env.MARKETING_EXPECTED+'"'));
+          console.log('LUMEVIA_MARKETING_RELEASE_FLAG='+process.env.MARKETING_EXPECTED);
           console.log('LUMEVIA_PUBLIC_PRICE_VALUES_VERIFIED');
           JS
           echo "LUMEVIA_HOSTING=https://$SITE.web.app"

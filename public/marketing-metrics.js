@@ -12,6 +12,8 @@ export function mountMarketingMetrics({root=document,send=event=>fetch('/api/mar
   no.addEventListener('click',()=>{enabled=false;status.textContent='Medição desativada.'});
   root.addEventListener('lumevia-play',event=>{const video=event.detail;if(!video||typeof video.addEventListener!=='function')return;record('film_started');video.addEventListener('ended',()=>record('film_completed'),{once:true})});
   for(const video of root.querySelectorAll('[data-inline-film] video')){video.addEventListener('play',()=>record('film_started'));video.addEventListener('ended',()=>record('film_completed'))}
+  const teaser=root.querySelector('#teaser');
+  root.querySelector('#teaser-control')?.addEventListener('click',()=>{if(enabled&&teaser?.paused){teaser.addEventListener('playing',()=>record('film_started'),{once:true});teaser.addEventListener('ended',()=>record('film_completed'),{once:true})}else if(enabled&&!teaser?.paused){/* pausing autoplay is not a deliberate play */}});
   root.addEventListener('lumevia-reveal-complete',()=>record('reveal_completed'));
   const pricing=root.querySelector('#formatos');
   if(pricing&&typeof IntersectionObserver!=='undefined'){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))record('pricing_viewed')},{threshold:0.15});io.observe(pricing)}
