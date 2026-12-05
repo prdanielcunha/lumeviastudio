@@ -1,6 +1,6 @@
 import { bindOpening } from "/reproducao-convite.js?v=1";
 
-export function mountLia(root) {
+export function mountLia(root, { onReveal = () => {}, onStart = () => {}, coverage = .58 } = {}) {
   const film = root.querySelector('#film');
   const canvas = root.querySelector('#smoke');
   const ctx = canvas.getContext('2d');
@@ -87,7 +87,7 @@ export function mountLia(root) {
       }
     }
     if (grid.size > cols * rows * .09) hint.hidden = true;
-    if (grid.size > cols * rows * .58) reveal(false);
+    if (grid.size > cols * rows * coverage) reveal(false);
   }
 
   function mark(event) {
@@ -146,6 +146,7 @@ export function mountLia(root) {
     replay.hidden = false;
     party.removeAttribute('aria-hidden');
     announcement.textContent = 'Convite revelado. Lia faz 2.';
+    onReveal();
     if (moveFocus) root.querySelector('#party-title').focus();
   }
 
@@ -170,6 +171,7 @@ export function mountLia(root) {
   playbackState('ready', false);
 
   function play() {
+    onStart();
     stage = 'playing';
     strokes.length = 0;
     grid.clear();
@@ -187,4 +189,5 @@ export function mountLia(root) {
   pause.addEventListener('click', opening.toggle);
   skip.addEventListener('click', () => reveal(true));
   smokeCover.addEventListener('load', fitMask);
+  return { play, cancel: opening.cancel };
 }

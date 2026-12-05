@@ -97,7 +97,8 @@ const opensAtHero = ['', '#topo', '#main'].includes(location.hash);
 if (opensAtHero && !motion.matches && !navigator.connection?.saveData) {
   const start = () => {
     const { top, bottom } = teaser.parentElement.getBoundingClientRect();
-    if (!motion.matches && !currentVideo && bottom > 0 && top < window.innerHeight) playTeaser();
+    const premiere = document.querySelector('#invite-premiere');
+    if (!motion.matches && !premiere.open && !currentVideo && bottom > 0 && top < window.innerHeight) playTeaser();
   };
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start, { once: true });

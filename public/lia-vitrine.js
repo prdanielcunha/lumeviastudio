@@ -1,4 +1,4 @@
-import { mountLia } from './c/sopro-da-lia/convite.js?v=10';
+import { mountLia } from './c/sopro-da-lia/convite.js?v=11';
 
 const experience = document.createElement('template');
 experience.innerHTML = `<style>
@@ -11,8 +11,10 @@ experience.innerHTML = `<style>
 .party-copy{inset:10% auto auto 6%;max-width:64%}
 .party h1{font-size:clamp(27px,9cqw,65px)}
 .party .when,.party .venue{font-size:clamp(.75rem,2.9cqw,1rem)}
+:host([featured]) .actions{padding-inline:clamp(15px,3vw,27px)}
+:host([featured]) #skip{background:#2b2226;border-color:#b396717d;border-radius:99px}
 </style>
-<main class="lia-layout">
+<div class="lia-layout">
   <div id="scene" class="scene">
     <button type="button" class="gold" id="start">Assistir ao filme</button>
     <img class="frame" id="garden" src="/c/sopro-da-lia/media/jardim.webp" alt="">
@@ -43,11 +45,45 @@ experience.innerHTML = `<style>
     </div>
   </div>
   <p class="announcement" id="announcement" aria-live="polite"></p>
-</main>`;
+</div>`;
 
-for (const host of document.querySelectorAll('lia-convite')) {
+function setup(host, options) {
   const root = host.attachShadow({ mode: 'open' });
   root.append(experience.content.cloneNode(true));
   root.getElementById('opening-poster').src = '/c/sopro-da-lia/media/capa.webp';
-  mountLia(root);
+  return mountLia(root, options);
+}
+
+const premiere = document.querySelector('#invite-premiere');
+const feature = premiere?.querySelector('lia-convite');
+for (const host of document.querySelectorAll('lia-convite')) {
+  if (host !== feature) setup(host);
+}
+
+if (feature && typeof premiere.showModal === 'function') {
+  const trigger = document.querySelector('#hero-experiment');
+  const next = premiere.querySelector('.premiere-next');
+  let demo;
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    demo ||= setup(feature, {
+      coverage: .37,
+      onReveal: () => { next.hidden = false; },
+      onStart: () => { next.hidden = true; }
+    });
+    document.querySelector('#teaser')?.pause();
+    premiere.returnValue = '';
+    premiere.showModal();
+    demo.play();
+  });
+  premiere.addEventListener('close', () => {
+    if (premiere.open) return;
+    demo?.cancel();
+    if (premiere.returnValue === 'orcamento') {
+      document.querySelector('#quote-title').focus({ preventScroll: true });
+    }
+  });
+  next.querySelector('a').addEventListener('click', () => premiere.close('orcamento'), { capture: true });
 }

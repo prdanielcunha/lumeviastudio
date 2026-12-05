@@ -15,9 +15,9 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=15">
-  <script defer src="./vitrine.js?v=7"></script>
-  <script type="module" src="./lia-vitrine.js?v=4"></script>
+  <link rel="stylesheet" href="./vitrine.css?v=16">
+  <script defer src="./vitrine.js?v=8"></script>
+  <script type="module" src="./lia-vitrine.js?v=5"></script>
   <script type="module" src="/c/passagem-secreta/convite.js?v=9"></script>
   <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=3"></script>
 </head>
@@ -63,10 +63,10 @@
             <h1 id="hero-title">A festa começa <em>antes da festa.</em></h1>
           </div>
           <div class="hero-details">
-            <p>Um filme criado para a sua festa. Um convite que seus convidados podem revelar com um gesto.</p>
+            <p>Seu tema vira filme. Seus convidados revelam o convite com um gesto.</p>
             <div class="hero-actions">
-              <a class="button primary" id="hero-quote" href="#orcamento">Pedir orçamento</a>
-              <a class="watch" href="#sopro-na-vitrine"><span aria-hidden="true"></span> Experimentar um convite</a>
+              <a class="button primary hero-experiment" id="hero-experiment" href="#sopro-na-vitrine">Experimentar um convite</a>
+              <a class="watch" id="hero-quote" href="#orcamento">Pedir orçamento</a>
             </div>
           </div>
         </div>
@@ -224,6 +224,23 @@
       </div>
     </section>
   </main>
+
+  <dialog class="premiere" id="invite-premiere" aria-labelledby="premiere-title">
+    <div class="premiere-header">
+      <div>
+        <p class="eyebrow">Demonstração interativa</p>
+        <h2 id="premiere-title">O Sopro <em>da Lia</em></h2>
+      </div>
+      <form method="dialog">
+        <button class="premiere-close" autofocus aria-label="Fechar demonstração"></button>
+      </form>
+    </div>
+    <lia-convite featured></lia-convite>
+    <div class="premiere-next" hidden>
+      <p>Imagine a revelação com o tema da sua festa.</p>
+      <a class="button primary" href="#orcamento" data-occasion="infantil" data-format="interativo">Quero um convite assim</a>
+    </div>
+  </dialog>
 
   <footer class="footer">
     <div class="wrap footer-inner">
