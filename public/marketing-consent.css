@@ -1,0 +1,7 @@
+/* Shown only after both release and API explicitly enable the optional measurement. */
+.marketing-consent{background:#211b25;color:#fff7f3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px max(var(--gutter,18px),calc((100% - 1200px)/2));font-size:.82rem}
+.marketing-consent>div:first-child{max-width:65ch}
+.marketing-consent p{color:#e0d5cb;margin-top:5px}
+.marketing-choice{display:flex;flex-wrap:wrap;gap:10px}
+.marketing-choice button{min-height:44px;background:transparent;color:#fff7f3;border:1px solid #d4b99a;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}
+.marketing-choice button:focus-visible{outline:2px solid #f1d4ab;outline-offset:3px}

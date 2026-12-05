@@ -20,5 +20,12 @@ export function mountMarketingMetrics({root=document,send=event=>fetch('/api/mar
   root.addEventListener('click',event=>{const link=event.target.closest?.('a');if(link?.getAttribute('href')==='#orcamento')record('quote_started');if(link?.id==='whatsapp-contact')record('whatsapp_clicked')});
   root.querySelector('#quote-form')?.addEventListener('input',()=>record('quote_started'));
   panel.hidden=false;
+  // Never imply that a click is a lead or a paid contract.
   return {record};
 }
+
+export async function bootstrapMarketingMetrics(){
+ if(location.pathname!=='/'||document.body?.dataset.marketingEnabled!=='true')return;
+ try{const response=await fetch('/api/healthz',{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});if(!response.ok)return;const health=await response.json();if(health.service!=='lumevia-api'||health.marketingEnabled!==true)return;mountMarketingMetrics();}catch{}
+}
+if(typeof document!=='undefined')void bootstrapMarketingMetrics();
