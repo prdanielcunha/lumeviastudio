@@ -132,6 +132,7 @@ function mountClara(host) {
     if (finished) {
       pointerId = null;
       setState('details');
+      if(location.pathname==='/')document.dispatchEvent(new Event('lumevia-reveal-complete'));
       byId('final').focus({ preventScroll: true });
     } else {
       byId('hint').textContent = hints[completed + 1];

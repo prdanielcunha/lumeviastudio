@@ -1,4 +1,4 @@
-import { mountLia } from './c/sopro-da-lia/convite.js?v=11';
+import { mountLia } from './c/sopro-da-lia/convite.js?v=12';
 
 const experience = document.createElement('template');
 experience.innerHTML = `<style>

@@ -147,6 +147,7 @@ export function mountLia(root, { onReveal = () => {}, onStart = () => {}, covera
     party.removeAttribute('aria-hidden');
     announcement.textContent = 'Convite revelado. Lia faz 2.';
     onReveal();
+    if(location.pathname==='/')document.dispatchEvent(new Event('lumevia-reveal-complete'));
     if (moveFocus) root.querySelector('#party-title').focus();
   }
 
