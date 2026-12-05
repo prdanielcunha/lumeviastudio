@@ -110,11 +110,12 @@ button, summary { cursor: pointer; }
   min-height: 68px;
 }
 
-.brand { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: 46px; }
-.brand img { width: 27px; height: auto; }
-.brand span { font: 400 1.65rem/.9 var(--def); letter-spacing: -.045em; }
-.brand b { font-weight: inherit; }
-.brand small { display: block; margin-top: 5px; font: 750 .48rem/1 var(--ui); letter-spacing: .28em; }
+.brand { display: inline-flex; align-items: center; justify-self: start; gap: 7px; min-height: 46px; min-width: 0; max-width: 100%; }
+.brand .brand-symbol { flex: 0 0 auto; width: 30px; height: auto; }
+.brand .brand-wordmark { width: 126px; height: auto; min-width: 0; flex: 0 1 auto; }
+.header .brand { width: min(163px, 100%); }
+.footer .brand .brand-symbol { width: 34px; }
+.footer .brand .brand-wordmark { width: 145px; }
 .nav {
   display: flex;
   gap: clamp(12px, 2.5vw, 30px);
@@ -433,10 +434,9 @@ input::placeholder { color: var(--night-muted); }
   :root { --gutter: clamp(16px, 5vw, 27px); }
   html { scroll-padding-top: 72px; }
   .header-inner { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 60px; gap: 8px; }
-  .header .brand { gap: 5px; }
-  .header .brand img { width: 22px; }
-  .header .brand span { font-size: clamp(1.16rem, 5.4vw, 1.42rem); }
-  .header .brand small { font-size: .42rem; }
+  .header .brand { gap: 5px; width: min(145px, 100%); }
+  .header .brand .brand-symbol { width: 25px; }
+  .header .brand .brand-wordmark { width: 115px; }
   .nav { display: none; }
   .header-quote { padding-inline: 10px; font-size: .72rem; }
   .mobile-menu { display: block; }
