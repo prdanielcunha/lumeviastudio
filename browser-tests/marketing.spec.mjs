@@ -376,3 +376,52 @@ test('Trenzinho termina com quadro livre, legenda estável e controle de replay'
   await expect(pause).toBeVisible();
   await expect(film).toHaveJSProperty('ended', false);
 });
+
+
+test('identidade oficial: símbolo e lettering originais, sem sobreposição', async ({ page }) => {
+  for (const width of [320, 360, 390, 430, 767, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/');
+    await expect(page.locator('.brand .brand-wordmark')).toHaveCount(2);
+    await expect(page.locator('.brand .brand-symbol')).toHaveCount(2);
+    await expect(page.locator('.brand span')).toHaveCount(0);
+    for (const brand of await page.locator('.brand').all()) {
+      await expect(brand).toBeVisible();
+      await expect(brand.locator('.brand-wordmark')).toHaveAttribute('src', './assets/brand-wordmark.svg');
+      await expect(brand.locator('.brand-symbol')).toHaveAttribute('src', './assets/brand-symbol.webp');
+      await expect.poll(() => brand.locator('img').evaluateAll(images => images.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+      const geometry = await brand.evaluate(el => {
+        const symbol = el.querySelector('.brand-symbol').getBoundingClientRect();
+        const word = el.querySelector('.brand-wordmark').getBoundingClientRect();
+        return { gap: word.left - symbol.right, width: word.width, ratio: word.width / word.height };
+      });
+      expect(geometry.gap).toBeGreaterThanOrEqual(0);
+      expect(geometry.width).toBeGreaterThan(55);
+      expect(geometry.ratio).toBeCloseTo(970 / 266, 1);
+    }
+    const header = await page.evaluate(() => {
+      const word = document.querySelector('.header .brand-wordmark').getBoundingClientRect();
+      const next = document.querySelector(innerWidth < 768 ? '.header-quote' : '.nav').getBoundingClientRect();
+      return { end: word.right, next: next.left, scroll: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth };
+    });
+    expect(header.end).toBeLessThanOrEqual(header.next);
+    expect(header.scroll).toBeLessThanOrEqual(header.viewport + 1);
+  }
+  const pixels = await page.locator('.header .brand-wordmark').evaluate(img => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 970; canvas.height = 266;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, 970, 266);
+    const { data } = ctx.getImageData(0, 0, 970, 266);
+    let clear = 0, white = 0, gold = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 10) clear++;
+      if (data[i + 3] > 180 && Math.min(data[i], data[i+1], data[i+2]) > 210) white++;
+      if (data[i + 3] > 80 && data[i] > 170 && data[i+1] > 90 && data[i+2] < 160) gold++;
+    }
+    return { clear, white, gold };
+  });
+  expect(pixels.clear).toBeGreaterThan(100000);
+  expect(pixels.white).toBeGreaterThan(10000);
+  expect(pixels.gold).toBeGreaterThan(100);
+});
