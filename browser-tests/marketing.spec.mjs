@@ -128,6 +128,7 @@ test('A Passagem Secreta revela o convite do Miguel após o filme', async ({ pag
   await page.goto('/#passagem-secreta');
   const demo = page.locator('#passagem-secreta miguel-convite');
   const film = demo.locator('video');
+  await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
   const menu = demo.getByRole('navigation', {name:'Informações e ações da festa'});
   await expect(menu).toBeHidden();
   await expect(film).toBeVisible();
@@ -252,7 +253,7 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
   }
 });
 
-test('Lumévia Signature: capa editorial mantém margens, CTA e filme sem recorte', async ({ page }) => {
+test('capa cinematográfica: filme à frente com ações legíveis e acessíveis', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
@@ -265,8 +266,7 @@ test('Lumévia Signature: capa editorial mantém margens, CTA e filme sem recort
     await expect(title.locator('em')).toHaveCSS('font-style', 'italic');
     await expect(page.locator('body')).toHaveCSS('font-family', /Manrope/);
     await expect(stage).toBeVisible();
-    await expect(stage.locator('img')).toHaveCSS('object-fit', 'contain');
-    await expect(page.locator('.hero-intro')).toHaveCSS('text-align', 'center');
+    await expect(stage.locator('img')).toHaveCSS('object-fit', width < 850 ? 'contain' : 'cover');
     const geometry = await page.evaluate(() => {
       const bounds = (selector) => document.querySelector(selector).getBoundingClientRect();
       const media = bounds('.hero-stage .hero-media');
@@ -276,7 +276,9 @@ test('Lumévia Signature: capa editorial mantém margens, CTA e filme sem recort
         titleBottom: bounds('#hero-title').bottom,
         captionTop: caption.top,
         mediaBottom: media.bottom,
-        frameLeft: bounds('.hero-stage').left,
+        captionLeft: caption.left,
+        captionBottom: caption.bottom,
+        mediaWidth: media.width,
         galleryLeft: bounds('.works .section-head').left,
         headerLeft: bounds('.header-inner').left,
         ctaTop: bounds('#hero-quote').top,
@@ -288,14 +290,18 @@ test('Lumévia Signature: capa editorial mantém margens, CTA e filme sem recort
       };
     });
     expect(geometry.titleTop).toBeLessThan(geometry.ctaTop);
-    expect(geometry.titleBottom).toBeLessThan(geometry.mediaTop);
     expect(geometry.titleBottom).toBeLessThan(geometry.ctaTop);
-    expect(geometry.ctaBottom).toBeLessThan(geometry.mediaTop);
+    if (width < 850) {
+      expect(geometry.mediaRatio).toBeCloseTo(16 / 9, 1);
+      expect(geometry.captionBottom).toBeLessThan(geometry.titleTop);
+    } else {
+      expect(geometry.ctaBottom).toBeLessThan(geometry.mediaBottom);
+    }
     expect(geometry.ctaBottom).toBeLessThan(850);
-    expect(geometry.mediaRatio).toBeCloseTo(16 / 9, 1);
-    expect(geometry.captionTop).toBeCloseTo(geometry.mediaBottom, 0);
-    expect(geometry.frameLeft).toBeCloseTo(geometry.galleryLeft, 0);
-    expect(geometry.frameLeft).toBeCloseTo(geometry.headerLeft, 0);
+    expect(geometry.mediaWidth).toBeCloseTo(geometry.viewport, 0);
+    expect(geometry.captionTop).toBeCloseTo(geometry.mediaBottom - 14, 0);
+    expect(geometry.captionLeft).toBeCloseTo(geometry.galleryLeft, 0);
+    expect(geometry.captionLeft).toBeCloseTo(geometry.headerLeft, 0);
     expect(geometry.scroll).toBeLessThanOrEqual(geometry.viewport + 1);
     await expect(page.locator('#trabalhos .collection > .showpiece')).toHaveCount(4);
   }

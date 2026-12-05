@@ -93,8 +93,12 @@ function applyMotionPreference() {
 
 applyMotionPreference();
 motion.addEventListener('change', applyMotionPreference);
-if (!motion.matches && !navigator.connection?.saveData) {
-  const start = () => { if (!motion.matches && !currentVideo) playTeaser(); };
+const opensAtHero = ['', '#topo', '#main'].includes(location.hash);
+if (opensAtHero && !motion.matches && !navigator.connection?.saveData) {
+  const start = () => {
+    const { top, bottom } = teaser.parentElement.getBoundingClientRect();
+    if (!motion.matches && !currentVideo && bottom > 0 && top < window.innerHeight) playTeaser();
+  };
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start, { once: true });
 }
