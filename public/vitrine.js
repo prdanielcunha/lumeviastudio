@@ -143,21 +143,27 @@ const whatsapp = document.querySelector('#whatsapp-contact');
 // no-JS link on Connect so it resolves the current provider number directly.
 const whatsappNumber = '554399907071';
 
-function quoteSummary() {
+function quoteSummary({ whatsappFormatting = false } = {}) {
   const values = new FormData(form);
-  const detail = key => values.get(key).replace(/[\r\n\[\]]/g, ' ').trim() || 'Ainda não sei';
-  return [
-    'Oi, Lumévia! Quero conversar sobre um orçamento.',
-    'Formato: ' + format.selectedOptions[0].textContent,
-    'Ocasião: ' + occasion.selectedOptions[0].textContent,
-    'Tema: ' + detail('tema'),
-    'Data aproximada: ' + detail('data')
-  ].join('\n');
+  const detail = name => {
+    const value = values.get(name).replace(/\s+/g, ' ').trim();
+    return /^ainda não sei[.!]?$/i.test(value) ? '' : value;
+  };
+  const lines = [
+    ['Formato', format.value && format.selectedOptions[0].textContent],
+    ['Ocasião', occasion.value && occasion.selectedOptions[0].textContent],
+    ['Tema', detail('tema')],
+    ['Data aproximada', detail('data')]
+  ].filter(([, value]) => value).map(([label, value]) =>
+    `${whatsappFormatting ? `*${label}:*` : `${label}:`} ${value}`
+  );
+  const greeting = 'Oi, Lumévia! Vim pelo site e gostaria de pedir um orçamento.';
+  return lines.length ? greeting + '\n\n' + lines.join('\n') : greeting;
 }
 
 function updateWhatsAppDraft() {
   const url = new URL('https://wa.me/' + whatsappNumber);
-  url.searchParams.set('text', quoteSummary() + '\n[mn-support:v1:lumevia:website:sales]');
+  url.searchParams.set('text', quoteSummary({ whatsappFormatting: true }));
   whatsapp.href = url.href;
 }
 

@@ -28,11 +28,18 @@ test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page })
   expect(draft.origin).toBe('https://wa.me');
   expect(draft.pathname).toBe('/554399907071');
   const message = draft.searchParams.get('text');
-  expect(message).toContain('Formato: Filme + Convite Interativo');
-  expect(message).toContain('Ocasião: Aniversário infantil');
-  expect(message).toContain('Tema: Trenzinho & Estrelas');
-  expect(message).toContain('Data aproximada: Maio de 2027');
-  expect(message).toContain('[mn-support:v1:lumevia:website:sales]');
+  expect(message).toBe([
+    'Oi, Lumévia! Vim pelo site e gostaria de pedir um orçamento.',
+    '',
+    '*Formato:* Filme + Convite Interativo',
+    '*Ocasião:* Aniversário infantil',
+    '*Tema:* Trenzinho & Estrelas',
+    '*Data aproximada:* Maio de 2027'
+  ].join('\n'));
+  await page.getByLabel('Data aproximada').fill('Ainda não sei');
+  expect(new URL(await whatsapp.getAttribute('href')).searchParams.get('text')).toBe(
+    message.replace('\n*Data aproximada:* Maio de 2027', '')
+  );
   await expect(page.getByRole('link', { name: 'Conversar no Instagram' })).toHaveAttribute('href', 'https://ig.me/m/lumeviastudio');
 });
 
@@ -116,7 +123,7 @@ test('players na página, convite da Lia e constelação aprovada com três pain
   await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('casamento');
   await expect(page.getByLabel('Formato')).toHaveValue('filme');
   const weddingDraft = new URL(await page.locator('#whatsapp-contact').getAttribute('href'));
-  expect(weddingDraft.searchParams.get('text')).toContain('Ocasião: Casamento');
+  expect(weddingDraft.searchParams.get('text')).toContain('*Ocasião:* Casamento');
 
   const clara = page.locator('#constelacoes-na-vitrine clara-convite');
   await clara.getByRole('button', { name: 'Reproduzir abertura' }).click();
