@@ -547,3 +547,8 @@ body:has(.premiere[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .premiere[open] { animation: none; }
 }
+
+.offer-price { display:grid; gap:2px; margin:0; color:var(--muted); }
+.offer-price span { font-size:.78rem; font-weight:650; }
+.offer-price strong { color:#362331; font-size:clamp(1.8rem,3.1vw,2.55rem); font-weight:650; letter-spacing:-.045em; line-height:1.1; }
+.pricing-note { margin-top:18px; font-size:.85rem; color:var(--muted); max-width:68ch; }

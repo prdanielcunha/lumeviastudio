@@ -57,6 +57,8 @@ test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
   }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.width + 1);
   await expect(page.locator('.offers article')).toHaveCount(2);
+  await expect(page.locator('[data-pricing="cinema"]')).toContainText('R$ 119,90');
+  await expect(page.locator('[data-pricing="cinema-experience"]')).toContainText('R$ 179,90');
   const gallery = page.getByRole('region', { name: 'A história continua com um gesto.' });
   const screens = gallery.locator('.constellation-screen');
   await expect(screens).toHaveCount(2);
