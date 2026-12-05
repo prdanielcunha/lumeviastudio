@@ -99,6 +99,7 @@ jobs:
             const value='R$ '+(p.launchCents/100).toFixed(2).replace('.',',');
             assert.ok(html.includes('data-pricing="'+p.id+'"><span>A partir de</span><strong>'+value+'</strong>'));
           }
+          for(const p of d.products){const row=html.match(new RegExp('<li class="catalog-row" data-catalog-product="'+p.id+'">([\\s\\S]*?)</li>'));assert.ok(row,p.id);assert.ok(row[1].includes('R$ '+(p.launchCents/100).toFixed(2).replace('.',',')));}
           console.log('LUMEVIA_PUBLIC_PRICE_VALUES_VERIFIED');
           JS
           echo "LUMEVIA_HOSTING=https://$SITE.web.app"

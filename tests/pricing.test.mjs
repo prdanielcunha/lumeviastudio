@@ -11,3 +11,8 @@ test('catálogo e preços públicos correspondem à referência comercial',()=>{
   for(const [i,p] of source.products.entries()){assert.equal(catalog[i].name,p.name);assert.equal(Math.round(catalog[i].price*100),p.launchCents);}
   for(const p of source.products.filter(p=>source.policy.publicFormats.includes(p.id))){const v='R$ '+(p.launchCents/100).toFixed(2).replace('.',',');assert.ok(html.includes('data-pricing="'+p.id+'"><span>A partir de</span><strong>'+v+'</strong>'));}
 });
+
+test('catálogo expandido preserva seis valores e adicionais oficiais',()=>{
+  for(const p of source.products){const row=html.match(new RegExp('<li class="catalog-row" data-catalog-product="'+p.id+'">([\\s\\S]*?)</li>'));assert.ok(row,p.id);assert.ok(row[1].includes('R$ '+(p.launchCents/100).toFixed(2).replace('.',',')));}
+  for(const [i,p] of source.extras.entries()){const row=html.match(new RegExp('<li data-catalog-extra="'+i+'">([\\s\\S]*?)</li>'));assert.ok(row,p.name);assert.ok(row[1].includes('R$ '+(p.minCents/100).toFixed(2).replace('.',',')));if(p.maxCents)assert.ok(row[1].includes('R$ '+(p.maxCents/100).toFixed(2).replace('.',',')));}
+});
