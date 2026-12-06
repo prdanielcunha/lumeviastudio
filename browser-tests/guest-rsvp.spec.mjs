@@ -15,6 +15,7 @@ test('confirmação pelo link publicado envia a resposta antes de mostrar sucess
       })});
     `
   }));
+  await page.route('**/api/healthz', route => route.fulfill({json:{guestRsvpEnabled:true}}));
   let draft;
   let respond;
   await page.route('**/api/invites/' + id + '/rsvp', async route => {

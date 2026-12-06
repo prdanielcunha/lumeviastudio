@@ -30,7 +30,13 @@ function openRsvp(scene, trigger = document.activeElement) {
       <label>Você vai?<select name="attending"><option value="yes">Sim</option><option value="no">Não</option></select></label>
       <label>Pessoas, incluindo você<input name="partySize" type="number" min="1" max="10" value="1" required></label>
       <p>O organizador recebe seu nome, sua resposta e o total de pessoas.</p>
-      <button type="submit">Enviar confirmação</button>
+      <button type="submit" hidden>Enviar confirmação</button>
+      <div class="rsvp-access" hidden>
+        <p>Entre com o Google para enviar a resposta. Se estiver no WhatsApp ou Instagram, abra o convite no navegador do celular.</p>
+        <button type="button" data-google>Entrar com Google</button>
+        <button type="button" data-copy>Copiar link da confirmação</button>
+        <label data-copy-field hidden>Link da confirmação<input readonly></label>
+      </div>
       <p role="status"></p>
       <button type="button" data-close>Fechar</button>
     </form>
@@ -46,6 +52,53 @@ function openRsvp(scene, trigger = document.activeElement) {
     if (attending && Number(size.value) < 1) size.value = 1;
   }
 
+  let guestRsvpEnabled = false;
+  const access = form.querySelector('.rsvp-access');
+  const google = form.querySelector('[data-google]');
+  const embedded = /Instagram|FBAN|FBAV|WhatsApp/i.test(navigator.userAgent);
+  function showLegacy() {
+    const user = ctx.auth.currentUser;
+    submit.hidden = !user || user.isAnonymous;
+    access.hidden = !submit.hidden;
+    google.hidden = embedded;
+    message.textContent = '';
+  }
+  message.textContent = 'Preparando a confirmação…';
+  void (async () => {
+    try {
+      const response = await fetch('/api/healthz', { cache:'no-store', signal:typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(4000) : undefined });
+      guestRsvpEnabled = response.ok && (await response.json()).guestRsvpEnabled === true;
+    } catch { /* Fall back to the existing login. */ }
+    await ctx.auth.authStateReady?.();
+    if (guestRsvpEnabled) {
+      submit.hidden = false;
+      message.textContent = '';
+    } else showLegacy();
+  })();
+  google.onclick = async () => {
+    google.disabled = true;
+    try {
+      await F.signInWithPopup(ctx.auth, new F.GoogleAuthProvider());
+      showLegacy();
+    } catch {
+      message.textContent = 'Não foi possível entrar aqui. Abra o link no navegador do celular.';
+    } finally { google.disabled = false; }
+  };
+  form.querySelector('[data-copy]').onclick = async () => {
+    const link = new URL(location.pathname, location.origin);
+    link.hash = 'presenca';
+    try {
+      await navigator.clipboard.writeText(link.href);
+      message.textContent = 'Link copiado.';
+    } catch {
+      const copy = form.querySelector('[data-copy-field]');
+      const input = copy.querySelector('input');
+      copy.hidden = false;
+      input.value = link.href;
+      input.focus();
+      input.select();
+    }
+  };
   form.elements.attending.addEventListener('change', updatePartySize);
   form.querySelector('[data-close]').onclick = () => overlay.close();
   overlay.addEventListener('close', () => {
@@ -75,7 +128,7 @@ function openRsvp(scene, trigger = document.activeElement) {
       if (user && !user.isAnonymous) {
         await F.setDoc(F.doc(ctx.db, 'invites', id, 'rsvp', user.uid),
           {name, attending, partySize, updatedAt:F.serverTimestamp()});
-      } else {
+      } else if (guestRsvpEnabled) {
         const result = await fetch('/api/invites/' + encodeURIComponent(id) + '/rsvp', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
@@ -90,6 +143,9 @@ function openRsvp(scene, trigger = document.activeElement) {
           return;
         }
         if (!result.ok || (await result.json()).ok !== true) throw Error();
+      } else {
+        showLegacy();
+        return;
       }
       message.textContent = attending ? 'Presença confirmada.' : 'Ausência registrada.';
     } catch {
