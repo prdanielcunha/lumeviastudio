@@ -70,6 +70,14 @@ jobs:
           set -euo pipefail
           curl --retry 3 --fail --silent --show-error https://lumevia-api-555464791734.us-central1.run.app/api/healthz | jq -e '.ok==true and .service=="lumevia-api"'
           curl --retry 3 --fail --silent --show-error https://lumevia.millionsnest.com/api/healthz -o /tmp/lumevia-marketing-health.json
+          for attempt in $(seq 1 30); do
+            if curl --max-time 10 --fail --silent https://lumevia.millionsnest.com/api/healthz -o /tmp/lumevia-marketing-health.json &&
+                jq -e '.guestRsvpEnabled == true' /tmp/lumevia-marketing-health.json >/dev/null; then
+              break
+            fi
+            sleep 10
+          done
+          jq -e '.guestRsvpEnabled == true' /tmp/lumevia-marketing-health.json >/dev/null
           MARKETING_EXPECTED="$(node scripts/prepare-marketing-release.mjs /tmp/lumevia-marketing-health.json)"
           echo "MARKETING_EXPECTED=$MARKETING_EXPECTED" >> "$GITHUB_ENV"
           for attempt in 1 2 3; do
