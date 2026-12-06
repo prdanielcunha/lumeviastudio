@@ -159,6 +159,7 @@ export function mountLia(root, { onReveal = () => {}, onStart = () => {}, covera
     pause.hidden = state !== 'playing' && state !== 'paused';
     pause.textContent = state === 'paused' ? 'Continuar filme' : 'Pausar filme';
     poster.hidden = advanced && !initial;
+    if (initial) film.hidden = true;
     playbackStatus.textContent = state === 'loading' ? 'Carregando filme…'
       : state === 'error' ? 'O filme não carregou. Toque para tentar de novo.' : '';
     playbackStatus.hidden = !playbackStatus.textContent;

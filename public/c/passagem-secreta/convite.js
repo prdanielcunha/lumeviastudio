@@ -1,3 +1,4 @@
+import { insertStyledInvite } from '/estilo-convite.js';
 import { bindOpening } from '/reproducao-convite.js?v=5';
 
 export const passagemMovieUrl = '/assets/vitrine/passagem-secreta-miguel-v2.mp4';
@@ -266,7 +267,8 @@ function mountConvite(root, config) {
       const busy = next === 'loading';
       watch.hidden = visible || busy;
       watch.textContent = next === 'error' ? 'Tentar de novo' : openingLabel;
-      playbackStatus.textContent = busy && !visible ? 'Carregando o filme…' : '';
+      playbackStatus.textContent = busy && !visible ? 'Carregando o filme…'
+        : next === 'error' ? 'O filme não carregou. Tente novamente.' : '';
       playbackStatus.hidden = !playbackStatus.textContent;
     },
     onFinish: beginReveal
@@ -310,7 +312,7 @@ customElements.define('miguel-convite', class extends HTMLElement {
   connectedCallback() {
     if (this.shadowRoot) return;
     const root = this.attachShadow({mode:'open'});
-    root.append(template.content.cloneNode(true));
+    insertStyledInvite(root, template);
     mountConvite(root, this.inviteConfig);
   }
 });

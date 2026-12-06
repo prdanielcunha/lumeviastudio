@@ -1,8 +1,8 @@
-import { mountLia } from './c/sopro-da-lia/convite.js?v=12';
+import { insertStyledInvite } from '/estilo-convite.js';
+import { mountLia } from './c/sopro-da-lia/convite.js?v=13';
 
 const experience = document.createElement('template');
-experience.innerHTML = `<style>
-@import url('/c/sopro-da-lia/convite.css?v=11');
+experience.innerHTML = `<link rel="stylesheet" href="/c/sopro-da-lia/convite.css?v=11"><style>
 :host{display:block;color:var(--cream);font:16px/1.4 Manrope,system-ui,sans-serif;--gold:#e8cf9f;--ivory:#fff4de}
 .embedded{background:transparent}
 .lia-layout.embedded{width:100%;padding:0}
@@ -27,7 +27,7 @@ experience.innerHTML = `<style>
         </div>
       </div>
     </section>
-    <video id="film" class="frame" preload="none" playsinline aria-label="O elefantinho sopra a vela e a fumaça cobre a cena"></video>
+    <video id="film" class="frame" hidden preload="none" playsinline aria-label="O elefantinho sopra a vela e a fumaça cobre a cena"></video>
     <img id="opening-poster" class="frame" alt="">
     <p id="playback-status" role="status" hidden></p>
     <button type="button" id="pause-film" hidden>Pausar filme</button>
@@ -49,7 +49,7 @@ experience.innerHTML = `<style>
 
 function setup(host, options) {
   const root = host.attachShadow({ mode: 'open' });
-  root.append(experience.content.cloneNode(true));
+  insertStyledInvite(root, experience);
   root.getElementById('opening-poster').src = '/c/sopro-da-lia/media/capa.webp';
   return mountLia(root, options);
 }

@@ -22,7 +22,8 @@ test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page })
   await expect(page.getByLabel('Formato')).toHaveValue('interativo');
   await page.getByLabel('Ocasião').selectOption('infantil');
   await page.getByLabel('Tema', { exact: true }).fill('Trenzinho & Estrelas');
-  const name = page.getByLabel('Seu nome (opcional)', { exact: true });
+  const name = page.getByLabel('Nome', { exact: true });
+  await expect(name).toHaveAttribute('placeholder', 'Seu Nome');
   const date = page.getByLabel('Data do evento (opcional)', { exact: true });
   await expect(date).toHaveAttribute('type', 'date');
   await name.fill('Ana Luísa');
@@ -127,6 +128,7 @@ test('players na página, convite da Lia e constelação aprovada com três pain
 
   await page.getByRole('button', { name: 'Assistir ao filme do casal' }).click();
   await expect(page.locator('#filme-casal source')).toHaveAttribute('src', /helena-e-tomas\.mp4$/);
+  await expect.poll(() => page.locator('#filme-casal video').evaluate(video => video.currentTime)).toBeGreaterThan(0.1);
   await page.getByRole('link', { name: 'Quero um filme de casamento' }).click();
   await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('casamento');
   await expect(page.getByLabel('Formato')).toHaveValue('filme');
@@ -374,6 +376,7 @@ test('Trenzinho termina com quadro livre, legenda estável e controle de replay'
     if (await play.isVisible()) await play.click();
   }
   await expect(pause).toBeVisible();
+  await expect.poll(() => film.evaluate(video => video.currentTime)).toBeGreaterThan(0.1);
   const first = await credit.boundingBox();
   await expect(film).toHaveJSProperty('ended', true, { timeout: 15000 });
   const replay = credit.getByRole('button', { name: 'Rever prévia' });
@@ -437,3 +440,37 @@ test('identidade oficial: símbolo e lettering originais, sem sobreposição', a
 test('catálogo completo expande na página e seleciona formato no orçamento',async({page})=>{await page.goto('/#formatos');const box=page.locator('#catalogo-completo');await expect(box.locator('.catalog-body')).toBeHidden();await box.locator(':scope > summary').click();await expect(box.locator('.catalog-row')).toHaveCount(6);await expect(box.locator('[data-catalog-product="digital"]')).toContainText('R$ 39,90');await expect(box.locator('[data-catalog-product="signature-experience"]')).toContainText('R$ 349,90');await box.getByText('Serviços adicionais',{exact:true}).click();await expect(box.locator('[data-catalog-extra="0"]')).toBeVisible();const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);await box.locator('[data-catalog-product="magic"] a').click();await expect(page.getByLabel('Formato')).toHaveValue('magic');const draft=new URL(await page.locator('#whatsapp-contact').getAttribute('href'));expect(draft.searchParams.get('text')).toContain('*Formato:* Revelação interativa sem filme');await box.locator(':scope > summary').click();await expect(box.locator('.catalog-body')).toBeHidden();});
 
 test('ofertas editoriais usam imagens autorais e uma ação principal clara',async({page})=>{await page.goto('/#formatos');await expect(page.locator('.offer-cinema .offer-art img')).toHaveAttribute('src','/assets/vitrine/final-trem-lia.webp');await expect(page.locator('.offer-experience .offer-art img')).toHaveAttribute('src','/assets/vitrine/noite-das-constelacoes.webp');await expect(page.locator('.offer-experience .button.primary')).toBeVisible();await expect(page.locator('.offer-difference')).toContainText('R$ 60,00');await expect(page.locator('.offer-assurance>div')).toHaveCount(3);await page.locator('.offer-experience .button').click();await expect(page.getByLabel('Formato')).toHaveValue('interativo');const u=new URL(await page.locator('#whatsapp-contact').getAttribute('href'));expect(u.searchParams.get('text')).toContain('*Formato:* Filme + Convite Interativo');});
+
+
+test('prévia tenta novamente após erro e preserva controle manual com movimento reduzido', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/abertura-lia.mp4', route => route.abort());
+  await page.goto('/');
+  const play = page.getByRole('button', { name: 'Reproduzir prévia' });
+  await expect(play).toBeVisible();
+  await play.click();
+  const retry = page.getByRole('button', { name: 'Tentar de novo' });
+  await expect(retry).toBeVisible();
+  await expect(page.locator('#teaser')).toHaveCSS('opacity', '0');
+  await page.unroute('**/abertura-lia.mp4');
+  await retry.click();
+  await expect.poll(() => page.locator('#teaser').evaluate(video => video.currentTime)).toBeGreaterThan(.1);
+});
+
+test('convites mantêm capas utilizáveis se o CSS falhar e ofertas decodificam as imagens', async ({ page }) => {
+  await page.route('**/c/**/*.css?*', route => route.abort());
+  await page.goto('/#trabalhos');
+  for (const name of ['Abrir convite da Lia', 'Abrir convite da Clara', 'Abrir filme do Miguel']) {
+    await expect(page.getByRole('link', { name })).toBeVisible();
+  }
+  await expect(page.locator('miguel-convite .invite-menu')).toBeHidden();
+  const images = await page.locator('.offer-art img').evaluateAll(async nodes => {
+    await Promise.all(nodes.map(image => image.decode()));
+    return nodes.map(image => ({ width: image.naturalWidth, height: image.naturalHeight }));
+  });
+  expect(images).toHaveLength(2);
+  for (const image of images) {
+    expect(image.width).toBeGreaterThan(0);
+    expect(image.height).toBeGreaterThan(0);
+  }
+});

@@ -15,12 +15,12 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol-oficial.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=22">
+  <link rel="stylesheet" href="./vitrine.css?v=23">
   <link rel="stylesheet" href="/marketing-consent.css?v=1">
-  <script defer src="./vitrine.js?v=10"></script>
-  <script type="module" src="./lia-vitrine.js?v=6"></script>
-  <script type="module" src="/c/passagem-secreta/convite.js?v=10"></script>
-  <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=4"></script>
+  <script defer src="./vitrine.js?v=11"></script>
+  <script type="module" src="./lia-vitrine.js?v=7"></script>
+  <script type="module" src="/c/passagem-secreta/convite.js?v=11"></script>
+  <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=5"></script>
 </head>
 <body id="topo" data-marketing-enabled="false">
   <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -49,12 +49,12 @@
         <figure class="hero-stage">
           <div class="hero-media">
             <img src="./assets/vitrine/chegada-lia.webp" width="910" height="512" alt="Um elefantinho de feltro chega de trem a um jardim preparado para uma festa de aniversário." fetchpriority="high">
-            <video id="teaser" data-src="./assets/vitrine/abertura-lia.mp4" muted playsinline preload="none" aria-hidden="true" hidden></video>
+            <video id="teaser" data-src="./assets/vitrine/abertura-lia.mp4" muted playsinline preload="none" aria-hidden="true"></video>
           </div>
           <figcaption class="wrap hero-credit">
             <div><strong>Trenzinho da Lia</strong><small>Demonstração · Aniversário infantil</small></div>
             <button type="button" id="teaser-control" data-state="play" hidden>
-              <span class="teaser-icon" aria-hidden="true"></span><span class="teaser-label">Reproduzir prévia</span>
+              <span id="teaser-status" class="visually-hidden" role="status"></span><span class="teaser-icon" aria-hidden="true"></span><span class="teaser-label">Reproduzir prévia</span>
             </button>
           </figcaption>
         </figure>
@@ -100,7 +100,7 @@
               <source src="/assets/vitrine/helena-e-tomas.mp4" type="video/mp4">
             </video>
             <button class="play-badge" type="button" data-play aria-label="Assistir ao filme do casal"><span>Assistir ao filme</span></button>
-            <p class="film-feedback" role="status" hidden>Tente iniciar o vídeo pelos controles do player.</p>
+            <p class="film-feedback" role="status" hidden>O filme não carregou. Tente reproduzir novamente.</p>
           </div>
           <div class="showpiece-copy">
             <p class="eyebrow">Casamento · Filme</p>
@@ -110,7 +110,7 @@
           </div>
         </article>
         <article class="showpiece" id="sopro-na-vitrine">
-          <lia-convite></lia-convite>
+          <lia-convite><a class="invite-fallback" href="/c/sopro-da-lia/" style="--poster: url('/c/sopro-da-lia/media/capa.webp')"><span>Abrir convite da Lia</span></a></lia-convite>
           <div class="showpiece-copy">
             <p class="eyebrow">Aniversário infantil · Filme + interação</p>
             <h3>O Sopro <em>da Lia.</em></h3>
@@ -127,7 +127,7 @@
           <div class="reveal-gallery-grid">
             <article class="showpiece constellation-showpiece" id="constelacoes-na-vitrine">
               <div class="constellation-screen">
-                <clara-convite embedded></clara-convite>
+                <clara-convite embedded><a class="invite-fallback" href="/c/noite-das-constelacoes/" style="--poster: url('/c/noite-das-constelacoes/primeiro.png')"><span>Abrir convite da Clara</span></a></clara-convite>
               </div>
               <div class="showpiece-copy">
                 <p class="eyebrow">15 anos · Filme + interação</p>
@@ -138,7 +138,7 @@
             </article>
             <article class="showpiece constellation-showpiece" id="passagem-secreta">
               <div class="constellation-screen">
-                <miguel-convite></miguel-convite>
+                <miguel-convite><a class="invite-fallback" href="/assets/vitrine/passagem-secreta-miguel-v2.mp4" style="--poster: url('/c/passagem-secreta/abertura.jpg')"><span>Abrir filme do Miguel</span></a></miguel-convite>
               </div>
               <div class="showpiece-copy">
                 <p class="eyebrow">Aniversário infantil · Filme + interação</p>
@@ -162,7 +162,7 @@
         <div class="offers">
           <article class="offer offer-cinema">
             <figure class="offer-art">
-              <img src="/assets/vitrine/final-trem-lia.webp" alt="Cena do filme de demonstração Trenzinho da Lia" loading="lazy" decoding="async">
+              <img src="/assets/vitrine/final-trem-lia.webp" alt="Cena do filme de demonstração Trenzinho da Lia" fetchpriority="low" decoding="async">
               <figcaption><span>01 / FILME</span><span>Trenzinho da Lia · Demonstração</span></figcaption>
             </figure>
             <div class="offer-content">
@@ -182,7 +182,7 @@
           </article>
           <article class="offer offer-experience">
             <figure class="offer-art">
-              <img src="/assets/vitrine/noite-das-constelacoes.webp" alt="Cena de demonstração da experiência Noite das Constelações" loading="lazy" decoding="async">
+              <img src="/assets/vitrine/noite-das-constelacoes.webp" alt="Cena de demonstração da experiência Noite das Constelações" fetchpriority="low" decoding="async">
               <figcaption><span>02 / FILME + INTERAÇÃO</span><span>Noite das Constelações · Demonstração</span></figcaption>
             </figure>
             <div class="offer-content">
@@ -270,7 +270,7 @@
         <div><p class="eyebrow">Orçamento</p><h2 id="quote-title" tabindex="-1">Tudo começa com <em>a sua ideia.</em></h2><p>Conte o que está imaginando. Conversamos pelo WhatsApp para definir a proposta, os ajustes e o prazo.</p></div>
         <form id="quote-form">
           <div class="fields">
-            <label class="quote-name">Seu nome (opcional) <input name="nome" type="text" autocomplete="name" maxlength="100"></label>
+            <label class="quote-name">Nome <input name="nome" type="text" placeholder="Seu Nome" autocomplete="name" maxlength="100"></label>
             <label>Formato <select name="formato" id="formato"><option value="">Ainda não sei</option><option value="filme">Filme de Convite</option><option value="interativo">Filme + Convite Interativo</option><option value="digital">Convite digital com botões</option><option value="magic">Revelação interativa sem filme</option><option value="signature">Filme cinematográfico exclusivo</option><option value="signature-experience">Experiência cinematográfica exclusiva</option><option value="sob-medida">Revelação avulsa ou sob medida</option></select></label>
             <label>Ocasião <select name="ocasiao"><option value="">Ainda não sei</option><option value="infantil">Aniversário infantil</option><option value="quinze-anos">15 anos</option><option value="casamento">Casamento</option><option value="cha">Chá de bebê</option><option value="outra">Outra ocasião</option></select></label>
             <label>Tema <input name="tema" type="text" maxlength="100" placeholder="Ex. Trenzinho ou ainda não sei"></label>

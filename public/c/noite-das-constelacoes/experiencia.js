@@ -1,3 +1,4 @@
+import { insertStyledInvite } from '/estilo-convite.js';
 import { bindOpening } from "/reproducao-convite.js?v=1";
 
 const template = document.createElement('template');
@@ -68,7 +69,7 @@ template.innerHTML = `<link rel="stylesheet" href="/c/noite-das-constelacoes/exp
 
 function mountClara(host) {
   const root = host.attachShadow({ mode: 'open' });
-  root.append(template.content.cloneNode(true));
+  insertStyledInvite(root, template);
   const byId = id => root.getElementById(id);
   const stage = root.querySelector('.stage');
   const embedded = host.hasAttribute('embedded') || new URLSearchParams(location.search).has('embed');
