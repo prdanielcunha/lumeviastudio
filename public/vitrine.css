@@ -628,3 +628,79 @@ body:has(.premiere[open]) { overflow: hidden; }
 .formats .catalog-addons li{color:#e1d5de}
 .formats :focus-visible{outline-color:#f6d5aa}
 @media(max-width:767px){.formats .offers{grid-template-columns:minmax(0,1fr)}.formats .pricing-head h2{font-size:clamp(40px,10vw,58px)}.offer-art figcaption{inset:auto 12px 10px}.offer-content{gap:13px}.offer-assurance{grid-template-columns:minmax(0,1fr);gap:14px}.offer-assurance>div{align-items:center}.formats .offer h3 br{display:none}.formats .offer h3 em::before{content:" "}.formats .offer .button{min-height:48px}.formats .offer-price strong{font-size:clamp(34px,9vw,46px)}}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.hero-media video { opacity: 0; pointer-events: none; }
+.hero-media video.has-frame { opacity: 1; }
+#teaser-control {
+  border-color: #f4dcbc69;
+  border-radius: 999px;
+  padding-inline: 12px;
+  background: #211b22;
+}
+#teaser-control[data-state="retry"] .teaser-icon { border-radius: 50%; }
+.inline-film {
+  background: var(--midnight) url('/assets/vitrine/helena-e-tomas.webp') center / cover no-repeat;
+}
+.inline-film[data-enhanced]:not(.has-frame) video { opacity: 0; }
+.inline-film:not([data-enhanced]) [data-play] { display: none; }
+.showpiece lia-convite { display: block; }
+.invite-fallback {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 512 / 910;
+  place-items: end center;
+  padding: 12px;
+  background: var(--midnight) var(--poster) center / cover no-repeat;
+  color: var(--white);
+  text-align: center;
+}
+lia-convite .invite-fallback { aspect-ratio: 16 / 9; }
+.invite-fallback span {
+  padding: 10px 14px;
+  border: 1px solid #ffe6c1af;
+  border-radius: 30px;
+  background: #17131eee;
+  font-size: .8rem;
+  font-weight: 750;
+}
+.constellation-screen miguel-convite { aspect-ratio: 512 / 910; }
+.formats .offers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.offer-art { flex: none; width: 100%; }
+.offer-art img { display: block; }
+.offer-experience .offer-art img { object-position: center 43%; }
+.offer-cinema .offer-art { background: #26212a url('/assets/vitrine/chegada-lia.webp') center / cover; }
+.offer-experience .offer-art { background: #101725 url('/c/noite-das-constelacoes/ceu-aberto.webp') center / cover; }
+
+@media (min-width: 768px) {
+  .hero-media { height: clamp(450px, min(51vw, 72svh), 760px); }
+  .reveal-gallery-grid { align-items: start; }
+  .constellation-showpiece {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    align-items: start;
+    gap: 18px;
+  }
+  .constellation-showpiece .constellation-screen {
+    width: min(100%, 275px);
+    justify-self: center;
+  }
+}
+@media (min-width: 1150px) {
+  .constellation-showpiece {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(16px, 2vw, 28px);
+    align-items: center;
+  }
+  .constellation-showpiece .constellation-screen { width: 100%; }
+}
+@media (max-width: 767px) {
+  .formats .offers { grid-template-columns: minmax(0, 1fr); }
+}

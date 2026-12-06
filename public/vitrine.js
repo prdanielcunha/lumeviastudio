@@ -10,6 +10,7 @@ const inlineFilms = [...document.querySelectorAll('[data-inline-film]')];
 let currentVideo;
 
 function pauseOtherFilms(video) {
+  if (video !== teaser && !teaser.paused) teaser.pause();
   if (currentVideo !== video) currentVideo?.pause();
   currentVideo = video;
 }
@@ -56,55 +57,74 @@ document.addEventListener('click', event => {
   if (menu.open && !menu.contains(event.target)) menu.open = false;
 });
 
+const teaserStatus = document.querySelector('#teaser-status');
+let teaserAttempt = 0;
+let teaserFailed = false;
+let teaserTimeout;
+
 function syncTeaser() {
-  teaserControl.dataset.state = teaser.ended ? 'replay' : teaser.paused ? 'play' : 'pause';
-  teaserLabel.textContent = teaser.ended ? 'Rever prévia' : teaser.paused ? 'Reproduzir prévia' : 'Pausar prévia';
+  const state = teaserFailed ? 'retry' : teaser.ended ? 'replay' : teaser.paused ? 'play' : 'pause';
+  teaserControl.dataset.state = state;
+  teaserLabel.textContent = {
+    retry: 'Tentar de novo',
+    replay: 'Rever prévia',
+    play: 'Reproduzir prévia',
+    pause: 'Pausar prévia'
+  }[state];
+}
+
+function showTeaserError() {
+  teaserFailed = true;
+  clearTimeout(teaserTimeout);
+  teaser.pause();
+  teaser.classList.remove('has-frame');
+  teaserControl.dataset.state = 'retry';
+  teaserLabel.textContent = 'Tentar de novo';
+  teaserStatus.textContent = 'A prévia não carregou.';
 }
 
 function playTeaser() {
-  teaser.src ||= teaser.dataset.src;
+  const attempt = ++teaserAttempt;
+  if (!teaser.hasAttribute('src') || teaserFailed) {
+    teaser.src = teaser.dataset.src;
+  }
+  teaserFailed = false;
   if (teaser.ended) teaser.currentTime = 0;
-  teaser.hidden = false;
   teaser.muted = true;
-  teaser.play().catch(() => {
-    teaser.hidden = true;
-    syncTeaser();
+  teaserStatus.textContent = '';
+  clearTimeout(teaserTimeout);
+  teaserTimeout = setTimeout(showTeaserError, 12000);
+  teaser.play().catch(error => {
+    if (attempt !== teaserAttempt) return;
+    clearTimeout(teaserTimeout);
+    if (error.name === 'NotAllowedError') syncTeaser();
+    else if (error.name !== 'AbortError') showTeaserError();
   });
 }
 
-teaser.addEventListener('play', () => {
+teaser.addEventListener('playing', () => {
+  clearTimeout(teaserTimeout);
   pauseOtherFilms(teaser);
+  teaser.classList.add('has-frame');
   syncTeaser();
 });
-teaser.addEventListener('pause', syncTeaser);
-teaser.addEventListener('ended', syncTeaser);
-teaser.addEventListener('error', () => {
-  teaser.hidden = true;
-  teaserControl.hidden = true;
+teaser.addEventListener('pause', () => {
+  clearTimeout(teaserTimeout);
+  syncTeaser();
 });
-
-function applyMotionPreference() {
-  teaserControl.hidden = motion.matches;
-  if (motion.matches) {
-    teaser.pause();
-    teaser.hidden = true;
-  }
-}
-
-applyMotionPreference();
-motion.addEventListener('change', applyMotionPreference);
+teaser.addEventListener('ended', syncTeaser);
+teaser.addEventListener('error', showTeaserError);
+teaserControl.hidden = false;
+motion.addEventListener('change', () => {
+  if (motion.matches) teaser.pause();
+});
 const opensAtHero = ['', '#topo', '#main'].includes(location.hash);
 if (opensAtHero && !motion.matches && !navigator.connection?.saveData) {
-  const start = () => {
-    const { top, bottom } = teaser.parentElement.getBoundingClientRect();
-    const premiere = document.querySelector('#invite-premiere');
-    if (!motion.matches && !premiere.open && !currentVideo && bottom > 0 && top < window.innerHeight) playTeaser();
-  };
-  if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start, { once: true });
+  const { top, bottom } = teaser.parentElement.getBoundingClientRect();
+  if (bottom > 0 && top < window.innerHeight) playTeaser();
 }
 teaserControl.addEventListener('click', () => {
-  if (teaser.paused) playTeaser();
+  if (teaser.paused || teaserControl.dataset.state === 'retry') playTeaser();
   else teaser.pause();
 });
 
@@ -112,25 +132,53 @@ for (const container of inlineFilms) {
   const video = container.querySelector('video');
   const button = container.querySelector('[data-play]');
   const feedback = container.querySelector('.film-feedback');
+  const source = video.querySelector('source');
+  let timeout;
+  let failed = false;
   video.controls = false;
-  const fallback = () => {
-    video.controls = true;
-    button.hidden = true;
+  container.dataset.enhanced = '';
+
+  function reset() {
+    clearTimeout(timeout);
+    failed = true;
+    video.pause();
+    video.controls = false;
+    container.classList.remove('has-frame');
+    button.hidden = false;
+    button.querySelector('span').textContent = 'Tentar de novo';
+    button.setAttribute('aria-label', 'Tentar reproduzir o filme do casal novamente');
+    feedback.textContent = 'O filme não carregou. Tente reproduzir novamente.';
     feedback.hidden = false;
-  };
+  }
+
   button.addEventListener('click', () => {
-    video.controls = true;
+    if (failed) video.load();
+    failed = false;
     button.hidden = true;
-    feedback.hidden = true;
-    video.play().catch(fallback);
+    feedback.textContent = 'Carregando filme…';
+    feedback.hidden = false;
+    timeout = setTimeout(reset, 12000);
+    video.play().catch(reset);
   });
   video.addEventListener('playing', () => {
+    clearTimeout(timeout);
     pauseOtherFilms(video);
+    container.classList.add('has-frame');
+    video.controls = true;
     button.hidden = true;
     feedback.hidden = true;
   });
-  video.addEventListener('error', fallback);
-  video.querySelector('source').addEventListener('error', fallback);
+  video.addEventListener('waiting', () => {
+    if (container.classList.contains('has-frame') && !video.paused) {
+      clearTimeout(timeout);
+      timeout = setTimeout(reset, 12000);
+    }
+  });
+  for (const event of ['pause', 'ended']) {
+    video.addEventListener(event, () => clearTimeout(timeout));
+  }
+  video.addEventListener('error', reset);
+  source.addEventListener('error', reset);
 }
 
 const form = document.querySelector('#quote-form');

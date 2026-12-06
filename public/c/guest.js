@@ -165,7 +165,7 @@ try {
   const config = invite.data();
   if (config.video && new URL(config.video,location.origin).href ===
       new URL('/assets/vitrine/passagem-secreta-miguel-v2.mp4',location.origin).href) {
-    await import('/c/passagem-secreta/convite.js?v=8');
+    await import('/c/passagem-secreta/convite.js?v=11');
     const castle = document.createElement('miguel-convite');
     castle.style.cssText = 'max-width:480px;margin:0 auto';
     castle.inviteConfig = {...config, onRsvp:trigger => openRsvp(root,trigger)};
