@@ -5,6 +5,19 @@ import { validId } from '/model.js';
 const root = document.querySelector('#experience');
 const id = location.pathname.split('/').filter(Boolean)[1];
 let ctx;
+let temporaryGuestToken;
+
+function getGuestToken() {
+  const key = 'lumevia-rsvp-' + id;
+  try {
+    const token = localStorage.getItem(key);
+    if (/^[a-f0-9]{64}$/.test(token ?? '')) return token;
+  } catch { /* Embedded browsers can restrict storage. */ }
+  temporaryGuestToken ??= Array.from(crypto.getRandomValues(new Uint8Array(32)),
+    byte => byte.toString(16).padStart(2, '0')).join('');
+  try { localStorage.setItem(key, temporaryGuestToken); } catch { /* Reuse the token for this open page. */ }
+  return temporaryGuestToken;
+}
 
 function openRsvp(scene, trigger = document.activeElement) {
   const overlay = document.createElement('dialog');
@@ -17,13 +30,7 @@ function openRsvp(scene, trigger = document.activeElement) {
       <label>Você vai?<select name="attending"><option value="yes">Sim</option><option value="no">Não</option></select></label>
       <label>Pessoas, incluindo você<input name="partySize" type="number" min="1" max="10" value="1" required></label>
       <p>O organizador recebe seu nome, sua resposta e o total de pessoas.</p>
-      <button type="submit" hidden>Enviar confirmação</button>
-      <div class="rsvp-access">
-        <p>Entre com o Google para enviar ou alterar sua resposta. No WhatsApp ou Instagram, use o menu do app para abrir este link no Safari ou Chrome se o login estiver bloqueado.</p>
-        <button type="button" data-google disabled>Entrar com Google</button>
-        <button type="button" data-copy>Copiar link da confirmação</button>
-        <label data-copy-field hidden>Link da confirmação<input readonly></label>
-      </div>
+      <button type="submit">Enviar confirmação</button>
       <p role="status"></p>
       <button type="button" data-close>Fechar</button>
     </form>
@@ -32,14 +39,6 @@ function openRsvp(scene, trigger = document.activeElement) {
   const form = overlay.querySelector('form');
   const message = form.querySelector('[role=status]');
   const submit = form.querySelector('[type=submit]');
-  const google = form.querySelector('[data-google]');
-  const access = form.querySelector('.rsvp-access');
-  const copyField = form.querySelector('[data-copy-field]');
-  const embedded = /Instagram|FBAN|FBAV|WhatsApp/i.test(navigator.userAgent);
-  const directLink = new URL(location.pathname, location.origin);
-  directLink.hash = 'presenca';
-  copyField.querySelector('input').value = directLink.href;
-
   function updatePartySize() {
     const attending = form.elements.attending.value === 'yes';
     const size = form.elements.partySize;
@@ -47,53 +46,15 @@ function openRsvp(scene, trigger = document.activeElement) {
     if (attending && Number(size.value) < 1) size.value = 1;
   }
 
-  function updateAuth(user) {
-    const authenticated = Boolean(user && !user.isAnonymous);
-    submit.hidden = !authenticated;
-    access.hidden = authenticated;
-    google.hidden = embedded;
-    google.disabled = false;
-  }
-
-  const unsubscribe = F.onAuthStateChanged(ctx.auth, updateAuth);
   form.elements.attending.addEventListener('change', updatePartySize);
   form.querySelector('[data-close]').onclick = () => overlay.close();
   overlay.addEventListener('close', () => {
-    unsubscribe();
     overlay.remove();
     trigger?.focus({preventScroll:true});
   }, {once:true});
 
-  form.querySelector('[data-copy]').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(directLink.href);
-      message.textContent = 'Link copiado. Cole no Safari ou Chrome.';
-    } catch {
-      copyField.hidden = false;
-      const input = copyField.querySelector('input');
-      input.focus();
-      input.select();
-    }
-  };
-
-  google.onclick = async () => {
-    google.disabled = true;
-    message.textContent = 'Abrindo a entrada com Google…';
-    try {
-      const {user} = await F.signInWithPopup(ctx.auth, new F.GoogleAuthProvider());
-      updateAuth(user);
-      message.textContent = 'Você já pode enviar a confirmação.';
-    } catch {
-      message.textContent = 'Não deu para entrar aqui. Copie o link e abra no Safari ou Chrome para confirmar.';
-    } finally {
-      google.disabled = false;
-    }
-  };
-
   form.onsubmit = async event => {
     event.preventDefault();
-    const user = ctx.auth.currentUser;
-    if (!user || user.isAnonymous) return;
     const name = form.elements.name.value.trim();
     if (!name) {
       form.elements.name.focus();
@@ -109,8 +70,27 @@ function openRsvp(scene, trigger = document.activeElement) {
     submit.disabled = true;
     message.textContent = 'Enviando sua resposta…';
     try {
-      await F.setDoc(F.doc(ctx.db, 'invites', id, 'rsvp', user.uid),
-        {name, attending, partySize, updatedAt:F.serverTimestamp()});
+      await ctx.auth.authStateReady?.();
+      const user = ctx.auth.currentUser;
+      if (user && !user.isAnonymous) {
+        await F.setDoc(F.doc(ctx.db, 'invites', id, 'rsvp', user.uid),
+          {name, attending, partySize, updatedAt:F.serverTimestamp()});
+      } else {
+        const result = await fetch('/api/invites/' + encodeURIComponent(id) + '/rsvp', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ name, attending, partySize, token: getGuestToken() }),
+        });
+        if (result.status === 404) {
+          message.textContent = 'Este convite está indisponível ou expirou.';
+          return;
+        }
+        if (result.status === 429) {
+          message.textContent = 'Muitas confirmações agora. Tente novamente em alguns minutos.';
+          return;
+        }
+        if (!result.ok || (await result.json()).ok !== true) throw Error();
+      }
       message.textContent = attending ? 'Presença confirmada.' : 'Ausência registrada.';
     } catch {
       message.textContent = 'Não foi possível salvar a resposta. Confira sua conexão e tente novamente.';
