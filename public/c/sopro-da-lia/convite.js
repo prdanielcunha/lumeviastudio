@@ -1,4 +1,4 @@
-import { bindOpening } from "/reproducao-convite.js?v=1";
+import { bindOpening } from "/reproducao-convite.js?v=2";
 
 export function mountLia(root, { onReveal = () => {}, onStart = () => {}, coverage = .58 } = {}) {
   const film = root.querySelector('#film');

@@ -413,6 +413,9 @@ label { display: grid; gap: 5px; min-width: 0; color: var(--white); font-size: .
 input, select, textarea { width: 100%; min-width: 0; min-height: 47px; padding: 9px 11px; border: 1px solid #ac8baa9c; border-radius: 9px; background: #241d2a; color: var(--white); font-size: 1rem; font-weight: 500; }
 input::placeholder { color: var(--night-muted); }
 #handoff-note { margin: 14px 0 10px; font-size: .8rem; }
+.quote-preview { margin-top: 14px; padding: 12px 14px; border: 1px solid #fae7cb38; border-radius: 9px; background: #241d2a; }
+.quote-preview h3 { margin: 0 0 6px; font-size: .86rem; }
+.quote-preview p { margin: 0; white-space: pre-line; font-size: .86rem; color: var(--white); }
 .quote-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 13px; }
 .quote-actions .primary { flex-basis: 100%; margin-bottom: 3px; }
 .quote .light-outline { padding-inline: 4px; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }

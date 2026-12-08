@@ -185,6 +185,7 @@ const form = document.querySelector('#quote-form');
 const status = document.querySelector('#status');
 const manual = document.querySelector('#manual-copy');
 const textarea = manual.querySelector('textarea');
+const preview = document.querySelector('#quote-preview');
 
 const whatsapp = document.querySelector('#whatsapp-contact');
 // Public number confirmed by the official Connect contact endpoint. Keep the
@@ -201,6 +202,7 @@ function quoteSummary({ whatsappFormatting = false } = {}) {
   const eventDate = values.get('data').split('-').reverse().join('/');
   const lines = [
     ['Nome', values.get('nome').replace(/\s+/g, ' ').trim()],
+    ['WhatsApp para retorno', detail('whatsapp')],
     ['Formato', format.value && format.selectedOptions[0].textContent],
     ['Ocasião', occasion.value && occasion.selectedOptions[0].textContent],
     ['Tema', detail('tema')],
@@ -216,10 +218,18 @@ function updateWhatsAppDraft() {
   const url = new URL('https://wa.me/' + whatsappNumber);
   url.searchParams.set('text', quoteSummary({ whatsappFormatting: true }));
   whatsapp.href = url.href;
+  if (preview) preview.textContent = quoteSummary();
+}
+
+function quoteIsValid() {
+  if (form.reportValidity()) return true;
+  status.textContent = 'Informe seu nome para continuar no WhatsApp.';
+  return false;
 }
 
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (!quoteIsValid()) return;
   updateWhatsAppDraft();
   whatsapp.click();
 });
@@ -229,7 +239,13 @@ form.addEventListener('input', () => {
   updateWhatsAppDraft();
 });
 whatsapp.addEventListener('focus', updateWhatsAppDraft);
-whatsapp.addEventListener('click', updateWhatsAppDraft);
+whatsapp.addEventListener('click', event => {
+  if (!quoteIsValid()) {
+    event.preventDefault();
+    return;
+  }
+  updateWhatsAppDraft();
+});
 updateWhatsAppDraft();
 
 document.querySelector('#copy').hidden = false;

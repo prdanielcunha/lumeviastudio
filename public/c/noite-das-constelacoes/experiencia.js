@@ -1,5 +1,5 @@
 import { insertStyledInvite } from '/estilo-convite.js';
-import { bindOpening } from "/reproducao-convite.js?v=1";
+import { bindOpening } from "/reproducao-convite.js?v=2";
 
 const template = document.createElement('template');
 template.innerHTML = `<link rel="stylesheet" href="/c/noite-das-constelacoes/experiencia.css?v=2"><div class="experience">
@@ -33,6 +33,7 @@ template.innerHTML = `<link rel="stylesheet" href="/c/noite-das-constelacoes/exp
     <div class="controls">
       <p id="hint" aria-live="polite">Toque a luz no centro da esfera</p>
       <button id="next-star">Acender a esfera</button>
+      <button id="skip" type="button">Revelar sem gesto</button>
     </div>
   </section>
   <section id="final" class="final-text" tabindex="-1" aria-label="Detalhes da festa" hidden>
@@ -147,6 +148,17 @@ function mountClara(host) {
     drawConstellation();
   }
 
+  // Alternativa sem gesto (espelha a Passagem Secreta): revela o convite
+  // completo sem precisar traçar as estrelas. Quem usa teclado, leitor
+  // de tela, prefere movimento reduzido ou não consegue fazer o gesto
+  // chega ao mesmo final — drawConstellation() com a última estrela
+  // acesa cai no ramo "finished" e abre os detalhes da festa.
+  function revealWithoutGesture() {
+    if (stage.dataset.state !== 'gesture') return;
+    completed = waypoints.length - 1;
+    drawConstellation();
+  }
+
   function beginGesture() {
     byId('opening-poster').hidden = true;
     completed = -1;
@@ -211,6 +223,7 @@ function mountClara(host) {
   }
 
   byId('next-star').addEventListener('click', connectNext);
+  byId('skip').addEventListener('click', revealWithoutGesture);
   byId('start').addEventListener('click', play);
   byId('replay').addEventListener('click', play);
   byId('pause-film').addEventListener('click', opening.toggle);

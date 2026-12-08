@@ -15,12 +15,12 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol-oficial.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=23">
+  <link rel="stylesheet" href="./vitrine.css?v=24">
   <link rel="stylesheet" href="/marketing-consent.css?v=1">
-  <script defer src="./vitrine.js?v=11"></script>
+  <script defer src="./vitrine.js?v=12"></script>
   <script type="module" src="./lia-vitrine.js?v=7"></script>
   <script type="module" src="/c/passagem-secreta/convite.js?v=11"></script>
-  <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=5"></script>
+  <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=6"></script>
 </head>
 <body id="topo" data-marketing-enabled="false">
   <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -270,13 +270,18 @@
         <div><p class="eyebrow">Orçamento</p><h2 id="quote-title" tabindex="-1">Tudo começa com <em>a sua ideia.</em></h2><p>Conte o que está imaginando. Conversamos pelo WhatsApp para definir a proposta, os ajustes e o prazo.</p></div>
         <form id="quote-form">
           <div class="fields">
-            <label class="quote-name">Nome <input name="nome" type="text" placeholder="Seu Nome" autocomplete="name" maxlength="100"></label>
+            <label class="quote-name">Nome <span aria-hidden="true">*</span> <input name="nome" type="text" placeholder="Seu Nome" autocomplete="name" maxlength="100" required aria-label="Nome"></label>
+            <label>WhatsApp para retorno (opcional) <input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(00) 00000-0000"></label>
             <label>Formato <select name="formato" id="formato"><option value="">Ainda não sei</option><option value="filme">Filme de Convite</option><option value="interativo">Filme + Convite Interativo</option><option value="digital">Convite digital com botões</option><option value="magic">Revelação interativa sem filme</option><option value="signature">Filme cinematográfico exclusivo</option><option value="signature-experience">Experiência cinematográfica exclusiva</option><option value="sob-medida">Revelação avulsa ou sob medida</option></select></label>
             <label>Ocasião <select name="ocasiao"><option value="">Ainda não sei</option><option value="infantil">Aniversário infantil</option><option value="quinze-anos">15 anos</option><option value="casamento">Casamento</option><option value="cha">Chá de bebê</option><option value="outra">Outra ocasião</option></select></label>
             <label>Tema <input name="tema" type="text" maxlength="100" placeholder="Ex. Trenzinho ou ainda não sei"></label>
             <label>Data do evento (opcional) <input name="data" type="date"></label>
           </div>
-          <p id="handoff-note">Confira o resumo e toque em Enviar no WhatsApp. O menu automático mostra preços, exemplos e como falar com a equipe.</p>
+          <div class="quote-preview">
+            <h3>Resumo do pedido</h3>
+            <p id="quote-preview" aria-live="polite">Preencha seu nome para ver o resumo que será enviado no WhatsApp.</p>
+          </div>
+          <p id="handoff-note">Confira o resumo acima e toque em Continuar no WhatsApp. Nada do que você digitar aqui é armazenado neste site: o resumo é montado no seu navegador e só sai daqui quando você enviar a mensagem no WhatsApp.</p>
           <div class="quote-actions">
             <a class="button primary" id="whatsapp-contact" aria-describedby="handoff-note" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Continuar no WhatsApp</a>
             <a class="button light-outline" id="instagram-contact" href="https://ig.me/m/lumeviastudio" target="_blank" rel="noopener noreferrer">Conversar no Instagram</a>
