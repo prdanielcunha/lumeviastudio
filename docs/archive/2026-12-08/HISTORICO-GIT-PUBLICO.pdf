@@ -1,0 +1,493 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 5 /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3238 >>
+stream
+0.07 0.09 0.15 rg 0 790 595 52 re f
+1 1 1 rg BT /F2 12 Tf 40 810 Td (LUMEVIA STUDIO | ARQUIVO PUBLICO) Tj ET
+0.70 0.52 0.27 rg 40 777 515 2 re f
+0.08 0.13 0.19 rg BT /F2 19 Tf 40 748 Td (Historico tecnico) Tj ET
+BT /F1 10 Tf 40 720 Td 15 TL
+(Histórico técnico - Lumévia Studio) Tj
+T*
+() Tj
+T*
+(Snapshot em 08/12/2026. 99 commits retornados pela consulta ao GitHub, antes desta) Tj
+T*
+(documentação. A presença de um commit não comprova deploy ou aceite físico.) Tj
+T*
+() Tj
+T*
+(| Data UTC | Commit | Mensagem |) Tj
+T*
+(|---|---|---|) Tj
+T*
+(| 2026-12-06T12:09:46Z | c990cf8d | Corrige reprodução e apresentação da vitrine da Lumévia) Tj
+T*
+(\(#51\) |) Tj
+T*
+(| 2026-12-06T11:12:38Z | fe259a39 | feat: endorse Lumévia as a MillionsNest brand in the) Tj
+T*
+(public footer \(#50\) |) Tj
+T*
+(| 2026-12-06T01:25:06Z | d0e88b2c | Merge pull request #49 from) Tj
+T*
+(prdanielcunha/fix/rsvp-fallback-sem-bloquear-hosting |) Tj
+T*
+(| 2026-12-06T01:25:02Z | 5f0af896 | Mantém confirmação disponível enquanto a API de) Tj
+T*
+(convidados aguarda liberação |) Tj
+T*
+(| 2026-12-06T01:20:34Z | 1f05362f | Merge pull request #48 from) Tj
+T*
+(prdanielcunha/feat/rsvp-convidado-sem-login |) Tj
+T*
+(| 2026-12-06T01:20:30Z | 83ae548f | Confirma presença em convites publicados sem login |) Tj
+T*
+(| 2026-12-06T01:08:07Z | 59624010 | Merge pull request #47 from) Tj
+T*
+(prdanielcunha/fix/explica-atendimento-whatsapp |) Tj
+T*
+(| 2026-12-06T01:07:57Z | 7b8d850b | Explica a confirmação do orçamento no WhatsApp |) Tj
+T*
+(| 2026-12-05T22:42:57Z | 32b64aa4 | feat: gate storefront measurement on verified API and) Tj
+T*
+(preserve release flags \(#46\) |) Tj
+T*
+(| 2026-12-05T22:12:21Z | 6c75983d | Medição comercial opcional - coletor protegido,) Tj
+T*
+(desativado por padrão \(#44\) |) Tj
+T*
+(| 2026-12-05T22:07:59Z | 4b4ea148 | feat: cinematic editorial pricing and clearer) Tj
+T*
+(commercial value \(#43\) |) Tj
+T*
+(| 2026-12-05T16:28:56Z | ba92c0bc | feat: discreet expandable public pricing catalog \(#42\)) Tj
+T*
+(|) Tj
+T*
+(| 2026-12-05T15:54:28Z | 86d9a303 | Central comercial no Studio e prova de preços) Tj
+T*
+(publicados \(#41\) |) Tj
+T*
+(| 2026-12-05T15:32:57Z | 0b5baa65 | feat: version Lumévia launch pricing and commercial) Tj
+T*
+(guidance \(#40\) |) Tj
+T*
+(| 2026-12-05T12:48:18Z | 5af75e6e | Merge pull request #39 from) Tj
+T*
+(prdanielcunha/feat/orcamento-nome-e-calendario |) Tj
+T*
+(| 2026-12-05T12:47:50Z | f947f9f0 | Adiciona nome opcional e calendário ao orçamento |) Tj
+T*
+(| 2026-12-05T12:17:25Z | 9a0a55a4 | Lumévia - símbolo e lettering da arte original \(#38\) |) Tj
+T*
+(| 2026-12-05T04:59:29Z | ae1aa8ea | Merge pull request #37 from) Tj
+T*
+(prdanielcunha/fix/official-brand-lockup |) Tj
+T*
+(| 2026-12-05T04:58:29Z | c39be133 | Restaura marca oficial e protege layout responsivo |) Tj
+T*
+(| 2026-12-05T04:58:27Z | 61bd338a | Restaura marca oficial e protege layout responsivo |) Tj
+T*
+(| 2026-12-05T04:58:25Z | 9c0a1e65 | Restaura marca oficial e protege layout responsivo |) Tj
+T*
+(| 2026-12-05T04:58:01Z | 180cb984 | Preserva lettering da arte oficial em recorte) Tj
+ET
+0.7 0.7 0.7 RG 40 45 m 555 45 l S
+0.3 0.36 0.42 rg BT /F1 9 Tf 40 28 Td (08/12/2026 | Versao publica - sem dados privados) Tj ET
+BT /F1 9 Tf 520 28 Td (1/5) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 3130 >>
+stream
+0.07 0.09 0.15 rg 0 790 595 52 re f
+1 1 1 rg BT /F2 12 Tf 40 810 Td (LUMEVIA STUDIO | ARQUIVO PUBLICO) Tj ET
+0.70 0.52 0.27 rg 40 777 515 2 re f
+0.08 0.13 0.19 rg BT /F2 19 Tf 40 748 Td (Historico tecnico) Tj ET
+BT /F1 10 Tf 40 720 Td 15 TL
+(transparente |) Tj
+T*
+(| 2026-12-05T03:12:57Z | a5671eee | Merge pull request #36 from) Tj
+T*
+(prdanielcunha/fix/whatsapp-copy |) Tj
+T*
+(| 2026-12-05T03:12:40Z | 2352e561 | Melhora a mensagem de orçamento no WhatsApp |) Tj
+T*
+(| 2026-12-05T02:36:27Z | 52e4195d | Lumévia - convite interativo direto da capa \(#35\) |) Tj
+T*
+(| 2026-12-05T01:40:07Z | b2d69807 | Lumévia Studio - portfólio editorial e galeria) Tj
+T*
+(interativa \(#34\) |) Tj
+T*
+(| 2026-12-05T01:16:36Z | bd3a2411 | Lumévia Studio - abertura cinematográfica de ponta a) Tj
+T*
+(ponta \(#33\) |) Tj
+T*
+(| 2026-12-05T00:58:52Z | 11da68e1 | Lumévia Studio Premium V2 - filme em primeiro plano) Tj
+T*
+(\(#32\) |) Tj
+T*
+(| 2026-12-05T00:44:32Z | 052eae8a | Lumévia Signature - alinha a vitrine e libera o quadro) Tj
+T*
+(final \(#31\) |) Tj
+T*
+(| 2026-12-04T23:47:09Z | d42ae351 | Lumévia Signature - vitrine cinematográfica e orçamento) Tj
+T*
+(\(#30\) |) Tj
+T*
+(| 2026-12-04T23:23:51Z | fbf734bf | Merge pull request #29 from) Tj
+T*
+(prdanielcunha/feat/connect-whatsapp-orcamento |) Tj
+T*
+(| 2026-12-04T23:20:05Z | c285f4b8 | Encaminha orçamentos da Lumévia ao WhatsApp oficial |) Tj
+T*
+(| 2026-12-04T22:52:30Z | 8ef122a3 | Cinema 2027 - identidade editorial autoral para a) Tj
+T*
+(Lumévia \(#28\) |) Tj
+T*
+(| 2026-12-04T22:03:30Z | f27e93d6 | Redesign da vitrine Lumévia - cinema editorial clean) Tj
+T*
+(\(#27\) |) Tj
+T*
+(| 2026-12-04T19:19:23Z | 22f655d4 | Liga a presença ao convite publicado e orienta a) Tj
+T*
+(revelação por toque |) Tj
+T*
+(| 2026-12-04T17:14:07Z | 8a945e9c | Adiciona menus interativos ao convite do Miguel após a) Tj
+T*
+(revelação |) Tj
+T*
+(| 2026-12-04T16:17:41Z | 454ef22b | Reempacota o MP4 do Miguel para reprodução contínua no) Tj
+T*
+(WebKit |) Tj
+T*
+(| 2026-12-04T16:15:58Z | 0d8f8862 | Usa uma nova solicitação HTTP para recuperar o filme no) Tj
+T*
+(WebKit |) Tj
+T*
+(| 2026-12-04T16:08:14Z | 325df3bd | Preserva a reprodução de contingência quando o Safari) Tj
+T*
+(bloqueia o áudio |) Tj
+T*
+(| 2026-12-04T16:03:02Z | 5f9ced5a | Corrige a reprodução da Passagem Secreta no iPhone |) Tj
+T*
+(| 2026-12-04T15:50:55Z | d3130f0a | Valida a ordem pelos cartões do portfólio Lumévia |) Tj
+T*
+(| 2026-12-04T15:44:00Z | 994c36ee | Publica A Passagem Secreta do Miguel no portfólio) Tj
+T*
+(Lumévia |) Tj
+T*
+(| 2026-12-03T21:51:15Z | bbeb7541 | Mantém o Trem só na abertura e mostra o Sopro após o) Tj
+T*
+(casamento |) Tj
+T*
+(| 2026-12-03T21:46:48Z | 3b13bea7 | Exibe o filme do Trem e o Sopro da Lia em cartões) Tj
+T*
+(separados |) Tj
+T*
+(| 2026-12-03T21:34:36Z | 661fdb57 | Garante que os filmes terminem antes da revelação dos) Tj
+T*
+(convites |) Tj
+T*
+(| 2026-12-03T21:11:52Z | eda319c6 | Integra na vitrine os filmes e as revelações |) Tj
+ET
+0.7 0.7 0.7 RG 40 45 m 555 45 l S
+0.3 0.36 0.42 rg BT /F1 9 Tf 40 28 Td (08/12/2026 | Versao publica - sem dados privados) Tj ET
+BT /F1 9 Tf 520 28 Td (2/5) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 3283 >>
+stream
+0.07 0.09 0.15 rg 0 790 595 52 re f
+1 1 1 rg BT /F2 12 Tf 40 810 Td (LUMEVIA STUDIO | ARQUIVO PUBLICO) Tj ET
+0.70 0.52 0.27 rg 40 777 515 2 re f
+0.08 0.13 0.19 rg BT /F2 19 Tf 40 748 Td (Historico tecnico) Tj ET
+BT /F1 10 Tf 40 720 Td 15 TL
+(| 2026-12-03T20:38:59Z | ccb7bcbd | Ajusta o encaixe dos players no WebKit e os painéis) Tj
+T*
+(incorporados |) Tj
+T*
+(| 2026-12-03T20:35:25Z | f3324870 | Reproduz os filmes na vitrine e restaura a revelação da) Tj
+T*
+(Clara |) Tj
+T*
+(| 2026-12-03T19:23:15Z | d0e5d952 | Merge pull request #22 from) Tj
+T*
+(prdanielcunha/revisao/validar-vitrine-experiencias |) Tj
+T*
+(| 2026-12-03T19:23:08Z | e69e9507 | Identificar o seletor de ocasião pelo papel acessível |) Tj
+T*
+(| 2026-12-03T19:23:06Z | e0c55fbb | Distinguir navegação e campo de ocasião |) Tj
+T*
+(| 2026-12-03T19:20:25Z | 0a6e493c | Merge pull request #21 from) Tj
+T*
+(prdanielcunha/revisao/vitrine-experiencias |) Tj
+T*
+(| 2026-12-03T19:20:14Z | 710c4592 | Ampliar a vitrine e publicar os convites interativos) Tj
+T*
+(aprovados |) Tj
+T*
+(| 2026-12-03T15:56:27Z | c4892995 | Merge pull request #20 from) Tj
+T*
+(prdanielcunha/revisao/publicar-vitrine-lia |) Tj
+T*
+(| 2026-12-03T15:56:04Z | 75d143ed | Publicar a nova vitrine da Lumévia Studio |) Tj
+T*
+(| 2026-12-02T19:28:27Z | edc23057 | Merge validated Lumévia update |) Tj
+T*
+(| 2026-12-02T19:13:10Z | f2c48c83 | feat: private per-scene media workbench and resilient) Tj
+T*
+(Hosting release |) Tj
+T*
+(| 2026-12-02T19:11:03Z | 5ada66fe | Merge verified audiovisual production workbench |) Tj
+T*
+(| 2026-12-02T18:45:12Z | 48a848f7 | feat: audiovisual workbench with tool-specific prompts) Tj
+T*
+(and continuity references |) Tj
+T*
+(| 2026-12-02T18:42:59Z | 07532cd3 | Merge bounded creative demo and opt-in NestAI interface) Tj
+T*
+(\(activation disabled\) |) Tj
+T*
+(| 2026-12-02T18:42:34Z | 9853ef57 | Merge guided mobile-first studio and preserve media) Tj
+T*
+(configuration |) Tj
+T*
+(| 2026-12-02T18:38:04Z | be474c24 | fix: synchronize guided editor and target exact fields) Tj
+T*
+(in browser regression tests |) Tj
+T*
+(| 2026-12-02T18:37:10Z | 01a211df | fix: preserve live media configuration and synchronize) Tj
+T*
+(guided editor with validated production routing |) Tj
+T*
+(| 2026-12-02T18:35:36Z | 6181a333 | Preservar integração validada do Cloud Run com Hosting) Tj
+T*
+(|) Tj
+T*
+(| 2026-12-02T18:26:35Z | 47cf412a | feat: creative assistant and bounded public demo with) Tj
+T*
+(NestAI integration |) Tj
+T*
+(| 2026-12-02T18:17:27Z | dca1f49b | fix: validate guided editor syntax and extract explicit) Tj
+T*
+(event details from natural language |) Tj
+T*
+(| 2026-12-02T18:16:44Z | b47fc41e | feat: guided project creation, mobile-first editor and) Tj
+T*
+(persistent API routing |) Tj
+T*
+(| 2026-12-02T16:47:20Z | 4c600588 | fix: preserve production API rewrite and verify public) Tj
+T*
+(health route |) Tj
+T*
+(| 2026-12-02T15:18:29Z | 56ce49b6 | Merge corrected studio access and verified email team) Tj
+T*
+(management |) Tj
+T*
+(| 2026-12-02T15:15:13Z | d6ebcbbb | fix: server-verified studio access and owner-managed) Tj
+T*
+(verified email administrators |) Tj
+ET
+0.7 0.7 0.7 RG 40 45 m 555 45 l S
+0.3 0.36 0.42 rg BT /F1 9 Tf 40 28 Td (08/12/2026 | Versao publica - sem dados privados) Tj ET
+BT /F1 9 Tf 520 28 Td (3/5) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 3341 >>
+stream
+0.07 0.09 0.15 rg 0 790 595 52 re f
+1 1 1 rg BT /F2 12 Tf 40 810 Td (LUMEVIA STUDIO | ARQUIVO PUBLICO) Tj ET
+0.70 0.52 0.27 rg 40 777 515 2 re f
+0.08 0.13 0.19 rg BT /F2 19 Tf 40 748 Td (Historico tecnico) Tj ET
+BT /F1 10 Tf 40 720 Td 15 TL
+(| 2026-12-02T15:13:38Z | f384ec9f | Merge validated isolated API and customer portal |) Tj
+T*
+(| 2026-12-02T11:30:40Z | deec41de | test: poll container readiness and preserve diagnostics) Tj
+T*
+(on startup failure |) Tj
+T*
+(| 2026-12-02T11:29:29Z | 1b471ef7 | test: certify API container and document authorized) Tj
+T*
+(go-live sequence |) Tj
+T*
+(| 2026-12-02T11:28:07Z | 761b359d | feat: personal customer portal, isolated Cloud Run API) Tj
+T*
+(and optional private media vault |) Tj
+T*
+(| 2026-12-02T11:14:06Z | 9e82fe65 | Adopt shared MillionsNest foundation with isolated) Tj
+T*
+(Lumévia database and Hosting |) Tj
+T*
+(| 2026-12-02T11:12:41Z | daa50e7b | feat: shared MillionsNest identity, isolated named) Tj
+T*
+(Firestore and scoped Firebase Hosting release |) Tj
+T*
+(| 2026-12-02T11:09:00Z | 895bc0b3 | Merge validated studio operations, review and) Tj
+T*
+(audiovisual tools |) Tj
+T*
+(| 2026-12-02T04:30:39Z | fbbb03bf | feat: configurable cinematic transition mask and) Tj
+T*
+(optional gesture-activated soundtrack |) Tj
+T*
+(| 2026-12-02T04:28:42Z | 1a6b85ba | feat: separate client review links and local cinematic) Tj
+T*
+(media quality workflow |) Tj
+T*
+(| 2026-12-02T04:25:30Z | 0a4eaa9c | feat: studio operations, scene planning, private) Tj
+T*
+(contacts, reusable templates and manual receipts |) Tj
+T*
+(| 2026-12-02T04:15:42Z | 9013ae93 | Merge verified Firestore security and isolated Firebase) Tj
+T*
+(release gate |) Tj
+T*
+(| 2026-12-02T04:14:47Z | a0ad726a | Merge approved commercial redesign and transparent) Tj
+T*
+(brand header |) Tj
+T*
+(| 2026-12-02T04:14:26Z | 221cd3c1 | ci: gate isolated Firebase release on security and) Tj
+T*
+(browser tests |) Tj
+T*
+(| 2026-12-02T04:12:51Z | 9fbe0ba3 | fix: contain cinematic decorative elements and) Tj
+T*
+(eliminate horizontal layout overflow |) Tj
+T*
+(| 2026-12-02T04:12:29Z | 8249db0c | fix: restore valid Firestore rules syntax and strict) Tj
+T*
+(public schema |) Tj
+T*
+(| 2026-12-02T03:05:52Z | 9e2e4e13 | fix: replace boxed header logo with transparent) Tj
+T*
+(original emblem and responsive wordmark |) Tj
+T*
+(| 2026-12-02T02:48:42Z | 2da45e18 | feat: redesign Lumévia commercial landing around) Tj
+T*
+(cinematic storytelling and qualified leads |) Tj
+T*
+(| 2026-12-02T02:16:02Z | 96546be1 | test: isolate Firestore security emulator and validate) Tj
+T*
+(published event schema |) Tj
+T*
+(| 2026-12-02T02:13:38Z | b18618a8 | Merge modular experience library and persistent) Tj
+T*
+(composition editor |) Tj
+T*
+(| 2026-12-02T02:12:28Z | 8d19d2a7 | fix: validate animation media, persist editor changes) Tj
+T*
+(and withdraw atomically |) Tj
+T*
+(| 2026-12-02T02:11:38Z | 4f73a0d9 | feat: modular effects library, configurable composition) Tj
+T*
+(and persistent local media |) Tj
+T*
+(| 2026-12-02T01:42:13Z | c778b34b | Merge official Lumévia assets and browser tests |) Tj
+T*
+(| 2026-12-02T01:39:52Z | ded916ac | feat: original visual assets, calibrated wand anchor) Tj
+ET
+0.7 0.7 0.7 RG 40 45 m 555 45 l S
+0.3 0.36 0.42 rg BT /F1 9 Tf 40 28 Td (08/12/2026 | Versao publica - sem dados privados) Tj ET
+BT /F1 9 Tf 520 28 Td (4/5) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 1335 >>
+stream
+0.07 0.09 0.15 rg 0 790 595 52 re f
+1 1 1 rg BT /F2 12 Tf 40 810 Td (LUMEVIA STUDIO | ARQUIVO PUBLICO) Tj ET
+0.70 0.52 0.27 rg 40 777 515 2 re f
+0.08 0.13 0.19 rg BT /F2 19 Tf 40 748 Td (Historico tecnico) Tj ET
+BT /F1 10 Tf 40 720 Td 15 TL
+(and browser acceptance tests |) Tj
+T*
+(| 2026-12-02T01:37:43Z | 756230c5 | Merge Lumévia Studio MVP foundation and Firebase) Tj
+T*
+(integration |) Tj
+T*
+(| 2026-12-02T01:37:11Z | 0111820a | fix: preview frame, layer visibility, atomic publishing) Tj
+T*
+(and reveal particles |) Tj
+T*
+(| 2026-12-02T01:36:12Z | 9fe55ab3 | feat: add cloud studio, guarded publishing, RSVP, CI) Tj
+T*
+(and isolated Firebase deploy |) Tj
+T*
+(| 2026-12-02T01:06:32Z | 5a844c6a | feat: incorporate supplied Lumévia logo and harden) Tj
+T*
+(canvas lifecycle |) Tj
+T*
+(| 2026-12-02T01:04:27Z | f1df8277 | feat: bootstrap Lumévia storefront, local studio and) Tj
+T*
+(cinematic reveal engine |) Tj
+T*
+(| 2026-12-02T01:01:28Z | f3e72a9b | chore: initialize Lumévia Studio independent repository) Tj
+T*
+(|) Tj
+T*
+() Tj
+T*
+(Histórico canônico: https://github.com/prdanielcunha/lumeviastudio/commits/main. Não) Tj
+T*
+(reescrever commits antigos.) Tj
+T*
+() Tj
+ET
+0.7 0.7 0.7 RG 40 45 m 555 45 l S
+0.3 0.36 0.42 rg BT /F1 9 Tf 40 28 Td (08/12/2026 | Versao publica - sem dados privados) Tj ET
+BT /F1 9 Tf 520 28 Td (5/5) Tj ET
+endstream
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000141 00000 n 
+0000000238 00000 n 
+0000000340 00000 n 
+0000000476 00000 n 
+0000003765 00000 n 
+0000003901 00000 n 
+0000007082 00000 n 
+0000007219 00000 n 
+0000010554 00000 n 
+0000010692 00000 n 
+0000014085 00000 n 
+0000014223 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R >>
+startxref
+15610
+%%EOF
