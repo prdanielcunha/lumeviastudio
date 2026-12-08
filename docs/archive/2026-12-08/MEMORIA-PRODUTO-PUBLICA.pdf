@@ -1,0 +1,273 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 3 /Kids [5 0 R 7 0 R 9 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3622 >>
+stream
+0.07 0.09 0.15 rg 0 790 595 52 re f
+1 1 1 rg BT /F2 12 Tf 40 810 Td (LUMEVIA STUDIO | ARQUIVO PUBLICO) Tj ET
+0.70 0.52 0.27 rg 40 777 515 2 re f
+0.08 0.13 0.19 rg BT /F2 19 Tf 40 748 Td (Memoria de produto) Tj ET
+BT /F1 10 Tf 40 720 Td 15 TL
+(Lumévia Studio - memória de produto) Tj
+T*
+(Corte: 08/12/2026. Edição pública, sem dados pessoais, arquivos privados, credenciais ou) Tj
+T*
+(referências de terceiros. Não substitui os PDFs internos originais. Fonte técnica: README,) Tj
+T*
+(docs/DEPLOY.md, docs/OPERATIONS.md e histórico Git.) Tj
+T*
+() Tj
+T*
+(Direção e precedência) Tj
+T*
+(Marca Lumévia Studio; nomes NestInvite e Festinema são históricos. Cinema, interação,) Tj
+T*
+(celebrações. Estúdio de produção própria primeiro, modelos reutilizáveis depois, parceiros) Tj
+T*
+(e SaaS somente mediante demanda. A decisão posterior de 02/12 prioriza a vitrine comercial,) Tj
+T*
+(não reconstruir o Studio ou condicionar a vitrine a um filme novo. Direção Signature) Tj
+T*
+(posterior supera o hero antigo de texto e foto retangular; preservar o símbolo e o) Tj
+T*
+(lettering originais, sem redesenhar. Visual cinematográfico editorial, luxo discreto,) Tj
+T*
+(tipografia legível, contraste, espaço e movimento com propósito. Não usar a palavra) Tj
+T*
+("feitiço" em textos públicos.) Tj
+T*
+() Tj
+T*
+(Vitrine e experiência) Tj
+T*
+(1. Hero: prévia de trem, 6-10 s, inline, silenciosa, cartaz e controle/fallback; não) Tj
+T*
+(repetir no portfólio.) Tj
+T*
+(2. Meio: filme de casamento ou constelação conforme composição aprovada; o histórico de) Tj
+T*
+(03/12 contém casamento antes do sopro. Constelação: filme antes de ligar estrelas, varinha) Tj
+T*
+(coerente, brilho sutil.) Tj
+T*
+(3. Meio/baixo: filme do elefante soprando vela, fumaça cobre o quadro; deslizar para) Tj
+T*
+(revelar. Nunca começar com arte final revelada, tela verde ou popup. Portfólio adicional:) Tj
+T*
+(passagem secreta, com continuidade entre objeto e gesto.) Tj
+T*
+(4. Menu após revelação: localização, Waze/Maps, presentes, traje e confirmação conforme) Tj
+T*
+(contratado; modal na mesma tela, blur leve, fundo escurecido, alternativa acessível sem) Tj
+T*
+(gesto, replay, instrução visível. RSVP só anunciado como real se persistência e segurança) Tj
+T*
+(verificadas.) Tj
+T*
+(5. Formatos: dois destaques \(Filme de Convite e Filme + Convite Interativo\), catálogo) Tj
+T*
+(complementar expansível, orçamento direto. Nome opcional, exemplo "Seu Nome", ocasião,) Tj
+T*
+(tema, calendário de data e formato. Não enviar campos vazios, não abrir janela) Tj
+T*
+(desnecessária. WhatsApp com origem identificável e mensagem humanizada. MP4 em chat não) Tj
+T*
+(executa HTML; interação ocorre em link HTTPS.) Tj
+T*
+() Tj
+T*
+(Produção e Studio) Tj
+T*
+(Pedido - briefing - roteiro - cenas - referências - prompts - geração externa - edição -) Tj
+T*
+(revisão - aprovação - publicação explícita - entrega. Guardar frame inicial e final,) Tj
+T*
+(identidade, idade, rosto, olhos, cabelo, roupa, mãos, anatomia, objeto, posição, luz,) Tj
+T*
+(lente, paleta, cenário, voz e continuidade. Prompts copiáveis separados para imagem e) Tj
+T*
+(vídeo, seletor visual de ferramenta; YouTube Create até 900 caracteres conforme requisito) Tj
+T*
+(interno. ChatGPT Imagens/Gemini; Flow/YouTube Create/Grok segundo disponibilidade e) Tj
+T*
+(resultado; FFmpeg e edição local; não contratar API paga. Vídeo vertical 9:16, versão) Tj
+T*
+(desktop adaptada, sem distorção. Frame final é base da transição; máscara, partículas e) Tj
+ET
+0.7 0.7 0.7 RG 40 45 m 555 45 l S
+0.3 0.36 0.42 rg BT /F1 9 Tf 40 28 Td (08/12/2026 | Versao publica - sem dados privados) Tj ET
+BT /F1 9 Tf 520 28 Td (1/3) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 3674 >>
+stream
+0.07 0.09 0.15 rg 0 790 595 52 re f
+1 1 1 rg BT /F2 12 Tf 40 810 Td (LUMEVIA STUDIO | ARQUIVO PUBLICO) Tj ET
+0.70 0.52 0.27 rg 40 777 515 2 re f
+0.08 0.13 0.19 rg BT /F2 19 Tf 40 748 Td (Memoria de produto) Tj ET
+BT /F1 10 Tf 40 720 Td 15 TL
+(objeto em camadas. O gesto é programação web, não parte do MP4. Não publicar) Tj
+T*
+(automaticamente nem substituir ativos aprovados.) Tj
+T*
+(Painel: clientes/eventos, contatos e parceiros, projetos, catálogo filtrável, cenas, mídias) Tj
+T*
+(privadas, versões, revisão, aprovações, recebimentos manuais, custo/preço/margem, prazo,) Tj
+T*
+(checklist, publicação e retirada. Preservar rotas /studio/, /local-studio/, /c/ e) Tj
+T*
+(/experiencias/. Não confundir documentação antiga com capacidade atual do código.) Tj
+T*
+() Tj
+T*
+(Arquitetura e restrições) Tj
+T*
+(GitHub independente; Firebase Hosting e Cloud Run, projeto MillionsNest compartilhado com) Tj
+T*
+(Auth compartilhada e Firestore nomeado lumevia, target lumevia. Sem Vercel. Não alterar) Tj
+T*
+(banco padrão ou outros aplicativos, billing, credenciais ou permissões fora de escopo. Meta) Tj
+T*
+(de custo adicional zero, não garantia. Mídia privada fora do GitHub público; links com) Tj
+T*
+(validade e autorização, regras de acesso e minimização. Nenhuma alteração de aplicação) Tj
+T*
+(neste arquivamento.) Tj
+T*
+() Tj
+T*
+(Histórico e estado) Tj
+T*
+(01/12: protótipos HTML iniciais reprovados no iPhone \(arte já revelada, varinha) Tj
+T*
+(ausente/inoperante\); testes simulados não equivalem a aceite físico.) Tj
+T*
+(02/12: fundação e biblioteca, editor, segurança, central operacional, identidade) Tj
+T*
+(compartilhada, portal e prompts por cena \(ver commits e PR #19\).) Tj
+T*
+(03/12: vitrine e experiências, filmes antes de gesto; trem apenas no início; casamento e) Tj
+T*
+(sopro; problemas de mídia e continuidade relatados.) Tj
+T*
+(04/12: passagem secreta, menu, correções WebKit, Connect e Signature \(#29-30\).) Tj
+T*
+(05/12: #31-38 evolução visual/lettering, #39 nome/calendário, #40-43 preços e catálogo,) Tj
+T*
+(#44/#46 medição condicionada.) Tj
+T*
+(06/12: #47 esclarecimento de WhatsApp; #48 RSVP sem login, #49 fallback enquanto API) Tj
+T*
+(aguarda liberação; #50 endosso MillionsNest; #51 reprodução, cartazes, layout e) Tj
+T*
+(placeholder. PR #51 está mesclado; seu texto registra 35 testes unitários e 51 testes) Tj
+T*
+(Chromium desktop/Android/tablet. Não é certificação em Safari físico ou deploy.) Tj
+T*
+(07-08/12: estudos de fantasia celestial e anúncios autorais, edição vertical; ativos e) Tj
+T*
+(resultados finais não foram verificados nesta operação.) Tj
+T*
+(Aprovação relatada: gesto de constelação e fumaça isoladamente, menu e blur. Pendências:) Tj
+T*
+(testar sequência completa, autoplay silencioso e clique, recuperação de mídia, Safari) Tj
+T*
+(físico/WhatsApp iOS/Android físico, desktop, links e RSVP persistente, entrega automática) Tj
+T*
+(WhatsApp e navegação contextual. Usuário relatou mensagem inicial recebida; retorno) Tj
+T*
+(automático não confirmado. Menus numéricos devem ser dependentes do estado da conversa, com) Tj
+T*
+(lista clicável quando suportada e alternativa textual. Não inventar envio real nem custo) Tj
+T*
+(zero ilimitado.) Tj
+T*
+() Tj
+T*
+(Gate de entrega) Tj
+T*
+(P0: reprodução sem popup, sem verde, poster durante carga, transição no frame correto,) Tj
+T*
+(gesto consistente, dados legíveis, CTA, formulário, marca original; verificar CI/deploy e) Tj
+T*
+(URL pública separadamente. P1: confirmar presença, Connect com estado e origem, catálogo e) Tj
+ET
+0.7 0.7 0.7 RG 40 45 m 555 45 l S
+0.3 0.36 0.42 rg BT /F1 9 Tf 40 28 Td (08/12/2026 | Versao publica - sem dados privados) Tj ET
+BT /F1 9 Tf 520 28 Td (2/3) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 1136 >>
+stream
+0.07 0.09 0.15 rg 0 790 595 52 re f
+1 1 1 rg BT /F2 12 Tf 40 810 Td (LUMEVIA STUDIO | ARQUIVO PUBLICO) Tj ET
+0.70 0.52 0.27 rg 40 777 515 2 re f
+0.08 0.13 0.19 rg BT /F2 19 Tf 40 748 Td (Memoria de produto) Tj ET
+BT /F1 10 Tf 40 720 Td 15 TL
+(produção sem atrito. P2: três pilotos, medir conversão, tempo, custo, margem e revisões.) Tj
+T*
+(P3: parceiros e novos efeitos conforme demanda. Não anunciar recurso não testado.) Tj
+T*
+() Tj
+T*
+(Governança de documentação) Tj
+T*
+(Cada alteração deve registrar data, decisão, motivação, escopo, status \(proposta/aceite) Tj
+T*
+(relatado/código verificado/teste/deploy/pendente\), PR e evidência. Preservar versões) Tj
+T*
+(anteriores; não apagar críticas nem retroagir fatos. PDFs completos com imagens, arquivos) Tj
+T*
+(de clientes e anexos históricos são arquivo interno. O histórico Git está em) Tj
+T*
+(HISTORICO-GIT.md. Este arquivo não transcreve integralmente todos os chats nem certifica a) Tj
+T*
+(produção.) Tj
+T*
+() Tj
+ET
+0.7 0.7 0.7 RG 40 45 m 555 45 l S
+0.3 0.36 0.42 rg BT /F1 9 Tf 40 28 Td (08/12/2026 | Versao publica - sem dados privados) Tj ET
+BT /F1 9 Tf 520 28 Td (3/3) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000224 00000 n 
+0000000326 00000 n 
+0000000462 00000 n 
+0000004135 00000 n 
+0000004271 00000 n 
+0000007996 00000 n 
+0000008133 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+9321
+%%EOF
