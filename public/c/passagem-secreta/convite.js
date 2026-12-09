@@ -1,5 +1,5 @@
 import { insertStyledInvite } from '/estilo-convite.js';
-import { bindOpening } from '/reproducao-convite.js?v=5';
+import { bindOpening } from '/reproducao-convite.js?v=6';
 
 export const passagemMovieUrl = '/assets/vitrine/passagem-secreta-miguel-v2.mp4';
 const template = document.createElement('template');

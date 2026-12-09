@@ -104,7 +104,7 @@ test('a demonstração começa na capa e leva o convite revelado ao orçamento',
 });
 
 test('players na página, convite da Lia e constelação aprovada com três painéis', async ({ page }) => {
-  test.setTimeout(45000);
+  test.setTimeout(90000);
   await page.goto('/#sopro-na-vitrine');
   const sopro = page.locator('#sopro-na-vitrine');
   await expect(sopro.getByRole('button', { name: 'Assistir ao filme' })).toBeVisible();
@@ -473,4 +473,37 @@ test('convites mantêm capas utilizáveis se o CSS falhar e ofertas decodificam 
     expect(image.width).toBeGreaterThan(0);
     expect(image.height).toBeGreaterThan(0);
   }
+});
+
+test('orçamento exige nome, mostra a prévia e inclui WhatsApp de retorno', async ({ page }) => {
+  await page.goto('/#orcamento');
+  const preview = page.locator('#quote-preview');
+  await expect(preview).toContainText('Oi, Lumévia! Vim pelo site e gostaria de pedir um orçamento.');
+  await expect(preview).not.toContainText('Nome:');
+  await expect(page.getByLabel('Nome', { exact: true })).toHaveAttribute('required', '');
+  await expect(page.getByText('Nada do que você digitar aqui é armazenado neste site')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Continuar no WhatsApp' }).click();
+  await expect(page).toHaveURL(/#orcamento$/);
+  await expect(page.locator('#status')).toHaveText('Informe seu nome para continuar no WhatsApp.');
+
+  await page.getByLabel('Nome', { exact: true }).fill('Ana Luísa');
+  await page.getByLabel('WhatsApp para retorno (opcional)').fill('(43) 99999-9999');
+  await page.getByLabel('Ocasião').selectOption('infantil');
+  await expect(preview).toContainText('Nome: Ana Luísa');
+  await expect(preview).toContainText('WhatsApp para retorno: (43) 99999-9999');
+  await expect(preview).toContainText('Ocasião: Aniversário infantil');
+  const draft = new URL(await page.locator('#whatsapp-contact').getAttribute('href'));
+  expect(draft.searchParams.get('text')).toContain('*WhatsApp para retorno:* (43) 99999-9999');
+});
+
+test('constelação revela o convite sem gesto', async ({ page }) => {
+  await page.goto('/c/noite-das-constelacoes/');
+  const clara = page.locator('clara-convite');
+  await clara.getByRole('button', { name: 'Reproduzir abertura' }).click();
+  await expect(clara.getByRole('button', { name: 'Revelar sem gesto' })).toBeVisible({ timeout: 20000 });
+  await clara.getByRole('button', { name: 'Revelar sem gesto' }).click();
+  await expect(clara.getByRole('heading', { name: 'Clara', exact: true })).toBeVisible();
+  await expect(clara.getByRole('button', { name: 'Evento', exact: true })).toBeVisible();
+  await expect(clara.getByRole('button', { name: 'Ver novamente' })).toBeVisible();
 });

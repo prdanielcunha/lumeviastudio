@@ -10,7 +10,11 @@ export function bindOpening(video, { source, onState, onFinish, fallback }) {
     clearTimeout(timeout);
     state = next;
     onState(next, advanced);
-    if (next === 'loading') {
+    if (next === 'loading' || next === 'playing') {
+      // Watchdog: se o vídeo travar sem avançar (ex.: WebKit/Safari com
+      // decodificação lenta), oferece "Tentar de novo" em vez de ficar
+      // preso em "Carregando…". O relógio é reiniciado a cada avanço
+      // (timeupdate), então vídeos longos que avançam não são cortados.
       timeout = setTimeout(() => fail(), 15000);
     }
   }
@@ -35,6 +39,7 @@ export function bindOpening(video, { source, onState, onFinish, fallback }) {
     const current = ++attempt;
     if (restart) {
       advanced = false;
+      lastProgress = -1;
       if (state === 'error' || !video.hasAttribute('src')) {
         triedFallback = false;
         video.src = source;
@@ -57,15 +62,44 @@ export function bindOpening(video, { source, onState, onFinish, fallback }) {
     }
   }
 
+  let lastProgress = -1;
   video.addEventListener('timeupdate', () => {
-    if (state !== 'loading' || video.paused || video.seeking ||
+    // Reposiciona o watchdog enquanto o vídeo avança: vídeos longos
+    // que avançam normalmente nunca são cortados; só a trava de
+    // verdade (sem avanço por 15s) cai em fail().
+    if (state === 'playing' && video.currentTime > lastProgress) {
+      lastProgress = video.currentTime;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fail(), 15000);
+    }
+    // O avanço visível é marcado aqui, não só na transição 'loading' →
+    // 'playing': o evento 'playing' pode antecipar essa transição, e
+    // sem este marco o 'ended' cairia em fail() por advanced === false.
+    if (video.paused || video.seeking ||
         video.currentTime < .08 || video.readyState < 2 || !video.videoWidth) return;
     advanced = true;
+    if (state !== 'loading') return;
+    setState('playing');
+    video.dispatchEvent(new CustomEvent('lumevia-play', { bubbles: true, composed: true, detail: video }));
+  });
+  // O 'playing' do navegador é o sinal de que a reprodução começou, mesmo
+  // que o primeiro timeupdate demore (WebKit/Safari pode travar a
+  // decodificação nos primeiros quadros e só disparar timeupdate em 0.01s).
+  // Sem ele, o controle "Pausar filme" ficava escondido durante toda a
+  // espera, porque ele só aparece no estado 'playing'/'paused'.
+  video.addEventListener('playing', () => {
+    if (state !== 'loading' || video.paused) return;
     setState('playing');
     video.dispatchEvent(new CustomEvent('lumevia-play', { bubbles: true, composed: true, detail: video }));
   });
   video.addEventListener('waiting', () => {
-    if (state === 'playing' && !video.paused) setState('loading');
+    // Não volta para 'loading': durante uma pausa de buffer o usuário
+    // precisa continuar vendo o controle de pausa. O watchdog de 15s
+    // (armado em setState) cuida de oferecer nova tentativa se travar.
+    if (state === 'playing' && !video.paused) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fail(), 15000);
+    }
   });
   video.addEventListener('pause', () => {
     if (video.paused && !video.ended && ['loading', 'playing'].includes(state)) {
