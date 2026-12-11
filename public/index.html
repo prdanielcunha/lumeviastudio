@@ -15,10 +15,10 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol-oficial.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=23">
+  <link rel="stylesheet" href="./vitrine.css?v=24">
   <link rel="stylesheet" href="/marketing-consent.css?v=1">
   <link rel="stylesheet" href="/meta-pixel.css?v=1">
-  <script defer src="./vitrine.js?v=11"></script>
+  <script defer src="./vitrine.js?v=12"></script>
   <script type="module" src="./lia-vitrine.js?v=7"></script>
   <script type="module" src="/c/passagem-secreta/convite.js?v=11"></script>
   <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=5"></script>
@@ -32,13 +32,13 @@
         <img class="brand-wordmark" src="./assets/brand-lettering-oficial.webp" width="556" height="162" alt="">
       </a>
       <nav class="nav" aria-label="Principal">
-        <a href="#trabalhos">Portfólio</a><a href="#formatos">Formatos</a><a href="#como-funciona">Como funciona</a>
+        <a href="#trabalhos">Portfólio</a><a href="#formatos">Preços e formatos</a><a href="#como-funciona">Como funciona</a>
       </nav>
       <a class="button header-quote" href="#orcamento">Pedir orçamento</a>
       <details class="mobile-menu">
         <summary>Menu</summary>
         <nav aria-label="Menu principal">
-          <a href="#trabalhos">Portfólio</a><a href="#formatos">Formatos</a><a href="#como-funciona">Como funciona</a><a href="#orcamento">Pedir orçamento</a>
+          <a href="#trabalhos">Portfólio</a><a href="#formatos">Preços e formatos</a><a href="#como-funciona">Como funciona</a><a href="#orcamento">Pedir orçamento</a>
         </nav>
       </details>
     </div>
@@ -69,6 +69,7 @@
             <div class="hero-actions">
               <a class="button primary hero-experiment" id="hero-experiment" href="#sopro-na-vitrine">Experimentar um convite</a>
               <a class="watch" id="hero-quote" href="#orcamento">Pedir orçamento</a>
+              <a class="watch hero-prices" href="#formatos">Ver preços e formatos</a>
             </div>
           </div>
         </div>
@@ -91,7 +92,7 @@
     <section id="meta-pixel-consent" class="meta-pixel-consent" aria-label="Preferências de publicidade" hidden>
     <div>
       <strong>Podemos medir visitas para melhorar nossos anúncios?</strong>
-      <p>Com sua permissão, a Meta pode receber informações de navegação e cliques nos canais de contato da vitrine. Não enviamos o conteúdo do orçamento por eventos próprios. Você pode recusar ou mudar sua escolha quando quiser. <a href="/privacidade/">Saiba mais sobre privacidade</a>.</p>
+      <p>Com sua permissão, a Meta pode receber eventos de navegação, visualização de preços, seleção de formatos, uso do formulário, filmes e cliques de contato. Não enviamos o conteúdo digitado no orçamento por eventos próprios. Você pode recusar ou mudar sua escolha quando quiser. <a href="/privacidade/">Saiba mais sobre privacidade</a>.</p>
     </div>
     <div class="meta-pixel-actions">
       <button type="button" data-meta-reject>Não permitir</button>
@@ -169,7 +170,8 @@
     <section class="formats" id="formatos" aria-labelledby="formats-title">
       <span id="pacotes" class="anchor" aria-hidden="true"></span><span id="servicos" class="anchor" aria-hidden="true"></span>
       <div class="wrap">
-        <div class="section-head pricing-head"><div><p class="eyebrow">Lumévia / Experiências</p><h2 id="formats-title">Grandes momentos.<br><em>Grandes histórias.</em></h2></div><p>Do primeiro frame ao último gesto, escolha como surpreender seus convidados.</p></div>
+        <div class="section-head pricing-head"><div><p class="eyebrow">Preços e formatos · Valores de lançamento</p><h2 id="formats-title">Escolha seu convite.<br><em>Conheça os valores.</em></h2></div><p>Convites a partir de R$ 39,90. Confira abaixo nossos dois formatos em destaque e o catálogo completo com seis opções.</p></div>
+        <a class="catalog-shortcut" href="#catalogo-completo">Comparar todos os 6 formatos e valores <span aria-hidden="true">↓</span></a>
         <div class="offers">
           <article class="offer offer-cinema">
             <figure class="offer-art">
@@ -219,7 +221,7 @@
         </div>
         <p class="pricing-note">Valores iniciais de lançamento para modelos personalizáveis. Confirmamos valor, prazo e disponibilidade na proposta, conforme a personalização e os recursos escolhidos.</p>
         <details class="full-catalog" id="catalogo-completo">
-          <summary><span>Conheça todos os formatos e valores<small>Do convite digital à produção exclusiva.</small></span></summary>
+          <summary><span class="catalog-summary-copy"><span class="catalog-overline">CATÁLOGO COMPLETO · 6 FORMATOS</span><strong>Ver todos os formatos e valores</strong><small>Do convite digital de R$ 39,90 à produção exclusiva, com opções e serviços adicionais.</small></span><span class="catalog-summary-action" aria-hidden="true"><span class="catalog-closed-label">Ver opções</span><span class="catalog-open-label">Recolher</span></span></summary>
           <div class="catalog-body">
             <ul class="catalog-list">
               <li class="catalog-row" data-catalog-product="digital"><div><h4>Convite digital com botões</h4><p>Arte personalizada e botões; sem filme ou revelação.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 39,90</strong><a href="#orcamento" data-format="digital">Pedir orçamento</a></div></li>
@@ -332,6 +334,6 @@
   </footer>
 
   <script type="module" src="/marketing-metrics.js?v=2"></script>
-  <script type="module" src="/meta-pixel.js?v=1"></script>
+  <script type="module" src="/meta-pixel.js?v=2"></script>
 </body>
 </html>

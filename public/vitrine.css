@@ -704,3 +704,23 @@ lia-convite .invite-fallback { aspect-ratio: 16 / 9; }
 @media (max-width: 767px) {
   .formats .offers { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Clear price discovery without changing the two featured offers. */
+.hero-actions {flex-wrap:wrap}
+.hero-prices {white-space:normal}
+.formats .pricing-head {margin-bottom:16px}
+.formats .catalog-shortcut {display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:9px 16px;margin:0 0 24px;border:1px solid #d9b47a88;border-radius:10px;color:#f4d6ad;font-weight:700;text-decoration:none;font-size:.9rem}
+.formats .catalog-shortcut:hover {background:#f2d7b018}
+.formats .full-catalog {border:1px solid #c6a77a;background:linear-gradient(135deg,#3a2d37,#251f28 75%);scroll-margin-top:100px}
+.formats .full-catalog>summary {padding:clamp(18px,3vw,30px);gap:16px}
+.formats .full-catalog>summary::after {display:none}
+.catalog-summary-copy {display:grid;gap:4px;min-width:0}
+.catalog-overline {color:#e2bd89;font-size:.66rem;letter-spacing:.11em;font-weight:700}
+.catalog-summary-copy strong {font-size:clamp(1.15rem,2.3vw,1.75rem);line-height:1.25;color:#fff5e9}
+.formats .full-catalog>summary small {font-size:.9rem;line-height:1.5}
+.catalog-summary-action {display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:9px;background:#f2d7b0;color:#2a1d25;min-height:46px;padding:10px 16px;font-weight:750;white-space:nowrap;font-size:.86rem}
+.catalog-summary-action::after {content:'＋';font-size:1.1rem}
+.catalog-open-label,.full-catalog[open] .catalog-closed-label {display:none}
+.full-catalog[open] .catalog-open-label {display:inline}
+.full-catalog[open] .catalog-summary-action::after {content:'−'}
+@media(max-width:600px){.formats .full-catalog>summary {flex-wrap:wrap}.catalog-summary-action{width:100%}.catalog-shortcut{width:100%;justify-content:space-between}.hero-actions{gap:12px}}

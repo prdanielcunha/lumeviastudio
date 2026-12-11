@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {isMetaPixelId,isMetaStorefront,META_CONSENT_KEY,mountMetaPixel} from '../public/meta-pixel.js';
 
 test('Meta Pixel accepts only numerical IDs and never tracks guest or admin routes',()=>{
-  assert.equal(META_CONSENT_KEY,'lumevia-meta-pixel-consent-v1');
+  assert.equal(META_CONSENT_KEY,'lumevia-meta-pixel-consent-v2');
   for(const id of ['','123','abc123456789','123456789012345<script>'])assert.equal(isMetaPixelId(id),false);
   assert.equal(isMetaPixelId('123456789012345'),true);
   assert.equal(isMetaStorefront('/'),true);
