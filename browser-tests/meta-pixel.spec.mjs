@@ -10,6 +10,8 @@ test('Meta Pixel: disabled without ID; rejects first, loads only after opt-in; p
   await expect(page.locator('#meta-pixel-preferences')).toBeHidden();
   expect(requests).toHaveLength(0);
   await page.evaluate(async()=>{const {mountMetaPixel}=await import('/meta-pixel.js?v=2');mountMetaPixel({pixelId:'123456789012345'});});
+  await expect(page.locator('#meta-pixel-consent')).toBeHidden();
+  await page.locator('#meta-pixel-preferences').click();
   await expect(page.locator('#meta-pixel-consent')).toBeVisible();
   expect(await page.evaluate(()=>typeof window.fbq)).toBe('undefined');
   await page.locator('[data-meta-reject]').click();
@@ -54,7 +56,9 @@ test('privacy page explains third-party measurement without loading Meta',async(
  await page.route('https://connect.facebook.net/**',r=>{requests.push(r.request().url());return r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'})});
  await page.goto('/');
  await expect(page.locator('body')).toHaveAttribute('data-meta-pixel-id','1145149864797117');
- await expect(page.locator('#meta-pixel-consent')).toBeVisible();
+ await expect(page.locator('#meta-pixel-consent')).toBeHidden();
+  await page.locator('#meta-pixel-preferences').click();
+  await expect(page.locator('#meta-pixel-consent')).toBeVisible();
  expect(requests).toHaveLength(0);
  await page.locator('[data-meta-accept]').click();
  await expect.poll(()=>requests.length).toBe(1);
@@ -64,6 +68,7 @@ test('privacy page explains third-party measurement without loading Meta',async(
  test('commercial funnel measures prices, catalogue, product selection and form abandonment without sending typed fields', async({page})=>{
  await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'}));
  await page.goto('/');
+ await page.locator('#meta-pixel-preferences').click();
  await page.locator('[data-meta-accept]').click();
  const events=()=>page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)));
  await page.locator('.hero-prices').click();
@@ -90,7 +95,9 @@ test('privacy page explains third-party measurement without loading Meta',async(
 test('pricing exit is distinguished from contact; no events before consent',async({page})=>{
  await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'}));
  await page.goto('/#formatos');
- await expect(page.locator('#meta-pixel-consent')).toBeVisible();
+ await expect(page.locator('#meta-pixel-consent')).toBeHidden();
+  await page.locator('#meta-pixel-preferences').click();
+  await expect(page.locator('#meta-pixel-consent')).toBeVisible();
  expect(await page.evaluate(()=>typeof window.fbq)).toBe('undefined');
  await page.locator('[data-meta-accept]').click();
  await page.locator('.hero-prices').click();
@@ -109,3 +116,23 @@ test('pricing exit is distinguished from contact; no events before consent',asyn
  expect((await q()).some(a=>a[2]==='Contact')).toBe(true);
  expect((await q()).some(a=>/Abandoned$/.test(a[2]||''))).toBe(false);
 });
+
+ test('public storefront keeps both consent controls out of the sales flow on first visit',async({page})=>{
+  await page.goto('/');
+  for(const id of ['marketing-consent','meta-pixel-consent']){
+   await expect(page.locator('#'+id)).toBeHidden();
+   await expect(page.locator('main #'+id)).toHaveCount(0);
+   await expect(page.locator('footer #'+id)).toHaveCount(1);
+  }
+  await expect(page.locator('#meta-pixel-preferences')).toBeVisible();
+  expect(await page.evaluate(()=>typeof window.fbq)).toBe('undefined');
+  await page.locator('#meta-pixel-preferences').click();
+  await expect(page.locator('#meta-pixel-consent')).toBeVisible();
+  await expect(page.locator('#meta-pixel-preferences')).toHaveAttribute('aria-expanded','true');
+  await page.locator('[data-meta-reject]').click();
+  await expect(page.locator('#meta-pixel-consent')).toBeHidden();
+  await expect(page.locator('#meta-pixel-preferences')).toHaveAttribute('aria-expanded','false');
+  await page.reload();
+  await expect(page.locator('#meta-pixel-consent')).toBeHidden();
+  expect(await page.evaluate(()=>typeof window.fbq)).toBe('undefined');
+ });

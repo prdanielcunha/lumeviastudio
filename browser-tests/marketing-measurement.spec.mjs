@@ -10,6 +10,7 @@ test('mensuração desativada por padrão; opt-in, revogação e deduplicação'
   const out=[];
   const metrics=mountMarketingMetrics({send:async event=>out.push(event),locationPath:'/'});
   metrics.record('film_started');
+  document.querySelector('#marketing-preferences').click();
   document.querySelector('[data-metrics-yes]').click();
   metrics.record('film_started');metrics.record('film_started');
   document.dispatchEvent(new Event('lumevia-reveal-complete'));

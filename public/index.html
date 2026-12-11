@@ -16,8 +16,8 @@
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol-oficial.webp" type="image/webp">
   <link rel="stylesheet" href="./vitrine.css?v=29">
-  <link rel="stylesheet" href="/marketing-consent.css?v=1">
-  <link rel="stylesheet" href="/meta-pixel.css?v=1">
+  <link rel="stylesheet" href="/marketing-consent.css?v=2">
+  <link rel="stylesheet" href="/meta-pixel.css?v=2">
   <script defer src="./vitrine.js?v=14"></script>
   <script type="module" src="./lia-vitrine.js?v=7"></script>
   <script type="module" src="/c/passagem-secreta/convite.js?v=11"></script>
@@ -86,20 +86,6 @@
       </div>
     </nav>
 
-  <section id="marketing-consent" class="marketing-consent" aria-label="Medição opcional da vitrine" hidden>
-    <div><strong>Medição opcional da vitrine</strong><p>Se você permitir, registramos somente etapas de uso para melhorar a experiência. Não enviamos os dados do orçamento, nome ou telefone. A infraestrutura pode registrar metadados técnicos de acesso. Sua escolha vale apenas nesta página e não afeta a compra.</p><p data-metrics-status role="status"></p></div>
-    <div class="marketing-choice"><button type="button" data-metrics-yes>Permitir medição</button><button type="button" data-metrics-no>Não permitir / desativar</button></div>
-  </section>
-    <section id="meta-pixel-consent" class="meta-pixel-consent" aria-label="Preferências de publicidade" hidden>
-    <div>
-      <strong>Podemos medir visitas para melhorar nossos anúncios?</strong>
-      <p>Com sua permissão, a Meta pode receber eventos de navegação, visualização de preços, seleção de formatos, uso do formulário, filmes e cliques de contato. Não enviamos o conteúdo digitado no orçamento por eventos próprios. Você pode recusar ou mudar sua escolha quando quiser. <a href="/privacidade/">Saiba mais sobre privacidade</a>.</p>
-    </div>
-    <div class="meta-pixel-actions">
-      <button type="button" data-meta-reject>Não permitir</button>
-      <button type="button" data-meta-accept>Permitir medição</button>
-    </div>
-  </section>
     <section class="wrap works" id="trabalhos" aria-labelledby="works-title">
       <div class="section-head">
         <div><p class="eyebrow">Portfólio</p><h2 id="works-title">Filmes e convites <em>em cena.</em></h2></div>
@@ -331,12 +317,27 @@
       <a href="https://www.youtube.com/@canallumeviastudio">YouTube</a>
       <a href="./conta/">Acompanhar encomenda</a>
       <a href="/privacidade/">Privacidade</a>
-      <button type="button" id="meta-pixel-preferences" hidden>Preferências de publicidade</button>
+      <button type="button" id="marketing-preferences" aria-controls="marketing-consent" aria-expanded="false" hidden>Estatísticas de navegação</button>
+      <button type="button" id="meta-pixel-preferences" aria-controls="meta-pixel-consent" aria-expanded="false" hidden>Preferências de publicidade</button>
       <a href="https://www.millionsnest.com/?utm_source=lumevia&amp;utm_medium=referral&amp;utm_content=footer">Uma marca MillionsNest</a>
     </div>
+  <section id="marketing-consent" class="marketing-consent" aria-label="Medição opcional da vitrine" hidden>
+    <div><strong>Estatísticas de navegação</strong><p>Se quiser, autorize estatísticas de uso desta página para melhorar sua experiência. Não enviamos os dados digitados no orçamento. Sua escolha é opcional. <a href="/privacidade/">Saiba mais</a>.</p><p data-metrics-status role="status"></p></div>
+    <div class="marketing-choice"><button type="button" data-metrics-yes>Permitir medição</button><button type="button" data-metrics-no>Não permitir</button></div>
+  </section>
+    <section id="meta-pixel-consent" class="meta-pixel-consent" aria-label="Preferências de publicidade" hidden>
+    <div>
+      <strong>Preferências de publicidade</strong>
+      <p>Com sua autorização, usamos o Pixel da Meta para medir visitas e interações e melhorar nossos anúncios. Você pode alterar sua escolha a qualquer momento. <a href="/privacidade/">Saiba mais sobre privacidade</a>.</p>
+    </div>
+    <div class="meta-pixel-actions">
+      <button type="button" data-meta-reject>Não permitir</button>
+      <button type="button" data-meta-accept>Permitir medição</button>
+    </div>
+  </section>
   </footer>
 
-  <script type="module" src="/marketing-metrics.js?v=3"></script>
-  <script type="module" src="/meta-pixel.js?v=3"></script>
+  <script type="module" src="/marketing-metrics.js?v=4"></script>
+  <script type="module" src="/meta-pixel.js?v=4"></script>
 </body>
 </html>

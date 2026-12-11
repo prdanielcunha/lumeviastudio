@@ -5,7 +5,16 @@ export function mountMarketingMetrics({root=document,send=event=>fetch('/api/mar
   const panel=root.querySelector('#marketing-consent');
   if(!panel)return null;
   const yes=panel.querySelector('[data-metrics-yes]'),no=panel.querySelector('[data-metrics-no]'),status=panel.querySelector('[data-metrics-status]');
-  if(!yes||!no||!status)return null;
+  const manage=root.querySelector('#marketing-preferences');
+  if(!yes||!no||!status||!manage)return null;
+  manage.hidden=false;
+  panel.hidden=true;
+  manage.setAttribute('aria-expanded','false');
+  manage.addEventListener('click',()=>{
+    panel.hidden=!panel.hidden;
+    manage.setAttribute('aria-expanded',String(!panel.hidden));
+    if(!panel.hidden){panel.scrollIntoView({block:'nearest'});yes.focus({preventScroll:true})}
+  });
   let enabled=false,seen=new Set();
   const record=event=>{if(!enabled||seen.has(event))return;seen.add(event);try{void Promise.resolve(send(event)).catch(()=>{})}catch{}};
   yes.addEventListener('click',()=>{if(enabled)return;enabled=true;status.textContent='Medição opcional ativada nesta página.';record('visit')});
@@ -21,7 +30,6 @@ export function mountMarketingMetrics({root=document,send=event=>fetch('/api/mar
   catalog?.addEventListener('toggle',()=>{if(catalog.open){record('pricing_viewed');record('catalog_opened')}});
   root.addEventListener('click',event=>{const link=event.target.closest?.('a');if(link?.getAttribute('href')==='#orcamento')record('quote_started');if(['whatsapp-contact','whatsapp-direct'].includes(link?.id))record('whatsapp_clicked')});
   root.querySelector('#quote-form')?.addEventListener('input',()=>record('quote_started'));
-  panel.hidden=false;
   // Never imply that a click is a lead or a paid contract.
   return {record};
 }

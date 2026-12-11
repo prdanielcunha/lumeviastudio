@@ -109,14 +109,19 @@ export function mountMetaPixel({
       if (initialized) win.fbq('consent', 'revoke');
     }
     panel.hidden = true;
+    manage.setAttribute('aria-expanded','false');
+    if (panel.contains(root.activeElement)) manage.focus({preventScroll:true});
   }
 
   accept.addEventListener('click', () => choose('granted'));
   reject.addEventListener('click', () => choose('denied'));
   manage.addEventListener('click', () => {
-    panel.hidden = false;
-    panel.scrollIntoView({behavior: 'instant', block: 'center'});
-    accept.focus();
+    panel.hidden = !panel.hidden;
+    manage.setAttribute('aria-expanded',String(!panel.hidden));
+    if (!panel.hidden) {
+      panel.scrollIntoView({block:'nearest'});
+      accept.focus({preventScroll:true});
+    }
   });
 
   root.addEventListener('click', event => {
@@ -186,7 +191,8 @@ export function mountMetaPixel({
     else if (pricingSeen) custom('PricingAbandoned');
   });
 
-  panel.hidden = choice !== null;
+  panel.hidden = true;
+  manage.setAttribute('aria-expanded','false');
   if (choice === 'granted') activate();
   return { get choice() { return choice; }, get active() { return active; }, choose };
 }

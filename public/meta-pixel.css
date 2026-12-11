@@ -9,3 +9,6 @@
 .meta-pixel-actions button:focus-visible,#meta-pixel-preferences:focus-visible{outline:2px solid #f6f0e7;outline-offset:3px}
 #meta-pixel-preferences{border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;padding:8px}
 #meta-pixel-preferences[hidden]{display:none}
+
+.meta-pixel-consent[hidden],#meta-pixel-preferences[hidden]{display:none!important}
+#meta-pixel-preferences{min-height:44px}
