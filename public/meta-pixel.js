@@ -1,7 +1,7 @@
 // Meta Pixel for the Lumévia commercial homepage only.
 // No Meta script, noscript image, or event is loaded before explicit marketing consent.
 // An empty ID is deliberately inert until the business supplies its actual Pixel ID.
-export const META_CONSENT_KEY = 'lumevia-meta-pixel-consent-v1';
+export const META_CONSENT_KEY = 'lumevia-meta-pixel-consent-v2';
 export const isMetaPixelId = value => typeof value === 'string' && /^\d{8,20}$/.test(value);
 export const isMetaStorefront = pathname => pathname === '/';
 
@@ -48,8 +48,39 @@ export function mountMetaPixel({
   let initialized = false;
   let active = false;
   manage.hidden = false;
+  let pageViewed = false;
+  let observer;
+  let seen = new Set();
+  let pricingSeen = false, quoteSeen = false, quoteStarted = false, contacted = false;
+  const formats = new Set(['filme','interativo','digital','magic','signature','signature-experience','sob-medida']);
+  const custom = (name, data = {}, key = name) => {
+    if (!active || seen.has(key)) return;
+    seen.add(key);
+    win.fbq('trackSingleCustom', pixelId, 'Lumevia' + name, data);
+  };
+  const markPricing = () => { if (!active) return; pricingSeen = true; custom('PricingViewed'); };
+  const markQuote = () => { if (!active) return; quoteSeen = true; custom('QuoteViewed'); };
+  const markQuoteStart = () => { if (!active) return; markQuote(); quoteStarted = true; custom('QuoteStarted'); };
+  const sections = [['trabalhos','PortfolioViewed'],['formatos','PricingViewed'],['como-funciona','ProcessViewed'],['duvidas','FAQViewed'],['orcamento','QuoteViewed']];
+  function observeSections() {
+    observer?.disconnect();
+    if (typeof win.IntersectionObserver !== 'function') return;
+    observer = new win.IntersectionObserver(entries => {
+      if (!active || root.visibilityState === 'hidden') return;
+      for (const e of entries) {
+        if (!e.isIntersecting || e.intersectionRatio <= 0) continue;
+        const section = sections.find(([id]) => id === e.target.id);
+        if (!section) continue;
+        if (section[0] === 'formatos') markPricing();
+        else if (section[0] === 'orcamento') markQuote();
+        else custom(section[1]);
+      }
+    }, {rootMargin:'-12% 0px -22% 0px', threshold:0});
+    for (const [id] of sections) { const el = root.getElementById(id); if (el) observer.observe(el); }
+  }
 
   function activate() {
+    if (active) return;
     if (!initialized) {
       ensureMetaQueue(win, root);
       // Avoid inferred automatic event detection; never pass form contents or user data.
@@ -62,7 +93,8 @@ export function mountMetaPixel({
     }
     active = true;
     // trackSingle prevents sending this event to unrelated pixels on the page.
-    win.fbq('trackSingle', pixelId, 'PageView');
+    if (!pageViewed) { win.fbq('trackSingle', pixelId, 'PageView'); pageViewed = true; }
+    observeSections();
   }
 
   function choose(next) {
@@ -71,6 +103,9 @@ export function mountMetaPixel({
     if (next === 'granted') activate();
     else {
       active = false;
+      observer?.disconnect();
+      seen.clear();
+      pricingSeen = quoteSeen = quoteStarted = contacted = false;
       if (initialized) win.fbq('consent', 'revoke');
     }
     panel.hidden = true;
@@ -90,9 +125,66 @@ export function mountMetaPixel({
     if (!a) return;
     if (a.id === 'whatsapp-contact' || a.id === 'instagram-contact') {
       // Contact means a click to a channel, NOT a received message or paid order.
-      win.fbq('trackSingle', pixelId, 'Contact');
+      markQuote();
+      contacted = true;
+      const channel = a.id === 'whatsapp-contact' ? 'whatsapp' : 'instagram';
+      if (!seen.has('contact:' + channel)) {
+        seen.add('contact:' + channel);
+        win.fbq('trackSingle', pixelId, 'Contact');
+        custom('ContactChannel', {channel}, 'channel:' + channel);
+      }
+      return;
     }
+    if (a.getAttribute('href') === '#formatos') custom('PricingClicked');
+    if (a.getAttribute('href') === '#orcamento') {
+      custom('QuoteClicked');
+      const format = a.dataset.format;
+      if (formats.has(format)) {
+        const source = a.closest('#catalogo-completo') ? 'catalog' : a.closest('#formatos') ? 'pricing' : 'portfolio';
+        if (source !== 'portfolio') markPricing();
+        custom('FormatSelected', {format,source}, 'format:' + format + ':' + source);
+      }
+    }
+    if (a.id === 'hero-experiment') custom('DemoOpened');
   }, {capture: true});
+
+  const form = root.getElementById('quote-form');
+  // Only count the interaction. Never read names, theme, dates, phone numbers or free text.
+  form?.addEventListener('input', markQuoteStart);
+  form?.addEventListener('change', markQuoteStart);
+  form?.addEventListener('focusin', event => {
+    if (event.target.matches?.('input,select,textarea')) markQuoteStart();
+  });
+  root.getElementById('copy')?.addEventListener('click', () => custom('QuoteCopyClicked'));
+  const catalog = root.getElementById('catalogo-completo');
+  catalog?.addEventListener('toggle', () => { if (catalog.open) { markPricing(); custom('CatalogOpened'); } });
+  const addons = catalog?.querySelector('.catalog-addons');
+  addons?.addEventListener('toggle', () => { if (addons.open) { markPricing(); custom('AddonsOpened'); } });
+  const instrumented = new WeakSet();
+  function bindFilm(video) {
+    if (!video || typeof video.addEventListener !== 'function' || instrumented.has(video)) return;
+    instrumented.add(video);
+    video.addEventListener('playing', () => custom('FilmStarted'));
+    video.addEventListener('ended', () => custom('FilmCompleted'));
+  }
+  root.querySelectorAll('[data-inline-film] video').forEach(bindFilm);
+  root.addEventListener('lumevia-play', event => {
+    if (!active) return;
+    custom('FilmStarted');
+    bindFilm(event.detail);
+  });
+  root.addEventListener('lumevia-reveal-complete', () => custom('RevealCompleted'));
+  const teaser = root.getElementById('teaser');
+  root.getElementById('teaser-control')?.addEventListener('click', () => {
+    if (active && teaser?.paused) bindFilm(teaser);
+  }, {capture:true});
+  // Best-effort exit signal: only send on actual pagehide, not when switching tabs.
+  // A session with Contact is never reported as abandoned.
+  win.addEventListener('pagehide', event => {
+    if (!active || contacted || event.persisted) return;
+    if (quoteSeen || quoteStarted) custom('QuoteAbandoned', {stage:quoteStarted?'started':'viewed'});
+    else if (pricingSeen) custom('PricingAbandoned');
+  });
 
   panel.hidden = choice !== null;
   if (choice === 'granted') activate();
