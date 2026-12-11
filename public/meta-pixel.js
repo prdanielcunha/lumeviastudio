@@ -75,7 +75,7 @@ export function mountMetaPixel({
         else if (section[0] === 'orcamento') markQuote();
         else custom(section[1]);
       }
-    }, {rootMargin:'-12% 0px -22% 0px', threshold:0});
+    }, {rootMargin:'-48px 0px -48px 0px', threshold:0});
     for (const [id] of sections) { const el = root.getElementById(id); if (el) observer.observe(el); }
   }
 
