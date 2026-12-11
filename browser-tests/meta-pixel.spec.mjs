@@ -100,6 +100,11 @@ test('pricing exit is distinguished from contact; no events before consent',asyn
   await expect(page.locator('#meta-pixel-consent')).toBeVisible();
  expect(await page.evaluate(()=>typeof window.fbq)).toBe('undefined');
  await page.locator('[data-meta-accept]').click();
+ // Consent now lives in the footer; start a fresh visit so scrolling to it does not
+ // classify an actual quote-section impression as a pricing-only exit.
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/?measurement-test=pricing');
+ await expect(page.locator('#meta-pixel-consent')).toBeHidden();
  await page.locator('.hero-prices').click();
  const q=()=>page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)));
  await expect.poll(async()=>(await q()).some(a=>a[2]==='LumeviaPricingViewed')).toBe(true);
