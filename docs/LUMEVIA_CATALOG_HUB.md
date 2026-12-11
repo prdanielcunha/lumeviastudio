@@ -1,0 +1,3 @@
+# Catálogo operacional
+
+A autoridade comercial é o Hub MillionsNest em /api/v1/public/commercial/catalogs/lumevia. Em hosts publicados, vitrine, Studio e novos rascunhos consultam e validam essa API; arquivos versionados antigos permanecem como fixture local de CI e demonstração, nunca como fallback de preços públicos. Em indisponibilidade, não divulgar preços antigos; contato direto permanece. Produtos desativados saem dos formatos comerciais; projetos existentes preservam preço e produto. Atualização na carga, retorno à aba e a cada minuto visível. Não migrar convites publicados nem cobranças.

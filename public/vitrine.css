@@ -727,3 +727,6 @@ lia-convite .invite-fallback { aspect-ratio: 16 / 9; }
 
 /* Lançamento comercial: referência anterior explicitamente identificada. */
 .hero-launch{display:inline;font-size:.9em}.hero-launch a{color:inherit;text-decoration:underline;text-underline-offset:3px}.previous-price{display:block;font-size:.73rem;font-weight:400;line-height:1.4;color:inherit;opacity:.86}.offer-price .previous-price{grid-column:1/-1}.catalog-value .previous-price{grid-column:1/-1}
+
+/* The Hub is authoritative; static commercial text must not flash on a live page. */
+html[data-catalog-state=pending] [data-hero-price],html[data-catalog-state=pending] .pricing-head>p,html[data-catalog-state=pending] .offer-price,html[data-catalog-state=pending] .offer-difference,html[data-catalog-state=pending] .pricing-note{visibility:hidden}html[data-catalog-state=pending] .catalog-shortcut,html[data-catalog-state=pending] .full-catalog{display:none!important}.offer[hidden],.full-catalog[hidden],.catalog-shortcut[hidden],.catalog-addons[hidden],#catalog-status[hidden],.pricing-note[hidden],.offer-difference[hidden]{display:none!important}#catalog-status{color:inherit;font-size:.9rem;margin:0 0 14px}html[data-catalog-state=pending] #formato{visibility:hidden}

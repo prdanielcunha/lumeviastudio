@@ -1,6 +1,9 @@
+import {commercialCatalog,isLiveCatalog} from './catalog.js';
 import {normalizeEffect} from './effects.js';import{productionFields,sceneProduction}from'./audiovisual.js';
 export const stages=['Rascunho','Produção','Em revisão','Aprovado','Entregue','Arquivado'];
-export const products=['Digital','Magic','Cinema','Cinema Experience','Signature','Signature Experience','Vídeo para telão','Retrospectiva','Save the date','Identidade visual','Experiência digital completa'];
+const localProducts=['Digital','Magic','Cinema','Cinema Experience','Signature','Signature Experience','Vídeo para telão','Retrospectiva','Save the date','Identidade visual','Experiência digital completa'];
+export let products=isLiveCatalog?[...new Set([...commercialCatalog.products.map(p=>p.name),...commercialCatalog.extras.map(e=>e.name),'Sob medida'])]:localProducts;
+if(isLiveCatalog)document.addEventListener('lumevia-catalog-updated',()=>{products=[...new Set([...commercialCatalog.products.map(p=>p.name),...commercialCatalog.extras.map(e=>e.name),'Sob medida'])]});
 export const checklist=[['brief','Briefing e escopo aprovados'],['rights','Direitos e consentimentos conferidos'],['art','Arte, texto e informações conferidos'],['mobile','Prévia testada em celulares reais'],['approval','Aprovação final registrada']];
 const text=(v,n)=>String(v??'').trim().slice(0,n);
 const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))?v:'';
