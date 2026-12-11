@@ -4,6 +4,7 @@ test('Meta Pixel: disabled without ID; rejects first, loads only after opt-in; p
   const requests=[];
   page.on('request',r=>{if(r.url().startsWith('https://connect.facebook.net/'))requests.push(r.url())});
   await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* test: no external Meta requests */'}));
+  await page.route('**/',async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace(/data-meta-pixel-id="\d+"/,'data-meta-pixel-id=""')});});
   await page.goto('/');
   await expect(page.locator('#meta-pixel-consent')).toBeHidden();
   await expect(page.locator('#meta-pixel-preferences')).toBeHidden();
@@ -47,3 +48,15 @@ test('privacy page explains third-party measurement without loading Meta',async(
   await expect(page.getByRole('heading',{name:'Privacidade e medição'})).toBeVisible();
   expect(thirdParty).toEqual([]);
 });
+
+ test('configured production pixel loads only with consent and uses the official ID',async({page})=>{
+ const requests=[];
+ await page.route('https://connect.facebook.net/**',r=>{requests.push(r.request().url());return r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'})});
+ await page.goto('/');
+ await expect(page.locator('body')).toHaveAttribute('data-meta-pixel-id','1145149864797117');
+ await expect(page.locator('#meta-pixel-consent')).toBeVisible();
+ expect(requests).toHaveLength(0);
+ await page.locator('[data-meta-accept]').click();
+ await expect.poll(()=>requests.length).toBe(1);
+ expect(await page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)))).toEqual(expect.arrayContaining([['init','1145149864797117'],['trackSingle','1145149864797117','PageView']]));
+ });
