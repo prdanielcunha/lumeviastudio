@@ -1,0 +1,49 @@
+import {test,expect} from '@playwright/test';
+
+test('Meta Pixel: disabled without ID; rejects first, loads only after opt-in; preferences revoke',async({page})=>{
+  const requests=[];
+  page.on('request',r=>{if(r.url().startsWith('https://connect.facebook.net/'))requests.push(r.url())});
+  await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* test: no external Meta requests */'}));
+  await page.goto('/');
+  await expect(page.locator('#meta-pixel-consent')).toBeHidden();
+  await expect(page.locator('#meta-pixel-preferences')).toBeHidden();
+  expect(requests).toHaveLength(0);
+  await page.evaluate(async()=>{const {mountMetaPixel}=await import('/meta-pixel.js?v=1');mountMetaPixel({pixelId:'123456789012345'});});
+  await expect(page.locator('#meta-pixel-consent')).toBeVisible();
+  expect(await page.evaluate(()=>typeof window.fbq)).toBe('undefined');
+  await page.locator('[data-meta-reject]').click();
+  await expect(page.locator('#meta-pixel-consent')).toBeHidden();
+  expect(requests).toHaveLength(0);
+  expect(await page.evaluate(()=>localStorage.getItem('lumevia-meta-pixel-consent-v1'))).toBe('denied');
+  await page.locator('#meta-pixel-preferences').click();
+  await page.locator('[data-meta-accept]').click();
+  await expect.poll(()=>requests.length).toBe(1);
+  const q=()=>page.evaluate(()=>window.fbq.queue.map(args=>Array.from(args)));
+  expect(await q()).toEqual(expect.arrayContaining([
+    ['consent','grant'],
+    ['init','123456789012345'],
+    ['trackSingle','123456789012345','PageView']
+  ]));
+  await page.evaluate(()=>{
+    const link=document.getElementById('whatsapp-contact');
+    link.addEventListener('click',e=>e.preventDefault(),{once:true});
+    link.click();
+  });
+  expect(await q()).toEqual(expect.arrayContaining([['trackSingle','123456789012345','Contact']]));
+  await page.locator('#meta-pixel-preferences').click();
+  await page.locator('[data-meta-reject]').click();
+  expect(await q()).toEqual(expect.arrayContaining([['consent','revoke']]));
+  expect(await page.evaluate(()=>localStorage.getItem('lumevia-meta-pixel-consent-v1'))).toBe('denied');
+  await page.evaluate(()=>document.getElementById('whatsapp-contact').addEventListener('click',e=>e.preventDefault(),{once:true}));
+  const before=(await q()).length;
+  await page.locator('#whatsapp-contact').click();
+  expect((await q()).length).toBe(before);
+});
+
+test('privacy page explains third-party measurement without loading Meta',async({page})=>{
+  const thirdParty=[];
+  page.on('request',r=>{if(r.url().includes('facebook.net'))thirdParty.push(r.url())});
+  await page.goto('/privacidade/');
+  await expect(page.getByRole('heading',{name:'Privacidade e medição'})).toBeVisible();
+  expect(thirdParty).toEqual([]);
+});
