@@ -20,7 +20,7 @@ document.addEventListener('lumevia-play', event => {
 });
 
 function chooseFormat(value) {
-  format.value = value;
+  format.value = [...format.options].some(o=>o.value===value)?value:'';
   document.querySelector('#status').textContent = '';
   document.querySelector('#manual-copy').hidden = true;
 }
@@ -35,14 +35,8 @@ if ([...format.options].some(option => option.value === quoteParams.get('formato
   chooseFormat(quoteParams.get('formato'));
 }
 
-for (const link of document.querySelectorAll('[data-occasion], [data-format]')) {
-  link.addEventListener('click', () => {
-    if (link.dataset.occasion) chooseOccasion(link.dataset.occasion);
-    if (link.dataset.format) chooseFormat(link.dataset.format);
-    updateWhatsAppDraft();
-    quoteTitle.focus({ preventScroll: true });
-  });
-}
+document.addEventListener('click',event=>{const link=event.target.closest?.('[data-occasion], [data-format]');if(!link)return;if(link.dataset.occasion)chooseOccasion(link.dataset.occasion);if(link.dataset.format)chooseFormat(link.dataset.format);updateWhatsAppDraft();quoteTitle.focus({preventScroll:true});});
+document.addEventListener('lumevia-catalog-rendered',updateWhatsAppDraft);
 
 menu.addEventListener('click', event => {
   if (event.target.closest('a')) menu.open = false;

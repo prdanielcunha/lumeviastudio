@@ -1,5 +1,5 @@
 // Gerado a partir de config/lumevia-pricing.v1.json; igualdade verificada em testes.
-export const commercialCatalog={
+const LOCAL_CATALOG={
   "version": "2026-12-11.1",
   "brand": "Lumévia Studio",
   "currency": "BRL",
@@ -126,4 +126,19 @@ export const commercialCatalog={
     ]
   }
 };
-export const catalog=commercialCatalog.products.map(p=>({name:p.name,price:p.launchCents/100,description:p.scope,regularPrice:p.regularCents/100,id:p.id}));
+import {fetchHubCatalog,isLiveCatalog} from './hub-catalog.js';
+export let commercialCatalog=LOCAL_CATALOG;
+export let catalogVerified=!isLiveCatalog;
+export let catalog=[];
+let pending=null,lastAttempt=0;
+function project(){catalog= commercialCatalog.products.map(p=>({name:p.name,price:p.launchCents/100,description:p.scope,regularPrice:p.regularCents===undefined?undefined:p.regularCents/100,id:p.id}));}
+export async function refreshCommercialCatalog({force=false}={}){
+ if(!isLiveCatalog){project();return commercialCatalog}
+ if(pending)return pending;
+ if(!force&&Date.now()-lastAttempt<10000)return catalogVerified?commercialCatalog:null;
+ lastAttempt=Date.now();
+ pending=(async()=>{try{commercialCatalog=await fetchHubCatalog();catalogVerified=true}catch{catalogVerified=false;commercialCatalog={...LOCAL_CATALOG,version:'indisponível',products:[],extras:[],policy:{...LOCAL_CATALOG.policy,publicFormats:[]}}}project();if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('lumevia-catalog-updated'));return catalogVerified?commercialCatalog:null})().finally(()=>{pending=null});
+ return pending;
+}
+if(isLiveCatalog){await refreshCommercialCatalog({force:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshCommercialCatalog()});window.addEventListener('focus',()=>void refreshCommercialCatalog());setInterval(()=>{if(!document.hidden)void refreshCommercialCatalog()},60000)}else project();
+export {isLiveCatalog};
