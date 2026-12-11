@@ -726,4 +726,4 @@ lia-convite .invite-fallback { aspect-ratio: 16 / 9; }
 @media(max-width:600px){.formats .full-catalog>summary {flex-wrap:wrap}.catalog-summary-action{width:100%}.catalog-shortcut{width:100%;justify-content:space-between}.hero-actions{gap:12px}}
 
 /* Lançamento comercial: referência anterior explicitamente identificada. */
-.hero-launch{display:block;margin-top:5px;font-size:.86em}.hero-launch a{color:inherit;text-decoration:underline;text-underline-offset:3px}.previous-price{display:block;font-size:.73rem;font-weight:400;line-height:1.4;color:inherit;opacity:.86}.offer-price .previous-price{grid-column:1/-1}.catalog-value .previous-price{grid-column:1/-1}
+.hero-launch{display:inline;font-size:.9em}.hero-launch a{color:inherit;text-decoration:underline;text-underline-offset:3px}.previous-price{display:block;font-size:.73rem;font-weight:400;line-height:1.4;color:inherit;opacity:.86}.offer-price .previous-price{grid-column:1/-1}.catalog-value .previous-price{grid-column:1/-1}
