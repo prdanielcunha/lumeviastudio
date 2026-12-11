@@ -22,8 +22,8 @@ test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page })
   await expect(page.getByLabel('Formato')).toHaveValue('interativo');
   await page.getByLabel('Ocasião').selectOption('infantil');
   await page.getByLabel('Tema', { exact: true }).fill('Trenzinho & Estrelas');
-  const name = page.getByLabel('Nome', { exact: true });
-  await expect(name).toHaveAttribute('placeholder', 'Seu Nome');
+  const name = page.getByLabel('Nome (opcional)', { exact: true });
+  await expect(name).toHaveAttribute('placeholder', 'Como podemos chamar você?');
   const date = page.getByLabel('Data do evento (opcional)', { exact: true });
   await expect(date).toHaveAttribute('type', 'date');
   await name.fill('Ana Luísa');
