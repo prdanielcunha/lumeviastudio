@@ -1,0 +1,11 @@
+/* Optional third-party marketing consent; never shown without a real Pixel ID. */
+.meta-pixel-consent{padding:18px max(20px,calc((100% - 1200px)/2));background:#1c2029;color:#f6f0e7;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;border-top:1px solid rgba(217,180,122,.25);font-size:.9rem}
+.meta-pixel-consent[hidden]{display:none}
+.meta-pixel-consent p{max-width:72ch;margin:5px 0 0;color:#d7cfc7;line-height:1.55}
+.meta-pixel-consent a{color:#f0c990;text-underline-offset:3px}
+.meta-pixel-actions{display:flex;flex-wrap:wrap;gap:8px}
+.meta-pixel-actions button{min-height:44px;border:1px solid #d9b47a;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer;background:#d9b47a;color:#0b0d12}
+.meta-pixel-actions button[data-meta-reject]{background:transparent;color:#f6f0e7}
+.meta-pixel-actions button:focus-visible,#meta-pixel-preferences:focus-visible{outline:2px solid #f6f0e7;outline-offset:3px}
+#meta-pixel-preferences{border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;padding:8px}
+#meta-pixel-preferences[hidden]{display:none}
