@@ -86,3 +86,26 @@ test('privacy page explains third-party measurement without loading Meta',async(
  expect(queue.filter(a=>a[2]==='LumeviaQuoteStarted')).toHaveLength(1);
  expect(queue.some(a=>['Lead','Purchase'].includes(a[2]))).toBe(false);
  });
+
+test('pricing exit is distinguished from contact; no events before consent',async({page})=>{
+ await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'}));
+ await page.goto('/#formatos');
+ await expect(page.locator('#meta-pixel-consent')).toBeVisible();
+ expect(await page.evaluate(()=>typeof window.fbq)).toBe('undefined');
+ await page.locator('[data-meta-accept]').click();
+ await page.locator('.hero-prices').click();
+ const q=()=>page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)));
+ await expect.poll(async()=>(await q()).some(a=>a[2]==='LumeviaPricingViewed')).toBe(true);
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false})));
+ expect((await q()).some(a=>a[2]==='LumeviaPricingAbandoned')).toBe(true);
+ await page.reload();
+ await page.locator('#hero-quote').click();
+ await page.evaluate(()=>{
+ const link=document.getElementById('whatsapp-contact');
+ link.addEventListener('click',e=>e.preventDefault(),{once:true});
+ link.click();
+ window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false}));
+ });
+ expect((await q()).some(a=>a[2]==='Contact')).toBe(true);
+ expect((await q()).some(a=>/Abandoned$/.test(a[2]||''))).toBe(false);
+});
