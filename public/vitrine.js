@@ -247,3 +247,9 @@ document.querySelector('#copy').addEventListener('click', async () => {
     status.textContent = 'Selecione e copie o resumo abaixo.';
   }
 });
+
+// The early pricing shortcut opens the native catalog before jumping to it.
+document.querySelector('.catalog-shortcut')?.addEventListener('click', () => {
+  const catalog = document.getElementById('catalogo-completo');
+  if (catalog) catalog.open = true;
+});
