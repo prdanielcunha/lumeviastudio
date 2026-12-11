@@ -190,6 +190,12 @@ const whatsapp = document.querySelector('#whatsapp-contact');
 // Public number confirmed by the official Connect contact endpoint. Keep the
 // no-JS link on Connect so it resolves the current provider number directly.
 const whatsappNumber = '554399907071';
+const directWhatsApp = document.querySelector('#whatsapp-direct');
+if (directWhatsApp) {
+  const directUrl = new URL('https://wa.me/' + whatsappNumber);
+  directUrl.searchParams.set('text', 'Oi, Lumévia! Vim pelo site e quero conhecer os convites de lançamento.');
+  directWhatsApp.href = directUrl.href;
+}
 
 function quoteSummary({ whatsappFormatting = false } = {}) {
   const values = new FormData(form);

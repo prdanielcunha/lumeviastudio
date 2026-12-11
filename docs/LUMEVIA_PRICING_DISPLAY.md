@@ -1,6 +1,3 @@
-# Apresentação comercial aprovada
+# Apresentação comercial — 11/12/2026
 
-Duas ofertas em destaque; catálogo expansível com seis valores iniciais e adicionais, na própria seção Formatos. O orçamento recebe o formato escolhido. Sem alteração do catálogo versionado, Connect ou valores regulares. Testes de paridade, navegador e publicação. A edição centralizada permanece separada.
-
-## Evolução editorial aprovada
-Frames de demonstração originais, Fraunces e Manrope, experiência interativa com CTA principal, diferença explícita de R$60 no preço inicial e informações sobre prévia, personalização e compartilhamento. Os seis preços e a seleção do orçamento permanecem inalterados. Não usar selos de popularidade sem evidência nem prometer conversão medida.
+Dois formatos principais, catálogo expansível, preço de entrada na capa e contato direto pelo WhatsApp sem formulário obrigatório. Valores anteriores são os preços públicos da versão anterior; indicar a duração anterior nos dois formatos com escopo reduzido. Não divulgar futuros preços como valores riscados. Medição opcional preservada; registrar cliques no novo contato sob consentimento. Sem alterar identidade visual, mídia ou convites publicados.

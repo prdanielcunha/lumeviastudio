@@ -123,11 +123,11 @@ export function mountMetaPixel({
     if (!active || event.defaultPrevented) return;
     const a = event.target?.closest?.('a');
     if (!a) return;
-    if (a.id === 'whatsapp-contact' || a.id === 'instagram-contact') {
+    if (a.id === 'whatsapp-contact' || a.id === 'whatsapp-direct' || a.id === 'instagram-contact') {
       // Contact means a click to a channel, NOT a received message or paid order.
       markQuote();
       contacted = true;
-      const channel = a.id === 'whatsapp-contact' ? 'whatsapp' : 'instagram';
+      const channel = a.id === 'instagram-contact' ? 'instagram' : 'whatsapp';
       if (!seen.has('contact:' + channel)) {
         seen.add('contact:' + channel);
         win.fbq('trackSingle', pixelId, 'Contact');

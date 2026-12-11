@@ -16,3 +16,5 @@ test('catálogo expandido preserva seis valores e adicionais oficiais',()=>{
   for(const p of source.products){const row=html.match(new RegExp('<li class="catalog-row" data-catalog-product="'+p.id+'">([\\s\\S]*?)</li>'));assert.ok(row,p.id);assert.ok(row[1].includes('R$ '+(p.launchCents/100).toFixed(2).replace('.',',')));}
   for(const [i,p] of source.extras.entries()){const row=html.match(new RegExp('<li data-catalog-extra="'+i+'">([\\s\\S]*?)</li>'));assert.ok(row,p.name);assert.ok(row[1].includes('R$ '+(p.minCents/100).toFixed(2).replace('.',',')));if(p.maxCents)assert.ok(row[1].includes('R$ '+(p.maxCents/100).toFixed(2).replace('.',',')));}
 });
+
+test('lançamento aprovado preserva referência anterior e preços em destaque',()=>{assert.deepEqual(source.products.map(p=>p.launchCents),[2990,4490,5990,9990,14990,18990]);for(const p of source.products){const row=html.match(new RegExp('<li class="catalog-row" data-catalog-product="'+p.id+'">([\\s\\S]*?)</li>'));assert.ok(row[1].includes('<s>R$ '+(p.previousLaunchCents/100).toFixed(2).replace('.',',')+'</s>'));}assert.ok(html.includes('id="whatsapp-direct"'));});
