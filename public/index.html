@@ -15,10 +15,10 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol-oficial.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=29">
+  <link rel="stylesheet" href="./vitrine.css?v=30">
   <link rel="stylesheet" href="/marketing-consent.css?v=2">
-  <link rel="stylesheet" href="/meta-pixel.css?v=2">
-  <script defer src="./vitrine.js?v=14"></script>
+  <link rel="stylesheet" href="/meta-pixel.css?v=3">
+  <script defer src="./vitrine.js?v=15"></script>
   <script type="module" src="./lia-vitrine.js?v=7"></script>
   <script type="module" src="/c/passagem-secreta/convite.js?v=11"></script>
   <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=5"></script>
@@ -35,7 +35,7 @@
       <nav class="nav" aria-label="Principal">
         <a href="#trabalhos">Portfólio</a><a href="#formatos">Preços e formatos</a><a href="#como-funciona">Como funciona</a>
       </nav>
-      <a class="button header-quote" href="#orcamento">Quero meu convite</a>
+      <a class="button header-quote" data-contact-channel="whatsapp" data-contact-placement="header" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Pedir orçamento</a>
       <details class="mobile-menu">
         <summary>Menu</summary>
         <nav aria-label="Menu principal">
@@ -66,16 +66,24 @@
             <h1 id="hero-title">A festa começa <em>antes da festa.</em></h1>
           </div>
           <div class="hero-details">
-            <p><span data-hero-price>Filmes personalizados a partir de <strong>R$ 59,90</strong> · </span> <span class="hero-launch"><a id="whatsapp-direct" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">WhatsApp direto</a></span></p>
+            <p class="hero-promise">Seu tema vira um filme personalizado. Com a versão interativa, seus convidados revelam a festa com o próprio toque.</p>
+            <p class="hero-price-line"><span data-hero-price>Filmes personalizados a partir de <strong>R$ 59,90</strong> · </span><span>Orçamento sem compromisso</span></p>
             <div class="hero-actions">
-              <a class="button primary hero-experiment" id="hero-experiment" href="#sopro-na-vitrine">Experimentar um convite</a>
-              <a class="watch" id="hero-quote" href="#orcamento">Quero meu convite</a>
+              <a class="button primary" id="whatsapp-direct" data-contact-channel="whatsapp" data-contact-placement="hero" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero meu convite · WhatsApp</a>
+              <a class="watch hero-experiment" id="hero-experiment" href="#sopro-na-vitrine">Experimentar um convite</a>
+              <a class="watch" id="hero-quote" href="#orcamento">Personalizar orçamento</a>
               <a class="watch hero-prices" href="#formatos">Ver preços e formatos</a>
             </div>
+            <p class="hero-contact-note">Fale com a equipe, sem cadastro ou formulário obrigatório.</p>
           </div>
         </div>
       </div>
     </section>
+
+    <aside id="meta-inline-choice" class="wrap meta-inline-choice" aria-label="Preferências opcionais de publicidade" hidden>
+      <p>Podemos medir a visita para melhorar nossos anúncios? <a href="/privacidade/">Privacidade</a></p>
+      <div><button type="button" data-meta-inline-reject>Não permitir</button><button type="button" data-meta-inline-accept>Permitir</button></div>
+    </aside>
 
     <nav class="occasion-nav" aria-label="Convites por tipo de evento">
       <div class="wrap occasion-inner">
@@ -278,11 +286,12 @@
             <label>Tema <input name="tema" type="text" maxlength="100" placeholder="Ex. Trenzinho ou ainda não sei"></label>
             <label>Data do evento (opcional) <input name="data" type="date"></label>
           </div>
-          <p id="handoff-note">Você pode conversar agora, sem preencher os campos. Se quiser, conte um pouco sobre sua festa para agilizar o atendimento.</p>
+          <p id="handoff-note">Converse agora, sem preencher nada. Se quiser, use os campos para preparar uma mensagem com os detalhes da sua festa.</p>
           <div class="quote-actions">
-            <a class="button primary" id="whatsapp-contact" aria-describedby="handoff-note" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Continuar no WhatsApp</a>
-            <a class="button light-outline" id="instagram-contact" href="https://ig.me/m/lumeviastudio" target="_blank" rel="noopener noreferrer">Conversar no Instagram</a>
+            <a class="button primary" id="whatsapp-contact" data-contact-channel="whatsapp" data-contact-placement="quote" aria-describedby="handoff-note" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Continuar no WhatsApp</a>
+            <a class="button light-outline" id="instagram-contact" data-contact-channel="instagram" data-contact-placement="quote" href="https://ig.me/m/lumeviastudio" target="_blank" rel="noopener noreferrer">Conversar no Instagram</a>
             <button class="button light-outline" id="copy" type="button" hidden>Copiar resumo</button>
+            <a class="button light-outline" data-contact-channel="whatsapp" data-contact-placement="fallback" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Abrir atendimento oficial sem resumo</a>
           </div>
           <output class="status" id="status" aria-live="polite"></output>
           <label id="manual-copy" hidden>Resumo para copiar <textarea readonly rows="5"></textarea></label>
@@ -338,6 +347,6 @@
   </footer>
 
   <script type="module" src="/marketing-metrics.js?v=4"></script>
-  <script type="module" src="/meta-pixel.js?v=4"></script>
+  <script type="module" src="/meta-pixel.js?v=5"></script>
 </body>
 </html>
