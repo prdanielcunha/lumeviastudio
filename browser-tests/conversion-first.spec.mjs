@@ -30,7 +30,10 @@ test('conversion: measurement choice is accessible, consent remains opt-in and C
   const requests=[];
   await page.route('https://connect.facebook.net/**',r=>{requests.push(r.request().url());return r.fulfill({contentType:'application/javascript',body:'/* test */'})});
   await page.goto('/');
+  await expect(page.locator('#meta-inline-choice')).toBeHidden();
+  await page.evaluate(()=>document.querySelector('#trabalhos').scrollIntoView({block:'start',behavior:'instant'}));
   await expect(page.locator('#meta-inline-choice')).toBeVisible();
+  await expect(page.locator('#meta-inline-choice')).toHaveCSS('position','fixed');
   expect(requests).toHaveLength(0);
   await page.locator('[data-meta-inline-accept]').click();
   await expect(page.locator('#meta-inline-choice')).toBeHidden();
@@ -67,4 +70,50 @@ test('slow connection keeps the cover and commercial CTA available without autop
   await expect(page.locator('#whatsapp-direct')).toBeVisible();
   await expect(page.getByText('Preciso pagar para conversar?',{exact:true})).toBeVisible();
   await expect(page.locator('#quote-form')).toHaveCount(0);
+});
+
+test('pending and unavailable catalog keep the commercial note aligned on all screen sizes',async({page})=>{
+  await page.goto('/');
+  for(const width of [320,390,768,1280]){
+    await page.setViewportSize({width,height:850});
+    await page.evaluate(()=>document.documentElement.dataset.catalogState='pending');
+    const price=page.locator('[data-hero-price]');
+    const note=page.locator('.hero-no-obligation');
+    await expect(price).toHaveCSS('display','none');
+    const dimensions=await page.evaluate(()=>{
+      const p=document.querySelector('.hero-price-line').getBoundingClientRect();
+      const n=document.querySelector('.hero-no-obligation').getBoundingClientRect();
+      return {gap:Math.abs(p.left-n.left),width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};
+    });
+    expect(dimensions.gap).toBeLessThan(2);
+    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width+1);
+    await expect(note).toBeVisible();
+  }
+  await page.evaluate(async()=>{const m=await import('/vitrine-catalog.js?v=3');m.renderLiveCatalog(null)});
+  await expect(page.locator('[data-hero-price]')).toBeHidden();
+  await expect(page.locator('.hero-no-obligation')).toHaveText('Converse sem compromisso');
+  await expect(page.locator('#whatsapp-direct')).toBeVisible();
+});
+
+test('privacy notice stays outside main, does not interrupt the hero, and can be rejected without tracking',async({page})=>{
+  const requests=[];
+  await page.route('https://connect.facebook.net/**',r=>{requests.push(r.request().url());return r.fulfill({contentType:'application/javascript',body:'/* stub */'})});
+  await page.goto('/');
+  await expect(page.locator('main #meta-inline-choice')).toHaveCount(0);
+  await expect(page.locator('#meta-inline-choice')).toBeHidden();
+  await expect(page.locator('#whatsapp-direct')).toBeVisible();
+  await page.evaluate(()=>document.querySelector('#trabalhos').scrollIntoView({block:'start',behavior:'instant'}));
+  const banner=page.locator('#meta-inline-choice');
+  await expect(banner).toBeVisible();
+  await expect(banner).toHaveCSS('position','fixed');
+  const box=await banner.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x+box.width).toBeLessThanOrEqual((await page.evaluate(()=>innerWidth))+1);
+  await page.locator('[data-meta-inline-reject]').click();
+  await expect(banner).toBeHidden();
+  expect(requests).toHaveLength(0);
+  expect(await page.evaluate(()=>localStorage.getItem('lumevia-meta-pixel-consent-v2'))).toBe('denied');
+  await page.reload();
+  await page.evaluate(()=>document.querySelector('#trabalhos').scrollIntoView({block:'start',behavior:'instant'}));
+  await expect(banner).toBeHidden();
 });
