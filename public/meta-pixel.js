@@ -50,7 +50,8 @@ export function mountMetaPixel({
   if (inline) {
     inline.hidden = true;
     const hero = root.querySelector('.hero');
-    const header = root.querySelector('.site-header');
+    const header = root.querySelector('.header');
+    const footer = root.querySelector('footer');
     const revealNotice = () => {
       if (choice !== null) {
         win.removeEventListener('scroll', revealNotice);
@@ -59,7 +60,9 @@ export function mountMetaPixel({
       }
       // The sticky header obscures the first pixels of the viewport.
       const visibleTop = Math.max(0, header?.getBoundingClientRect().bottom || 0);
-      inline.hidden = !!hero && hero.getBoundingClientRect().bottom > visibleTop + 1;
+      const openingVisible = !!hero && hero.getBoundingClientRect().bottom > visibleTop + 1;
+      const footerVisible = !!footer && footer.getBoundingClientRect().top < win.innerHeight;
+      inline.hidden = openingVisible || footerVisible;
     };
     win.addEventListener('scroll', revealNotice, {passive:true});
     win.addEventListener('resize', revealNotice, {passive:true});

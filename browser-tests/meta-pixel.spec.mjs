@@ -9,8 +9,10 @@ test('Meta Pixel: disabled without ID; rejects first, loads only after opt-in; p
   await expect(page.locator('#meta-pixel-consent')).toBeHidden();
   await expect(page.locator('#meta-pixel-preferences')).toBeHidden();
   expect(requests).toHaveLength(0);
-  await page.evaluate(async()=>{const {mountMetaPixel}=await import('/meta-pixel.js?v=2');mountMetaPixel({pixelId:'123456789012345'});});
+  await page.evaluate(async()=>{const {mountMetaPixel}=await import('/meta-pixel.js?v=9');mountMetaPixel({pixelId:'123456789012345'});});
   await expect(page.locator('#meta-pixel-consent')).toBeHidden();
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  await expect(page.locator('#meta-inline-choice')).toBeHidden();
   await page.locator('#meta-pixel-preferences').click();
   await expect(page.locator('#meta-pixel-consent')).toBeVisible();
   expect(await page.evaluate(()=>typeof window.fbq)).toBe('undefined');
