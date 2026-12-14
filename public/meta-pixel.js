@@ -44,7 +44,9 @@ export function mountMetaPixel({
   const manage = root.getElementById('meta-pixel-preferences');
   if (!panel || !accept || !reject || !manage) return null;
 
+  const inline = root.getElementById('meta-inline-choice');
   let choice = readChoice(storage);
+  if (inline) inline.hidden = choice !== null;
   let initialized = false;
   let active = false;
   manage.hidden = false;
@@ -109,10 +111,13 @@ export function mountMetaPixel({
       if (initialized) win.fbq('consent', 'revoke');
     }
     panel.hidden = true;
+    if (inline) inline.hidden = true;
     manage.setAttribute('aria-expanded','false');
     if (panel.contains(root.activeElement)) manage.focus({preventScroll:true});
   }
 
+  inline?.querySelector('[data-meta-inline-accept]')?.addEventListener('click', () => choose('granted'));
+  inline?.querySelector('[data-meta-inline-reject]')?.addEventListener('click', () => choose('denied'));
   accept.addEventListener('click', () => choose('granted'));
   reject.addEventListener('click', () => choose('denied'));
   manage.addEventListener('click', () => {
@@ -128,11 +133,13 @@ export function mountMetaPixel({
     if (!active || event.defaultPrevented) return;
     const a = event.target?.closest?.('a');
     if (!a) return;
-    if (a.id === 'whatsapp-contact' || a.id === 'whatsapp-direct' || a.id === 'instagram-contact') {
+    if (a.id === 'whatsapp-contact' || a.id === 'whatsapp-direct' || a.id === 'instagram-contact' || ['whatsapp','instagram'].includes(a.dataset.contactChannel)) {
       // Contact means a click to a channel, NOT a received message or paid order.
       markQuote();
       contacted = true;
-      const channel = a.id === 'instagram-contact' ? 'instagram' : 'whatsapp';
+      const channel = a.id === 'instagram-contact' || a.dataset.contactChannel === 'instagram' ? 'instagram' : 'whatsapp';
+      const placement = a.dataset.contactPlacement;
+      if (['hero','header','quote','fallback'].includes(placement)) custom('ContactPlacement', {channel,placement}, 'placement:' + placement);
       if (!seen.has('contact:' + channel)) {
         seen.add('contact:' + channel);
         win.fbq('trackSingle', pixelId, 'Contact');
