@@ -266,7 +266,7 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
     await expect(page.locator('.header-quote')).toBeVisible();
-    await expect(page.locator('#hero-quote')).toBeVisible();
+    await expect(page.locator('#whatsapp-direct')).toBeVisible();
     await expect(page.locator('#hero-title')).toHaveCSS('font-family', /Fraunces/);
     await expect(page.locator('#trabalhos .showpiece')).toHaveCount(4);
     await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(4);
@@ -288,7 +288,7 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
     await page.goto('/');
     const title = page.locator('#hero-title');
     const stage = page.locator('.hero-stage .hero-media');
-    const cta = page.locator('#hero-quote');
+    const cta = page.locator('#whatsapp-direct');
     await expect(title).toBeVisible();
     await expect(title).toHaveCSS('font-family', /Fraunces/);
     await expect(title.locator('em')).toHaveCSS('font-style', 'italic');
@@ -309,8 +309,8 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
         mediaWidth: media.width,
         galleryLeft: bounds('.works .section-head').left,
         headerLeft: bounds('.header-inner').left,
-        ctaTop: bounds('#hero-quote').top,
-        ctaBottom: bounds('#hero-quote').bottom,
+        ctaTop: bounds('#whatsapp-direct').top,
+        ctaBottom: bounds('#whatsapp-direct').bottom,
         mediaTop: media.top,
         mediaRatio: media.width / media.height,
         viewport: document.documentElement.clientWidth,
