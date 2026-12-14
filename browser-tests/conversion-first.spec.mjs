@@ -57,3 +57,14 @@ test('conversion: no-JavaScript quick contact works as a native link',async({bro
  await expect(page.locator('#meta-inline-choice')).toBeHidden();
  await context.close();
 });
+
+test('slow connection keeps the cover and commercial CTA available without autoplay',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'2g',saveData:false}}));
+  await page.goto('/');
+  await expect(page.locator('#teaser')).not.toHaveAttribute('src',/.+/);
+  await expect(page.locator('#teaser-control')).toBeVisible();
+  await expect(page.locator('.header-quote')).toHaveText('WhatsApp');
+  await expect(page.locator('#whatsapp-direct')).toBeVisible();
+  await expect(page.getByText('Preciso pagar para conversar?',{exact:true})).toBeVisible();
+  await expect(page.locator('#quote-form')).toHaveCount(0);
+});
