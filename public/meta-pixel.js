@@ -53,7 +53,7 @@ export function mountMetaPixel({
   let pageViewed = false;
   let observer;
   let seen = new Set();
-  let pricingSeen = false, quoteSeen = false, quoteStarted = false, contacted = false;
+  let pricingSeen = false, quoteSeen = false, contacted = false;
   const formats = new Set(['filme','interativo','digital','magic','signature','signature-experience','sob-medida']);
   const custom = (name, data = {}, key = name) => {
     if (!active || seen.has(key)) return;
@@ -62,7 +62,6 @@ export function mountMetaPixel({
   };
   const markPricing = () => { if (!active) return; pricingSeen = true; custom('PricingViewed'); };
   const markQuote = () => { if (!active) return; quoteSeen = true; custom('QuoteViewed'); };
-  const markQuoteStart = () => { if (!active) return; markQuote(); quoteStarted = true; custom('QuoteStarted'); };
   const sections = [['trabalhos','PortfolioViewed'],['formatos','PricingViewed'],['como-funciona','ProcessViewed'],['duvidas','FAQViewed'],['orcamento','QuoteViewed']];
   function observeSections() {
     observer?.disconnect();
@@ -107,7 +106,7 @@ export function mountMetaPixel({
       active = false;
       observer?.disconnect();
       seen.clear();
-      pricingSeen = quoteSeen = quoteStarted = contacted = false;
+      pricingSeen = quoteSeen = contacted = false;
       if (initialized) win.fbq('consent', 'revoke');
     }
     panel.hidden = true;
@@ -135,11 +134,14 @@ export function mountMetaPixel({
     if (!a) return;
     if (a.id === 'whatsapp-contact' || a.id === 'whatsapp-direct' || a.id === 'instagram-contact' || ['whatsapp','instagram'].includes(a.dataset.contactChannel)) {
       // Contact means a click to a channel, NOT a received message or paid order.
-      markQuote();
+      custom('QuoteClicked');
+      const format = a.dataset.format;
+      const source = a.closest('#catalogo-completo') ? 'catalog' : a.closest('#formatos') ? 'pricing' : 'portfolio';
+      if (formats.has(format)) { if (source !== 'portfolio') markPricing(); custom('FormatSelected', {format,source}, 'format:' + format + ':' + source); }
       contacted = true;
       const channel = a.id === 'instagram-contact' || a.dataset.contactChannel === 'instagram' ? 'instagram' : 'whatsapp';
       const placement = a.dataset.contactPlacement;
-      if (['hero','header','quote','fallback'].includes(placement)) custom('ContactPlacement', {channel,placement}, 'placement:' + placement);
+      if (['hero','header','quote','fallback','portfolio','pricing','catalog','occasion'].includes(placement)) custom('ContactPlacement', {channel,placement}, 'placement:' + placement);
       if (!seen.has('contact:' + channel)) {
         seen.add('contact:' + channel);
         win.fbq('trackSingle', pixelId, 'Contact');
@@ -160,14 +162,6 @@ export function mountMetaPixel({
     if (a.id === 'hero-experiment') custom('DemoOpened');
   }, {capture: true});
 
-  const form = root.getElementById('quote-form');
-  // Only count the interaction. Never read names, theme, dates, phone numbers or free text.
-  form?.addEventListener('input', markQuoteStart);
-  form?.addEventListener('change', markQuoteStart);
-  form?.addEventListener('focusin', event => {
-    if (event.target.matches?.('input,select,textarea')) markQuoteStart();
-  });
-  root.getElementById('copy')?.addEventListener('click', () => custom('QuoteCopyClicked'));
   const catalog = root.getElementById('catalogo-completo');
   catalog?.addEventListener('toggle', () => { if (catalog.open) { markPricing(); custom('CatalogOpened'); } });
   const addons = catalog?.querySelector('.catalog-addons');
@@ -194,7 +188,7 @@ export function mountMetaPixel({
   // A session with Contact is never reported as abandoned.
   win.addEventListener('pagehide', event => {
     if (!active || contacted || event.persisted) return;
-    if (quoteSeen || quoteStarted) custom('QuoteAbandoned', {stage:quoteStarted?'started':'viewed'});
+    if (quoteSeen) custom('QuoteAbandoned', {stage:'viewed'});
     else if (pricingSeen) custom('PricingAbandoned');
   });
 
