@@ -65,7 +65,7 @@ test('privacy page explains third-party measurement without loading Meta',async(
  expect(await page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)))).toEqual(expect.arrayContaining([['init','1145149864797117'],['trackSingle','1145149864797117','PageView']]));
  });
 
- test('commercial funnel measures prices, catalogue, product selection and form abandonment without sending typed fields', async({page})=>{
+ test('commercial funnel measures prices, catalogue and direct product contact without form data', async({page})=>{
  await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'}));
  await page.goto('/');
  await page.locator('#meta-pixel-preferences').click();
@@ -76,20 +76,19 @@ test('privacy page explains third-party measurement without loading Meta',async(
  await page.locator('.catalog-shortcut').click();
  await expect(page.locator('#catalogo-completo')).toHaveAttribute('open','');
  await expect.poll(async()=> (await events()).some(a=>a[2]==='LumeviaCatalogOpened')).toBe(true);
+ await page.locator('[data-catalog-product="digital"] a').evaluate(a=>a.addEventListener('click',e=>e.preventDefault(),{once:true}));
  await page.locator('[data-catalog-product="digital"] a').click();
- await page.locator('#quote-form input[name="nome"]').fill('PRIVATE_TEST_NAME');
- await page.locator('#quote-form input[name="tema"]').fill('PRIVATE_TEST_THEME');
  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false})));
  const queue=await events();
  expect(queue).toEqual(expect.arrayContaining([
  ['trackSingleCustom','1145149864797117','LumeviaPricingClicked',{}],
  ['trackSingleCustom','1145149864797117','LumeviaFormatSelected',{format:'digital',source:'catalog'}],
- ['trackSingleCustom','1145149864797117','LumeviaQuoteStarted',{}],
- ['trackSingleCustom','1145149864797117','LumeviaQuoteAbandoned',{stage:'started'}]
+ ['trackSingle','1145149864797117','Contact'],
+ ['trackSingleCustom','1145149864797117','LumeviaContactChannel',{channel:'whatsapp'}]
  ]));
- expect(JSON.stringify(queue)).not.toMatch(/PRIVATE_TEST_NAME|PRIVATE_TEST_THEME/);
- expect(queue.filter(a=>a[2]==='LumeviaQuoteStarted')).toHaveLength(1);
- expect(queue.some(a=>['Lead','Purchase'].includes(a[2]))).toBe(false);
+ expect(queue.some(a=>['Lead','Purchase','LumeviaQuoteAbandoned'].includes(a[2]))).toBe(false);
+ expect(JSON.stringify(queue)).not.toContain('wa.me');
+ await expect(page.locator('#quote-form')).toHaveCount(0);
  });
 
 test('pricing exit is distinguished from contact; no events before consent',async({page})=>{
@@ -111,9 +110,8 @@ test('pricing exit is distinguished from contact; no events before consent',asyn
  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false})));
  expect((await q()).some(a=>a[2]==='LumeviaPricingAbandoned')).toBe(true);
  await page.reload();
- await page.locator('#hero-quote').click();
  await page.evaluate(()=>{
- const link=document.getElementById('whatsapp-contact');
+ const link=document.getElementById('whatsapp-direct');
  link.addEventListener('click',e=>e.preventDefault(),{once:true});
  link.click();
  window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false}));
