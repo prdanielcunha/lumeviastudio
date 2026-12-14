@@ -737,3 +737,9 @@ html[data-catalog-state=pending] [data-hero-price],html[data-catalog-state=pendi
 #whatsapp-direct{min-height:48px;text-decoration:none;white-space:normal;text-align:center;justify-content:center}
 .hero-actions .hero-experiment::before{display:none}
 @media(max-width:767px){#whatsapp-direct{flex-basis:100%;width:100%;font-size:.94rem}.hero-actions{gap:8px 15px}.hero-contact-note{margin-top:8px}.hero-promise{font-size:.94rem}.header-quote{min-height:44px}}
+
+/* Compact the commercial copy without reducing tap targets or shrinking the film. */
+.hero-details > .hero-promise{margin-block:8px 0;max-width:48ch;font-size:.92rem;line-height:1.35}
+.hero-details > .hero-price-line{margin-block:5px 0;line-height:1.35;font-size:.87rem;max-width:none}
+.hero-actions{margin-top:10px;gap:4px 12px}
+@media(max-width:767px){.hero-content{padding-block:14px 18px}.hero-actions{gap:2px 12px}.hero-actions .watch{font-size:.78rem;min-height:44px}.hero-actions #whatsapp-direct{flex-basis:100%;margin:0}.hero-details > .hero-promise{max-width:none}.hero-details > .hero-price-line{max-width:none}}
