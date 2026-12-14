@@ -31,7 +31,7 @@ test('conversion: measurement choice is accessible, consent remains opt-in and C
   await page.route('https://connect.facebook.net/**',r=>{requests.push(r.request().url());return r.fulfill({contentType:'application/javascript',body:'/* test */'})});
   await page.goto('/');
   await expect(page.locator('#meta-inline-choice')).toBeHidden();
-  await page.evaluate(()=>document.querySelector('#trabalhos').scrollIntoView({block:'start',behavior:'instant'}));
+  await page.evaluate(()=>window.scrollTo({top:window.scrollY+document.querySelector('.hero').getBoundingClientRect().bottom+120,behavior:'instant'}));
   await expect(page.locator('#meta-inline-choice')).toBeVisible();
   await expect(page.locator('#meta-inline-choice')).toHaveCSS('position','fixed');
   expect(requests).toHaveLength(0);
@@ -102,10 +102,14 @@ test('privacy notice stays outside main, does not interrupt the hero, and can be
   await expect(page.locator('main #meta-inline-choice')).toHaveCount(0);
   await expect(page.locator('#meta-inline-choice')).toBeHidden();
   await expect(page.locator('#whatsapp-direct')).toBeVisible();
-  await page.evaluate(()=>document.querySelector('#trabalhos').scrollIntoView({block:'start',behavior:'instant'}));
+  await page.evaluate(()=>window.scrollTo({top:window.scrollY+document.querySelector('.hero').getBoundingClientRect().bottom+120,behavior:'instant'}));
   const banner=page.locator('#meta-inline-choice');
   await expect(banner).toBeVisible();
   await expect(banner).toHaveCSS('position','fixed');
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await expect(banner).toBeHidden();
+  await page.evaluate(()=>window.scrollTo({top:window.scrollY+document.querySelector('.hero').getBoundingClientRect().bottom+120,behavior:'instant'}));
+  await expect(banner).toBeVisible();
   const box=await banner.boundingBox();
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x+box.width).toBeLessThanOrEqual((await page.evaluate(()=>innerWidth))+1);
@@ -114,6 +118,6 @@ test('privacy notice stays outside main, does not interrupt the hero, and can be
   expect(requests).toHaveLength(0);
   expect(await page.evaluate(()=>localStorage.getItem('lumevia-meta-pixel-consent-v2'))).toBe('denied');
   await page.reload();
-  await page.evaluate(()=>document.querySelector('#trabalhos').scrollIntoView({block:'start',behavior:'instant'}));
+  await page.evaluate(()=>window.scrollTo({top:window.scrollY+document.querySelector('.hero').getBoundingClientRect().bottom+120,behavior:'instant'}));
   await expect(banner).toBeHidden();
 });
