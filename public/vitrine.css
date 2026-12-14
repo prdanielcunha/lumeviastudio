@@ -746,3 +746,11 @@ html[data-catalog-state=pending] [data-hero-price],html[data-catalog-state=pendi
 
 /* Conversation-first closing: no form or required fields. */
 .quote-contact{display:grid;gap:16px}.quote-contact #handoff-note{margin:0;max-width:45ch;line-height:1.6}.quote-contact .quote-actions .primary{min-height:48px}.quote-contact .quote-actions{gap:12px}
+
+/* Make the contact action recognizable at a glance, without another floating overlay. */
+.header-quote{white-space:nowrap}.header-quote:focus-visible,#whatsapp-direct:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* Keep unverified prices out of layout, not merely invisible. */
+html[data-catalog-state=pending] [data-hero-price],[data-hero-price][hidden]{display:none!important}
+.hero-details>.hero-price-line{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px;row-gap:4px;line-height:1.45}.hero-price-line strong,.hero-no-obligation{white-space:nowrap}.hero-no-obligation{font-size:.82rem;opacity:.92}
+@media(max-width:767px){.hero-details>.hero-price-line{gap:3px 10px}.hero-price-line [data-hero-price]{flex-basis:100%}.hero-no-obligation{white-space:normal}}

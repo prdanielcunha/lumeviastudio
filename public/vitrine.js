@@ -91,7 +91,10 @@ motion.addEventListener('change', () => {
   if (motion.matches) teaser.pause();
 });
 const opensAtHero = ['', '#topo', '#main'].includes(location.hash);
-if (opensAtHero && !motion.matches && !navigator.connection?.saveData) {
+// Keep the film available on demand on connections where autoplay can delay the commercial page.
+const connection = navigator.connection;
+const constrained = connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType);
+if (opensAtHero && !motion.matches && !constrained) {
   const { top, bottom } = teaser.parentElement.getBoundingClientRect();
   if (bottom > 0 && top < window.innerHeight) playTeaser();
 }

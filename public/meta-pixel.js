@@ -46,7 +46,25 @@ export function mountMetaPixel({
 
   const inline = root.getElementById('meta-inline-choice');
   let choice = readChoice(storage);
-  if (inline) inline.hidden = choice !== null;
+  // Do not cover the opening film or the initial commercial CTA.
+  if (inline) {
+    inline.hidden = true;
+    const hero = root.querySelector('.hero');
+    const header = root.querySelector('.site-header');
+    const revealNotice = () => {
+      if (choice !== null) {
+        win.removeEventListener('scroll', revealNotice);
+        win.removeEventListener('resize', revealNotice);
+        return;
+      }
+      // The sticky header obscures the first pixels of the viewport.
+      const visibleTop = Math.max(0, header?.getBoundingClientRect().bottom || 0);
+      inline.hidden = !!hero && hero.getBoundingClientRect().bottom > visibleTop + 1;
+    };
+    win.addEventListener('scroll', revealNotice, {passive:true});
+    win.addEventListener('resize', revealNotice, {passive:true});
+    revealNotice();
+  }
   let initialized = false;
   let active = false;
   manage.hidden = false;

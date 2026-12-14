@@ -15,14 +15,15 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol-oficial.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=32">
+  <link rel="preload" as="image" href="./assets/vitrine/chegada-lia.webp" fetchpriority="high">
+  <link rel="stylesheet" href="./vitrine.css?v=34">
   <link rel="stylesheet" href="/marketing-consent.css?v=2">
-  <link rel="stylesheet" href="/meta-pixel.css?v=3">
-  <script defer src="./vitrine.js?v=16"></script>
+  <link rel="stylesheet" href="/meta-pixel.css?v=4">
+  <script defer src="./vitrine.js?v=17"></script>
   <script type="module" src="./lia-vitrine.js?v=8"></script>
   <script type="module" src="/c/passagem-secreta/convite.js?v=11"></script>
   <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=5"></script>
-  <script type="module" src="/vitrine-catalog.js?v=1"></script>
+  <script type="module" src="/vitrine-catalog.js?v=3"></script>
 </head>
 <body id="topo" data-marketing-enabled="false" data-meta-pixel-id="1145149864797117">
   <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -35,7 +36,7 @@
       <nav class="nav" aria-label="Principal">
         <a href="#trabalhos">Portfólio</a><a href="#formatos">Preços e formatos</a><a href="#como-funciona">Como funciona</a>
       </nav>
-      <a class="button header-quote" data-contact-channel="whatsapp" data-contact-placement="header" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Pedir orçamento</a>
+      <a class="button header-quote" data-contact-channel="whatsapp" data-contact-placement="header" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1" aria-label="Conversar com a Lumévia pelo WhatsApp">WhatsApp</a>
       <details class="mobile-menu">
         <summary>Menu</summary>
         <nav aria-label="Menu principal">
@@ -67,7 +68,7 @@
           </div>
           <div class="hero-details">
             <p class="hero-promise">Seu tema vira um filme. Na versão interativa, seus convidados revelam a surpresa.</p>
-            <p class="hero-price-line"><span data-hero-price>Filmes personalizados a partir de <strong>R$ 59,90</strong> · </span><span>Orçamento sem compromisso</span></p>
+            <p class="hero-price-line"><span data-hero-price>Filmes personalizados a partir de <strong>R$ 59,90</strong></span><span class="hero-no-obligation">Converse sem compromisso</span></p>
             <div class="hero-actions">
               <a class="button primary" id="whatsapp-direct" data-contact-channel="whatsapp" data-contact-placement="hero" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Conversar pelo WhatsApp</a>
               <a class="watch hero-experiment" id="hero-experiment" href="#sopro-na-vitrine">Experimentar um convite</a>
@@ -79,10 +80,6 @@
       </div>
     </section>
 
-    <aside id="meta-inline-choice" class="wrap meta-inline-choice" aria-label="Preferências opcionais de publicidade" hidden>
-      <p>Podemos medir a visita para melhorar nossos anúncios? <a href="/privacidade/">Privacidade</a></p>
-      <div><button type="button" data-meta-inline-reject>Não permitir</button><button type="button" data-meta-inline-accept>Permitir</button></div>
-    </aside>
 
     <nav class="occasion-nav" aria-label="Convites por tipo de evento">
       <div class="wrap occasion-inner">
@@ -271,6 +268,7 @@
         <details><summary>Qual é a diferença entre MP4 e link?</summary><p>O MP4 é o vídeo que você compartilha e assiste. O link abre a experiência em que o convidado pode interagir e consultar os detalhes da festa.</p></details>
         <details><summary>Posso personalizar o tema?</summary><p>Sim. A direção visual, a história e os dados da festa são definidos com você na proposta.</p></details>
         <details><summary>Quanto tempo leva?</summary><p>Confirmamos o prazo e a disponibilidade antes de começar, de acordo com a sua data e com o projeto.</p></details>
+        <details><summary>Preciso pagar para conversar?</summary><p>Não. Você pode tirar dúvidas, contar sua ideia e receber uma proposta sem compromisso. Confirmamos valor, prazo, forma de pagamento e condições antes de iniciar a produção.</p></details>
       </div>
     </section>
 
@@ -278,7 +276,7 @@
       <div class="wrap quote-grid">
         <div><p class="eyebrow">Orçamento</p><h2 id="quote-title" tabindex="-1">Tudo começa com <em>a sua ideia.</em></h2><p>Vamos descobrir juntos como transformar a sua celebração em um convite especial.</p></div>
         <div class="quote-contact" aria-label="Canais de atendimento">
-          <p id="handoff-note">Quer saber valores, personalização ou prazo? Converse com nossa equipe, sem cadastro e sem compromisso.</p>
+          <p id="handoff-note">Quer saber se fazemos seu tema, quanto custa ou se dá tempo para sua festa? Converse com nossa equipe, sem cadastro e sem compromisso.</p>
           <div class="quote-actions">
             <a class="button primary" id="whatsapp-contact" data-contact-channel="whatsapp" data-contact-placement="quote" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Conversar pelo WhatsApp</a>
             <a class="button light-outline" id="instagram-contact" data-contact-channel="instagram" data-contact-placement="quote" href="https://ig.me/m/lumeviastudio" target="_blank" rel="noopener noreferrer">Conversar no Instagram</a>
@@ -319,7 +317,7 @@
       <a href="https://www.millionsnest.com/?utm_source=lumevia&amp;utm_medium=referral&amp;utm_content=footer">Uma marca MillionsNest</a>
     </div>
   <section id="marketing-consent" class="marketing-consent" aria-label="Estatísticas de navegação" hidden>
-    <div><strong>Estatísticas de navegação</strong><p>Se quiser, autorize estatísticas de uso desta página para melhorar sua experiência. Não enviamos os dados digitados no orçamento. Sua escolha é opcional. <a href="/privacidade/">Saiba mais</a>.</p><p data-metrics-status role="status"></p></div>
+    <div><strong>Estatísticas de navegação</strong><p>Se quiser, autorize estatísticas de uso desta página para melhorar sua experiência. Não enviamos o conteúdo das suas conversas. Sua escolha é opcional. <a href="/privacidade/">Saiba mais</a>.</p><p data-metrics-status role="status"></p></div>
     <div class="marketing-choice"><button type="button" data-metrics-yes>Permitir medição</button><button type="button" data-metrics-no>Não permitir</button></div>
   </section>
     <section id="meta-pixel-consent" class="meta-pixel-consent" aria-label="Preferências de publicidade" hidden>
@@ -333,8 +331,12 @@
     </div>
   </section>
   </footer>
+  <aside id="meta-inline-choice" class="meta-inline-choice" aria-label="Preferências de publicidade" hidden>
+    <div class="meta-choice-copy"><strong>Sua privacidade importa.</strong><p>Podemos usar o Pixel da Meta para melhorar nossos anúncios? É opcional. <a href="/privacidade/">Saiba mais</a></p></div>
+    <div class="meta-choice-actions"><button type="button" data-meta-inline-reject>Não permitir</button><button type="button" data-meta-inline-accept>Permitir</button></div>
+  </aside>
 
   <script type="module" src="/marketing-metrics.js?v=5"></script>
-  <script type="module" src="/meta-pixel.js?v=6"></script>
+  <script type="module" src="/meta-pixel.js?v=7"></script>
 </body>
 </html>

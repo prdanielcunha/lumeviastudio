@@ -1,0 +1,54 @@
+name: Lumévia — verificação pública do contato
+on:
+  workflow_run:
+    workflows: ["Lumévia — publicação Firebase isolada"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contact:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verificar vitrine e destino do WhatsApp sem enviar mensagens
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 2 --max-time 20 'https://lumevia.millionsnest.com/' -o /tmp/lumevia.html
+          curl -sS --max-time 15 -D /tmp/lumevia-contact-headers -o /dev/null 'https://connect.millionsnest.com/api/core/support/contact?product=lumevia&source=website&topic=sales&open=1'
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.parse import urlparse,parse_qs
+          from pathlib import Path
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.contacts=[]
+                  self.form=False
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if a.get('id')=='quote-form': self.form=True
+                  if tag=='a' and a.get('data-contact-channel')=='whatsapp': self.contacts.append(a)
+          page=Links()
+          page.feed(Path('/tmp/lumevia.html').read_text())
+          assert not page.form,'Formulário comercial voltou'
+          assert len(page.contacts)>=10,'CTAs comerciais ausentes'
+          raw=Path('/tmp/lumevia-contact-headers').read_text()
+          location=next((l.split(':',1)[1].strip() for l in raw.splitlines() if l.lower().startswith('location:')), '')
+          target=urlparse(location)
+          assert target.scheme=='https' and target.hostname=='wa.me' and target.path.strip('/').isdigit(),'Resolvedor oficial indisponível ou destino inesperado'
+          prefix='Oi, Lumévia! Vim pelo site'
+          assert parse_qs(target.query).get('text',[''])[0].startswith(prefix),'Origem comercial ausente'
+          for a in page.contacts:
+              link=urlparse(a.get('href',''))
+              if link.hostname=='connect.millionsnest.com':
+                  q=parse_qs(link.query)
+                  assert link.scheme=='https' and link.path=='/api/core/support/contact' and q.get('product')==['lumevia'] and q.get('source')==['website'] and q.get('topic')==['sales'] and q.get('open')==['1'],'Contato geral incorreto'
+              else:
+                  assert link.scheme=='https' and link.hostname=='wa.me' and link.path==target.path,'Contato contextual diverge do número oficial'
+                  assert parse_qs(link.query).get('text',[''])[0].startswith(prefix),'Mensagem contextual perdeu origem'
+          print('LUMEVIA_PUBLIC_CONTACT_CONTRACT_OK')
+          PY
+          curl -fsS --retry 2 --max-time 20 -o /dev/null -w 'Hero poster HTTP %{http_code}; bytes %{size_download}; download %{time_total}s\n' 'https://lumevia.millionsnest.com/assets/vitrine/chegada-lia.webp'
