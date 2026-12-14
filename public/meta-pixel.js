@@ -159,7 +159,7 @@ export function mountMetaPixel({
       contacted = true;
       const channel = a.id === 'instagram-contact' || a.dataset.contactChannel === 'instagram' ? 'instagram' : 'whatsapp';
       const placement = a.dataset.contactPlacement;
-      if (['hero','header','quote','fallback','portfolio','pricing','catalog','occasion'].includes(placement)) custom('ContactPlacement', {channel,placement}, 'placement:' + placement);
+      if (['hero','header','quote','fallback','portfolio','pricing','catalog','occasion','theme'].includes(placement)) custom('ContactPlacement', {channel,placement}, 'placement:' + placement);
       if (!seen.has('contact:' + channel)) {
         seen.add('contact:' + channel);
         win.fbq('trackSingle', pixelId, 'Contact');
