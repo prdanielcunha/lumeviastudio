@@ -143,3 +143,26 @@ test('inspiration offers a direct contextual WhatsApp link without a mandatory f
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
   }
 });
+
+test('consent copy is transparent, optional and presents equal visual choices',async({page})=>{
+  const requests=[];
+  await page.route('https://connect.facebook.net/**',r=>{requests.push(r.request().url());return r.fulfill({contentType:'application/javascript',body:'/* test */'})});
+  await page.goto('/');
+  await page.evaluate(()=>window.scrollTo({top:window.scrollY+document.querySelector('.hero').getBoundingClientRect().bottom+120,behavior:'instant'}));
+  const banner=page.locator('#meta-inline-choice');
+  await expect(banner).toBeVisible();
+  await expect(banner.getByText('Sua privacidade, sua escolha.')).toBeVisible();
+  await expect(banner).toContainText('compartilhamos informações de navegação com a Meta');
+  await expect(banner).toContainText('Sua escolha não interfere no acesso ao site.');
+  await expect(banner.getByRole('link',{name:'Saiba mais sobre privacidade'})).toHaveAttribute('href','/privacidade/');
+  const reject=banner.getByRole('button',{name:'Não permitir',exact:true});
+  const accept=banner.getByRole('button',{name:'Permitir',exact:true});
+  expect(await reject.evaluate(e=>getComputedStyle(e).backgroundColor)).toBe(await accept.evaluate(e=>getComputedStyle(e).backgroundColor));
+  expect(requests).toHaveLength(0);
+  await reject.click();
+  await expect(banner).toBeHidden();
+  expect(requests).toHaveLength(0);
+  await expect(page.locator('#whatsapp-direct')).toBeVisible();
+  await page.locator('#meta-pixel-preferences').click();
+  await expect(page.locator('#meta-pixel-consent')).toContainText('Sua escolha não interfere no acesso ao site.');
+});
