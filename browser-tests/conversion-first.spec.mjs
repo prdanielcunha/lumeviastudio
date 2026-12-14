@@ -121,3 +121,25 @@ test('privacy notice stays outside main, does not interrupt the hero, and can be
   await page.evaluate(()=>window.scrollTo({top:window.scrollY+document.querySelector('.hero').getBoundingClientRect().bottom+120,behavior:'instant'}));
   await expect(banner).toBeHidden();
 });
+
+test('inspiration offers a direct contextual WhatsApp link without a mandatory form',async({page})=>{
+  await page.goto('/');
+  const section=page.locator('#temas');
+  await expect(section).toBeVisible();
+  await expect(section.getByText(/não modelos prontos/)).toBeVisible();
+  const choices=section.locator('[data-theme]');
+  await expect(choices).toHaveCount(4);
+  for(const a of await choices.all()){
+    const theme=await a.getAttribute('data-theme');
+    const url=new URL(await a.getAttribute('href'));
+    expect(url.origin).toBe('https://wa.me');
+    expect(url.searchParams.get('text')).toBe('Oi, Lumévia! Vim pelo site e gostaria de pedir um orçamento.\n\n*Tema:* '+theme);
+    await expect(a).toHaveAttribute('data-contact-placement','theme');
+  }
+  await expect(section.getByRole('link',{name:/Tenho outro tema/})).toHaveAttribute('href',/^https:\/\/connect\.millionsnest\.com\//);
+  await expect(page.locator('#quote-form')).toHaveCount(0);
+  for(const width of [320,390,768,1280]){
+    await page.setViewportSize({width,height:850});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+  }
+});

@@ -91,6 +91,33 @@
         ]
       },
       {
+        "source": "/assets/vitrine/abertura-lia.mp4",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "https://connect.millionsnest.com"
+          }
+        ]
+      },
+      {
+        "source": "/assets/vitrine/helena-e-tomas.mp4",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "https://connect.millionsnest.com"
+          }
+        ]
+      },
+      {
+        "source": "/assets/vitrine/passagem-secreta-miguel-v2.mp4",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "https://connect.millionsnest.com"
+          }
+        ]
+      },
+      {
         "source": "/api/**",
         "headers": [
           {
