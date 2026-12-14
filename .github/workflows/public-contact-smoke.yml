@@ -52,3 +52,9 @@ jobs:
           print('LUMEVIA_PUBLIC_CONTACT_CONTRACT_OK')
           PY
           curl -fsS --retry 2 --max-time 20 -o /dev/null -w 'Hero poster HTTP %{http_code}; bytes %{size_download}; download %{time_total}s\n' 'https://lumevia.millionsnest.com/assets/vitrine/chegada-lia.webp'
+          for film in abertura-lia.mp4 helena-e-tomas.mp4 passagem-secreta-miguel-v2.mp4; do
+            curl -fsSI --retry 2 --max-time 20 -H 'Origin: https://connect.millionsnest.com' "https://lumevia.millionsnest.com/assets/vitrine/$film" > /tmp/lumevia-film-headers
+            grep -iE '^access-control-allow-origin:[[:space:]]*https://connect\.millionsnest\.com[[:space:]]*$' /tmp/lumevia-film-headers
+            grep -iE '^content-type:[[:space:]]*video/mp4([[:space:];]|$)' /tmp/lumevia-film-headers
+            printf 'Public demo available: %s\n' "$film"
+          done
