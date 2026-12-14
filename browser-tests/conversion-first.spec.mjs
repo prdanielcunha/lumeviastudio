@@ -14,12 +14,16 @@ test('conversion: hero and persistent header use the official contact resolver',
   }
   await expect(page.locator('#whatsapp-direct')).toHaveClass(/primary/);
   await expect(page.locator('#hero-experiment')).not.toHaveClass(/primary/);
-  await page.locator('[name=tema]').fill('Teste de tema');
-  const url=new URL(await page.locator('#whatsapp-contact').getAttribute('href'));
-  expect(url.hostname).toBe('wa.me');
-  expect(url.searchParams.get('text')).toContain('Teste de tema');
-  await page.locator('[name=tema]').fill('');
-  await expect(page.locator('#whatsapp-contact')).toHaveAttribute('href',/^https:\/\/connect\.millionsnest\.com\//);
+  await expect(page.locator('#quote-form')).toHaveCount(0);
+  const links=page.locator('a[data-contact-channel="whatsapp"][data-format]');
+  expect(await links.count()).toBeGreaterThan(5);
+  for(const a of await links.all()){
+    const url=new URL(await a.getAttribute('href'));
+    expect(url.origin).toBe('https://wa.me');
+    expect(url.searchParams.get('text')).toContain('*Formato:*');
+    expect(url.searchParams.get('text')).toMatch(/^Oi, Lumévia! Vim pelo site/);
+  }
+
 });
 
 test('conversion: measurement choice is accessible, consent remains opt-in and CTA placement is tracked',async({page})=>{
@@ -47,6 +51,9 @@ test('conversion: no-JavaScript quick contact works as a native link',async({bro
  const page=await context.newPage();
  await page.goto('/');
  await expect(page.locator('#whatsapp-direct')).toHaveAttribute('href',/^https:\/\/connect\.millionsnest\.com\//);
+ const url=new URL(await page.locator('.offer-cinema a[data-format]').getAttribute('href'));
+ expect(url.searchParams.get('text')).toContain('*Formato:* Filme de Convite');
+ await expect(page.locator('#quote-form')).toHaveCount(0);
  await expect(page.locator('#meta-inline-choice')).toBeHidden();
  await context.close();
 });
