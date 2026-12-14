@@ -299,7 +299,7 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
     const dimensions = await page.evaluate(() => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth,
-      cta: document.querySelector('#hero-quote').getBoundingClientRect().bottom
+      cta: Math.max(document.querySelector('#hero-quote').getBoundingClientRect().bottom, document.querySelector('#whatsapp-direct').getBoundingClientRect().bottom)
     }));
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
     expect(dimensions.cta).toBeLessThan(850);
@@ -475,4 +475,4 @@ test('convites mantêm capas utilizáveis se o CSS falhar e ofertas decodificam 
   }
 });
 
-test('lançamento oferece WhatsApp direto sem preencher formulário',async({page})=>{await page.goto('/');const link=page.locator('#whatsapp-direct');await expect(link).toBeVisible();const url=new URL(await link.getAttribute('href'));expect(url.hostname).toBe('wa.me');expect(url.searchParams.get('text')).toContain('lançamento');await expect(page.locator('[data-pricing="cinema"] strong')).toHaveText('R$ 59,90');await expect(page.locator('[data-pricing="cinema-experience"] strong')).toHaveText('R$ 99,90');});
+test('lançamento oferece WhatsApp direto sem preencher formulário',async({page})=>{await page.goto('/');const link=page.locator('#whatsapp-direct');await expect(link).toBeVisible();const url=new URL(await link.getAttribute('href'));expect(url.origin+url.pathname).toBe('https://connect.millionsnest.com/api/core/support/contact');expect(Object.fromEntries(url.searchParams)).toEqual({product:'lumevia',source:'website',topic:'sales',open:'1'});await expect(page.locator('[data-pricing="cinema"] strong')).toHaveText('R$ 59,90');await expect(page.locator('[data-pricing="cinema-experience"] strong')).toHaveText('R$ 99,90');});
