@@ -1,6 +1,3 @@
-const format = document.querySelector('#formato');
-const occasion = document.querySelector('[name=ocasiao]');
-const quoteTitle = document.querySelector('#quote-title');
 const menu = document.querySelector('.mobile-menu');
 const teaser = document.querySelector('#teaser');
 const teaserControl = document.querySelector('#teaser-control');
@@ -18,25 +15,6 @@ function pauseOtherFilms(video) {
 document.addEventListener('lumevia-play', event => {
   pauseOtherFilms(event.detail);
 });
-
-function chooseFormat(value) {
-  format.value = [...format.options].some(o=>o.value===value)?value:'';
-  document.querySelector('#status').textContent = '';
-  document.querySelector('#manual-copy').hidden = true;
-}
-
-function chooseOccasion(value) {
-  if ([...occasion.options].some(option => option.value === value)) occasion.value = value;
-}
-
-const quoteParams = new URLSearchParams(location.search);
-chooseOccasion(quoteParams.get('ocasiao'));
-if ([...format.options].some(option => option.value === quoteParams.get('formato'))) {
-  chooseFormat(quoteParams.get('formato'));
-}
-
-document.addEventListener('click',event=>{const link=event.target.closest?.('[data-occasion], [data-format]');if(!link)return;if(link.dataset.occasion)chooseOccasion(link.dataset.occasion);if(link.dataset.format)chooseFormat(link.dataset.format);updateWhatsAppDraft();quoteTitle.focus({preventScroll:true});});
-document.addEventListener('lumevia-catalog-rendered',updateWhatsAppDraft);
 
 menu.addEventListener('click', event => {
   if (event.target.closest('a')) menu.open = false;
@@ -174,79 +152,6 @@ for (const container of inlineFilms) {
   video.addEventListener('error', reset);
   source.addEventListener('error', reset);
 }
-
-const form = document.querySelector('#quote-form');
-const status = document.querySelector('#status');
-const manual = document.querySelector('#manual-copy');
-const textarea = manual.querySelector('textarea');
-
-const whatsapp = document.querySelector('#whatsapp-contact');
-// Public number confirmed by the official Connect contact endpoint. Keep the
-// no-JS link on Connect so it resolves the current provider number directly.
-const whatsappNumber = '554399907071';
-const directWhatsApp = document.querySelector('#whatsapp-direct');
-if (directWhatsApp) {
-  const directUrl = new URL('https://wa.me/' + whatsappNumber);
-  directUrl.searchParams.set('text', 'Oi, Lumévia! Vim pelo site e quero conhecer os convites de lançamento.');
-  directWhatsApp.href = directUrl.href;
-}
-
-function quoteSummary({ whatsappFormatting = false } = {}) {
-  const values = new FormData(form);
-  const detail = name => {
-    const value = values.get(name).replace(/\s+/g, ' ').trim();
-    return /^ainda não sei[.!]?$/i.test(value) ? '' : value;
-  };
-  // The native input returns a calendar date without a time zone.
-  const eventDate = values.get('data').split('-').reverse().join('/');
-  const lines = [
-    ['Nome', values.get('nome').replace(/\s+/g, ' ').trim()],
-    ['Formato', format.value && format.selectedOptions[0].textContent],
-    ['Ocasião', occasion.value && occasion.selectedOptions[0].textContent],
-    ['Tema', detail('tema')],
-    ['Data do evento', eventDate]
-  ].filter(([, value]) => value).map(([label, value]) =>
-    `${whatsappFormatting ? `*${label}:*` : `${label}:`} ${value}`
-  );
-  const greeting = 'Oi, Lumévia! Vim pelo site e gostaria de pedir um orçamento.';
-  return lines.length ? greeting + '\n\n' + lines.join('\n') : greeting;
-}
-
-function updateWhatsAppDraft() {
-  const url = new URL('https://wa.me/' + whatsappNumber);
-  url.searchParams.set('text', quoteSummary({ whatsappFormatting: true }));
-  whatsapp.href = url.href;
-}
-
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  updateWhatsAppDraft();
-  whatsapp.click();
-});
-form.addEventListener('input', () => {
-  status.textContent = '';
-  manual.hidden = true;
-  updateWhatsAppDraft();
-});
-whatsapp.addEventListener('focus', updateWhatsAppDraft);
-whatsapp.addEventListener('click', updateWhatsAppDraft);
-updateWhatsAppDraft();
-
-document.querySelector('#copy').hidden = false;
-document.querySelector('#copy').addEventListener('click', async () => {
-  const brief = quoteSummary();
-  manual.hidden = true;
-  try {
-    await navigator.clipboard.writeText(brief);
-    status.textContent = 'Resumo copiado. Você pode colá-lo na conversa do Instagram.';
-  } catch {
-    textarea.value = brief;
-    manual.hidden = false;
-    textarea.focus();
-    textarea.select();
-    status.textContent = 'Selecione e copie o resumo abaixo.';
-  }
-});
 
 // The early pricing shortcut opens the native catalog before jumping to it.
 document.querySelector('.catalog-shortcut')?.addEventListener('click', () => {

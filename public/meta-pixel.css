@@ -12,3 +12,9 @@
 
 .meta-pixel-consent[hidden],#meta-pixel-preferences[hidden]{display:none!important}
 #meta-pixel-preferences{min-height:44px}
+
+/* In-flow, optional and non-modal; never obscures the commercial CTA or demo. */
+.meta-inline-choice[hidden]{display:none!important}
+.meta-inline-choice{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;padding-block:12px;color:inherit;font-size:.78rem}
+.meta-inline-choice p{margin:0;line-height:1.5}.meta-inline-choice a{text-decoration:underline;color:inherit}
+.meta-inline-choice>div{display:flex;gap:8px;flex-wrap:wrap}.meta-inline-choice button{font:inherit;min-height:44px;border:1px solid currentColor;border-radius:7px;background:transparent;color:inherit;padding:8px 12px;cursor:pointer}.meta-inline-choice button:focus-visible{outline:2px solid currentColor;outline-offset:2px}

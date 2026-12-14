@@ -81,9 +81,7 @@ if (feature && typeof premiere.showModal === 'function') {
   premiere.addEventListener('close', () => {
     if (premiere.open) return;
     demo?.cancel();
-    if (premiere.returnValue === 'orcamento') {
-      document.querySelector('#quote-title').focus({ preventScroll: true });
-    }
+    if (premiere.returnValue === 'contato') trigger.focus({ preventScroll: true });
   });
-  next.querySelector('a').addEventListener('click', () => premiere.close('orcamento'), { capture: true });
+  next.querySelector('a').addEventListener('click', () => premiere.close('contato'), { capture: true });
 }

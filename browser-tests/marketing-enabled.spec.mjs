@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test('produção habilitada exige health confirmado, consentimento e revogação; nunca envia campos do orçamento',async({page})=>{
+test('produção habilitada exige health confirmado, consentimento e revogação; nunca envia dados da conversa',async({page})=>{
  const events=[];
  await page.route('**/api/healthz',r=>r.fulfill({json:{ok:true,service:'lumevia-api',release:'a'.repeat(40),marketingEnabled:true}}));
  await page.route('**/api/marketing/events',async r=>{events.push(r.request().postDataJSON());await r.fulfill({status:202,json:{ok:true}})});
@@ -18,7 +18,8 @@ test('produção habilitada exige health confirmado, consentimento e revogação
  await page.evaluate(()=>document.dispatchEvent(new Event('lumevia-reveal-complete')));
  await expect.poll(()=>events.some(x=>x.event==='reveal_completed')).toBe(true);
  await page.locator('[data-metrics-no]').click();
- await page.evaluate(()=>document.querySelector('#quote-form').dispatchEvent(new Event('input',{bubbles:true})));
+ await expect(page.locator('#quote-form')).toHaveCount(0);
+ await page.evaluate(()=>{const a=document.querySelector('#whatsapp-direct');a.addEventListener('click',e=>e.preventDefault(),{once:true});a.click()});
  expect(events.some(x=>x.event==='quote_started')).toBe(false);
  for(const x of events){expect(Object.keys(x).sort()).toEqual(['event','version']);expect(x.version).toBe(1)}
 });

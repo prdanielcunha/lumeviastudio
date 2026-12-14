@@ -28,8 +28,7 @@ export function mountMarketingMetrics({root=document,send=event=>fetch('/api/mar
   if(pricing&&typeof IntersectionObserver!=='undefined'){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))record('pricing_viewed')},{threshold:0.15});io.observe(pricing)}
   const catalog=root.querySelector('#catalogo-completo');
   catalog?.addEventListener('toggle',()=>{if(catalog.open){record('pricing_viewed');record('catalog_opened')}});
-  root.addEventListener('click',event=>{const link=event.target.closest?.('a');if(link?.getAttribute('href')==='#orcamento')record('quote_started');if(['whatsapp-contact','whatsapp-direct'].includes(link?.id))record('whatsapp_clicked')});
-  root.querySelector('#quote-form')?.addEventListener('input',()=>record('quote_started'));
+  root.addEventListener('click',event=>{const link=event.target.closest?.('a');if(link?.getAttribute('href')==='#orcamento')record('quote_started');if(['whatsapp-contact','whatsapp-direct'].includes(link?.id)||link?.dataset?.contactChannel==='whatsapp'){record('quote_started');record('whatsapp_clicked')}});
   // Never imply that a click is a lead or a paid contract.
   return {record};
 }

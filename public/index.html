@@ -15,11 +15,11 @@
   <meta property="og:image:height" content="512">
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol-oficial.webp" type="image/webp">
-  <link rel="stylesheet" href="./vitrine.css?v=29">
+  <link rel="stylesheet" href="./vitrine.css?v=32">
   <link rel="stylesheet" href="/marketing-consent.css?v=2">
-  <link rel="stylesheet" href="/meta-pixel.css?v=2">
-  <script defer src="./vitrine.js?v=14"></script>
-  <script type="module" src="./lia-vitrine.js?v=7"></script>
+  <link rel="stylesheet" href="/meta-pixel.css?v=3">
+  <script defer src="./vitrine.js?v=16"></script>
+  <script type="module" src="./lia-vitrine.js?v=8"></script>
   <script type="module" src="/c/passagem-secreta/convite.js?v=11"></script>
   <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=5"></script>
   <script type="module" src="/vitrine-catalog.js?v=1"></script>
@@ -35,11 +35,11 @@
       <nav class="nav" aria-label="Principal">
         <a href="#trabalhos">Portfólio</a><a href="#formatos">Preços e formatos</a><a href="#como-funciona">Como funciona</a>
       </nav>
-      <a class="button header-quote" href="#orcamento">Quero meu convite</a>
+      <a class="button header-quote" data-contact-channel="whatsapp" data-contact-placement="header" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Pedir orçamento</a>
       <details class="mobile-menu">
         <summary>Menu</summary>
         <nav aria-label="Menu principal">
-          <a href="#trabalhos">Portfólio</a><a href="#formatos">Preços e formatos</a><a href="#como-funciona">Como funciona</a><a href="#orcamento">Quero meu convite</a>
+          <a href="#trabalhos">Portfólio</a><a href="#formatos">Preços e formatos</a><a href="#como-funciona">Como funciona</a><a href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1" data-contact-channel="whatsapp" data-contact-placement="header">Quero meu convite</a>
         </nav>
       </details>
     </div>
@@ -66,10 +66,12 @@
             <h1 id="hero-title">A festa começa <em>antes da festa.</em></h1>
           </div>
           <div class="hero-details">
-            <p><span data-hero-price>Filmes personalizados a partir de <strong>R$ 59,90</strong> · </span> <span class="hero-launch"><a id="whatsapp-direct" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">WhatsApp direto</a></span></p>
+            <p class="hero-promise">Seu tema vira um filme. Na versão interativa, seus convidados revelam a surpresa.</p>
+            <p class="hero-price-line"><span data-hero-price>Filmes personalizados a partir de <strong>R$ 59,90</strong> · </span><span>Orçamento sem compromisso</span></p>
             <div class="hero-actions">
-              <a class="button primary hero-experiment" id="hero-experiment" href="#sopro-na-vitrine">Experimentar um convite</a>
-              <a class="watch" id="hero-quote" href="#orcamento">Quero meu convite</a>
+              <a class="button primary" id="whatsapp-direct" data-contact-channel="whatsapp" data-contact-placement="hero" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Conversar pelo WhatsApp</a>
+              <a class="watch hero-experiment" id="hero-experiment" href="#sopro-na-vitrine">Experimentar um convite</a>
+              
               <a class="watch hero-prices" href="#formatos">Ver preços e formatos</a>
             </div>
           </div>
@@ -77,12 +79,17 @@
       </div>
     </section>
 
+    <aside id="meta-inline-choice" class="wrap meta-inline-choice" aria-label="Preferências opcionais de publicidade" hidden>
+      <p>Podemos medir a visita para melhorar nossos anúncios? <a href="/privacidade/">Privacidade</a></p>
+      <div><button type="button" data-meta-inline-reject>Não permitir</button><button type="button" data-meta-inline-accept>Permitir</button></div>
+    </aside>
+
     <nav class="occasion-nav" aria-label="Convites por tipo de evento">
       <div class="wrap occasion-inner">
-        <a href="#orcamento" data-occasion="infantil"><strong>Aniversários infantis</strong></a>
-        <a href="#orcamento" data-occasion="casamento"><strong>Casamentos</strong></a>
-        <a href="#orcamento" data-occasion="quinze-anos"><strong>15 anos</strong></a>
-        <a href="#orcamento" data-occasion="outra"><strong>Outras celebrações</strong></a>
+        <a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Ocasi%C3%A3o%3A*%20Anivers%C3%A1rio%20infantil" data-occasion="infantil" data-contact-channel="whatsapp" data-contact-placement="occasion"><strong>Aniversários infantis</strong></a>
+        <a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Ocasi%C3%A3o%3A*%20Casamento" data-occasion="casamento" data-contact-channel="whatsapp" data-contact-placement="occasion"><strong>Casamentos</strong></a>
+        <a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Ocasi%C3%A3o%3A*%2015%20anos" data-occasion="quinze-anos" data-contact-channel="whatsapp" data-contact-placement="occasion"><strong>15 anos</strong></a>
+        <a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Ocasi%C3%A3o%3A*%20Outra%20celebra%C3%A7%C3%A3o" data-occasion="outra" data-contact-channel="whatsapp" data-contact-placement="occasion"><strong>Outras celebrações</strong></a>
       </div>
     </nav>
 
@@ -105,7 +112,7 @@
             <p class="eyebrow">Casamento · Filme</p>
             <h3>Helena <em>&amp; Tomás.</em></h3>
             <p>Uma dança anuncia o casamento e dá aos convidados o primeiro vislumbre da celebração.</p>
-            <a class="button light-outline" href="#orcamento" data-occasion="casamento" data-format="filme">Quero um filme de casamento</a>
+            <a class="button light-outline" href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Filme%20de%20Convite%0A*Ocasi%C3%A3o%3A*%20Casamento%0A*Modelo%3A*%20Helena%20%26%20Tom%C3%A1s" data-occasion="casamento" data-format="filme" data-contact-channel="whatsapp" data-contact-placement="portfolio">Quero um filme de casamento</a>
           </div>
         </article>
         <article class="showpiece" id="sopro-na-vitrine">
@@ -114,7 +121,7 @@
             <p class="eyebrow">Aniversário infantil · Filme + interação</p>
             <h3>O Sopro <em>da Lia.</em></h3>
             <p>O elefantinho apaga a vela. Passe o dedo pela fumaça para descobrir a festa.</p>
-            <a class="button primary" href="#orcamento" data-occasion="infantil" data-format="interativo">Quero um convite assim</a>
+            <a class="button primary" href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Filme%20%2B%20Convite%20Interativo%0A*Ocasi%C3%A3o%3A*%20Anivers%C3%A1rio%20infantil%0A*Modelo%3A*%20O%20Sopro%20da%20Lia" data-occasion="infantil" data-format="interativo" data-contact-channel="whatsapp" data-contact-placement="portfolio">Quero um convite assim</a>
           </div>
         </article>
 
@@ -132,7 +139,7 @@
                 <p class="eyebrow">15 anos · Filme + interação</p>
                 <h4>Noite das <em>Constelações.</em></h4>
                 <p>Ligue as estrelas para revelar o convite da Clara. Ao final, veja os detalhes da festa, o mapa e o que levar.</p>
-                <a class="button light-outline" href="#orcamento" data-occasion="quinze-anos" data-format="interativo">Quero um convite de 15 anos</a>
+                <a class="button light-outline" href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Filme%20%2B%20Convite%20Interativo%0A*Ocasi%C3%A3o%3A*%2015%20anos%0A*Modelo%3A*%20Noite%20das%20Constela%C3%A7%C3%B5es" data-occasion="quinze-anos" data-format="interativo" data-contact-channel="whatsapp" data-contact-placement="portfolio">Quero um convite de 15 anos</a>
               </div>
             </article>
             <article class="showpiece constellation-showpiece" id="passagem-secreta">
@@ -143,7 +150,7 @@
                 <p class="eyebrow">Aniversário infantil · Filme + interação</p>
                 <h4>A Passagem <em>Secreta.</em></h4>
                 <p>Uma varinha abre uma passagem escondida no castelo. Ao fim do filme, passe o dedo sobre a cena para revelar o convite do Miguel.</p>
-                <a class="button light-outline" href="#orcamento" data-occasion="infantil" data-format="interativo">Quero um convite assim</a>
+                <a class="button light-outline" href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Filme%20%2B%20Convite%20Interativo%0A*Ocasi%C3%A3o%3A*%20Anivers%C3%A1rio%20infantil%0A*Modelo%3A*%20Passagem%20Secreta" data-occasion="infantil" data-format="interativo" data-contact-channel="whatsapp" data-contact-placement="portfolio">Quero um convite assim</a>
               </div>
             </article>
           </div>
@@ -177,7 +184,7 @@
               </ul>
               <div class="offer-bottom">
                 <p class="offer-price" data-pricing="cinema"><span>A partir de</span><strong>R$ 59,90</strong><small class="previous-price">Tabela anterior (até 30 s): <s>R$ 119,90</s></small></p>
-                <a class="button outline" href="#orcamento" data-format="filme">Quero o filme <span aria-hidden="true">↗</span></a>
+                <a class="button outline" href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Filme%20de%20Convite" data-format="filme" data-contact-channel="whatsapp" data-contact-placement="pricing">Quero o filme <span aria-hidden="true">↗</span></a>
               </div>
             </div>
           </article>
@@ -197,7 +204,7 @@
               </ul>
               <div class="offer-bottom">
                 <div><p class="offer-price" data-pricing="cinema-experience"><span>A partir de</span><strong>R$ 99,90</strong><small class="previous-price">Tabela anterior (até 40 s): <s>R$ 179,90</s></small></p><p class="offer-difference">+ R$ 40,00 no valor inicial para incluir a interação.</p></div>
-                <a class="button primary" href="#orcamento" data-format="interativo">Quero filme + interativo <span aria-hidden="true">↗</span></a>
+                <a class="button primary" href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Filme%20%2B%20Convite%20Interativo" data-format="interativo" data-contact-channel="whatsapp" data-contact-placement="pricing">Quero filme + interativo <span aria-hidden="true">↗</span></a>
               </div>
             </div>
           </article>
@@ -212,12 +219,12 @@
           <summary><span class="catalog-summary-copy"><span class="catalog-overline">CATÁLOGO COMPLETO · 6 FORMATOS</span><strong>Ver todos os formatos e valores</strong><small>Do convite digital de R$ 29,90 à produção exclusiva, com opções e serviços adicionais.</small></span><span class="catalog-summary-action" aria-hidden="true"><span class="catalog-closed-label">Ver opções</span><span class="catalog-open-label">Recolher</span></span></summary>
           <div class="catalog-body">
             <ul class="catalog-list">
-              <li class="catalog-row" data-catalog-product="digital"><div><h4>Convite digital com botões</h4><p>Arte personalizada e botões; sem filme ou revelação.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 29,90</strong><small class="previous-price">Tabela anterior: <s>R$ 39,90</s></small><a href="#orcamento" data-format="digital">Quero meu convite</a></div></li>
-              <li class="catalog-row" data-catalog-product="magic"><div><h4>Revelação interativa sem filme</h4><p>Arte, efeito de revelação disponível, música e menu; sem filme.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 44,90</strong><small class="previous-price">Tabela anterior: <s>R$ 79,90</s></small><a href="#orcamento" data-format="magic">Quero meu convite</a></div></li>
-              <li class="catalog-row" data-catalog-product="cinema"><div><h4>Filme de Convite</h4><p>Modelo de catálogo adaptado, até 20 s, trilha, edição e MP4.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 59,90</strong><small class="previous-price">Tabela anterior (até 30 s): <s>R$ 119,90</s></small><a href="#orcamento" data-format="filme">Quero meu convite</a></div></li>
-              <li class="catalog-row" data-catalog-product="cinema-experience"><div><h4>Filme + Convite Interativo</h4><p>Modelo de catálogo adaptado, até 30 s, transição, efeito existente, link e menu conforme escopo.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 99,90</strong><small class="previous-price">Tabela anterior (até 40 s): <s>R$ 179,90</s></small><a href="#orcamento" data-format="interativo">Quero meu convite</a></div></li>
-              <li class="catalog-row" data-catalog-product="signature"><div><h4>Filme cinematográfico exclusivo</h4><p>Roteiro, personagens, cenários e falas do zero; MP4; orçamento conforme complexidade.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 149,90</strong><small class="previous-price">Tabela anterior: <s>R$ 249,90</s></small><a href="#orcamento" data-format="signature">Quero meu convite</a></div></li>
-              <li class="catalog-row" data-catalog-product="signature-experience"><div><h4>Experiência cinematográfica exclusiva</h4><p>Filme original, interação sob medida, link, menu e minivídeo; orçamento conforme complexidade.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 189,90</strong><small class="previous-price">Tabela anterior: <s>R$ 349,90</s></small><a href="#orcamento" data-format="signature-experience">Quero meu convite</a></div></li>
+              <li class="catalog-row" data-catalog-product="digital"><div><h4>Convite digital com botões</h4><p>Arte personalizada e botões; sem filme ou revelação.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 29,90</strong><small class="previous-price">Tabela anterior: <s>R$ 39,90</s></small><a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Convite%20digital%20com%20bot%C3%B5es" data-format="digital" data-contact-channel="whatsapp" data-contact-placement="pricing">Quero meu convite</a></div></li>
+              <li class="catalog-row" data-catalog-product="magic"><div><h4>Revelação interativa sem filme</h4><p>Arte, efeito de revelação disponível, música e menu; sem filme.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 44,90</strong><small class="previous-price">Tabela anterior: <s>R$ 79,90</s></small><a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Revela%C3%A7%C3%A3o%20interativa%20sem%20filme" data-format="magic" data-contact-channel="whatsapp" data-contact-placement="pricing">Quero meu convite</a></div></li>
+              <li class="catalog-row" data-catalog-product="cinema"><div><h4>Filme de Convite</h4><p>Modelo de catálogo adaptado, até 20 s, trilha, edição e MP4.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 59,90</strong><small class="previous-price">Tabela anterior (até 30 s): <s>R$ 119,90</s></small><a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Filme%20de%20Convite" data-format="filme" data-contact-channel="whatsapp" data-contact-placement="pricing">Quero meu convite</a></div></li>
+              <li class="catalog-row" data-catalog-product="cinema-experience"><div><h4>Filme + Convite Interativo</h4><p>Modelo de catálogo adaptado, até 30 s, transição, efeito existente, link e menu conforme escopo.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 99,90</strong><small class="previous-price">Tabela anterior (até 40 s): <s>R$ 179,90</s></small><a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Filme%20%2B%20Convite%20Interativo" data-format="interativo" data-contact-channel="whatsapp" data-contact-placement="pricing">Quero meu convite</a></div></li>
+              <li class="catalog-row" data-catalog-product="signature"><div><h4>Filme cinematográfico exclusivo</h4><p>Roteiro, personagens, cenários e falas do zero; MP4; orçamento conforme complexidade.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 149,90</strong><small class="previous-price">Tabela anterior: <s>R$ 249,90</s></small><a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Filme%20cinematogr%C3%A1fico%20exclusivo" data-format="signature" data-contact-channel="whatsapp" data-contact-placement="pricing">Quero meu convite</a></div></li>
+              <li class="catalog-row" data-catalog-product="signature-experience"><div><h4>Experiência cinematográfica exclusiva</h4><p>Filme original, interação sob medida, link, menu e minivídeo; orçamento conforme complexidade.</p></div><div class="catalog-value"><span>A partir de</span><strong>R$ 189,90</strong><small class="previous-price">Tabela anterior: <s>R$ 349,90</s></small><a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Experi%C3%AAncia%20cinematogr%C3%A1fica%20exclusiva" data-format="signature-experience" data-contact-channel="whatsapp" data-contact-placement="pricing">Quero meu convite</a></div></li>
             </ul>
             <details class="catalog-addons">
               <summary>Serviços adicionais</summary>
@@ -241,7 +248,7 @@
             <p class="catalog-disclaimer">Valores iniciais de lançamento. Produções exclusivas e personalizações têm orçamento conforme o projeto.</p>
           </div>
         </details>
-        <p class="extras">Tem uma história totalmente sua? <a href="#orcamento" data-format="sob-medida">Vamos criar uma proposta sob medida.</a></p>
+        <p class="extras">Tem uma história totalmente sua? <a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Projeto%20sob%20medida" data-format="sob-medida" data-contact-channel="whatsapp" data-contact-placement="pricing">Vamos criar uma proposta sob medida.</a></p>
       </div>
     </section>
 
@@ -269,24 +276,14 @@
 
     <section class="quote" id="orcamento" aria-labelledby="quote-title">
       <div class="wrap quote-grid">
-        <div><p class="eyebrow">Orçamento</p><h2 id="quote-title" tabindex="-1">Tudo começa com <em>a sua ideia.</em></h2><p>Conte o que está imaginando. Conversamos pelo WhatsApp para definir a proposta, os ajustes e o prazo.</p></div>
-        <form id="quote-form">
-          <div class="fields">
-            <label class="quote-name">Nome (opcional) <input name="nome" type="text" placeholder="Como podemos chamar você?" autocomplete="name" maxlength="100"></label>
-            <label>Formato <select name="formato" id="formato"><option value="">Ainda não sei</option><option value="filme">Filme de Convite</option><option value="interativo">Filme + Convite Interativo</option><option value="digital">Convite digital com botões</option><option value="magic">Revelação interativa sem filme</option><option value="signature">Filme cinematográfico exclusivo</option><option value="signature-experience">Experiência cinematográfica exclusiva</option><option value="sob-medida">Revelação avulsa ou sob medida</option></select></label>
-            <label>Ocasião <select name="ocasiao"><option value="">Ainda não sei</option><option value="infantil">Aniversário infantil</option><option value="quinze-anos">15 anos</option><option value="casamento">Casamento</option><option value="cha">Chá de bebê</option><option value="outra">Outra ocasião</option></select></label>
-            <label>Tema <input name="tema" type="text" maxlength="100" placeholder="Ex. Trenzinho ou ainda não sei"></label>
-            <label>Data do evento (opcional) <input name="data" type="date"></label>
-          </div>
-          <p id="handoff-note">Você pode conversar agora, sem preencher os campos. Se quiser, conte um pouco sobre sua festa para agilizar o atendimento.</p>
+        <div><p class="eyebrow">Orçamento</p><h2 id="quote-title" tabindex="-1">Tudo começa com <em>a sua ideia.</em></h2><p>Vamos descobrir juntos como transformar a sua celebração em um convite especial.</p></div>
+        <div class="quote-contact" aria-label="Canais de atendimento">
+          <p id="handoff-note">Quer saber valores, personalização ou prazo? Converse com nossa equipe, sem cadastro e sem compromisso.</p>
           <div class="quote-actions">
-            <a class="button primary" id="whatsapp-contact" aria-describedby="handoff-note" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Continuar no WhatsApp</a>
-            <a class="button light-outline" id="instagram-contact" href="https://ig.me/m/lumeviastudio" target="_blank" rel="noopener noreferrer">Conversar no Instagram</a>
-            <button class="button light-outline" id="copy" type="button" hidden>Copiar resumo</button>
+            <a class="button primary" id="whatsapp-contact" data-contact-channel="whatsapp" data-contact-placement="quote" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Conversar pelo WhatsApp</a>
+            <a class="button light-outline" id="instagram-contact" data-contact-channel="instagram" data-contact-placement="quote" href="https://ig.me/m/lumeviastudio" target="_blank" rel="noopener noreferrer">Conversar no Instagram</a>
           </div>
-          <output class="status" id="status" aria-live="polite"></output>
-          <label id="manual-copy" hidden>Resumo para copiar <textarea readonly rows="5"></textarea></label>
-        </form>
+        </div>
       </div>
     </section>
   </main>
@@ -304,7 +301,7 @@
     <lia-convite featured></lia-convite>
     <div class="premiere-next" hidden>
       <p>Imagine a revelação com o tema da sua festa.</p>
-      <a class="button primary" href="#orcamento" data-occasion="infantil" data-format="interativo">Quero um convite assim</a>
+      <a class="button primary" href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Formato%3A*%20Filme%20%2B%20Convite%20Interativo%0A*Ocasi%C3%A3o%3A*%20Anivers%C3%A1rio%20infantil%0A*Modelo%3A*%20O%20Sopro%20da%20Lia" data-occasion="infantil" data-format="interativo" data-contact-channel="whatsapp" data-contact-placement="portfolio">Quero um convite assim</a>
     </div>
   </dialog>
 
@@ -337,7 +334,7 @@
   </section>
   </footer>
 
-  <script type="module" src="/marketing-metrics.js?v=4"></script>
-  <script type="module" src="/meta-pixel.js?v=4"></script>
+  <script type="module" src="/marketing-metrics.js?v=5"></script>
+  <script type="module" src="/meta-pixel.js?v=6"></script>
 </body>
 </html>
