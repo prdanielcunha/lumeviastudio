@@ -16,37 +16,14 @@ test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page })
   await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
 
-  await page.getByRole('link', { name: 'Quero o filme', exact: true }).click();
-  await expect(page.getByLabel('Formato')).toHaveValue('filme');
-  await page.getByRole('link', { name: 'Quero filme + interativo', exact: true }).click();
-  await expect(page.getByLabel('Formato')).toHaveValue('interativo');
-  await page.getByLabel('Ocasião').selectOption('infantil');
-  await page.getByLabel('Tema', { exact: true }).fill('Trenzinho & Estrelas');
-  const name = page.getByLabel('Nome (opcional)', { exact: true });
-  await expect(name).toHaveAttribute('placeholder', 'Como podemos chamar você?');
-  const date = page.getByLabel('Data do evento (opcional)', { exact: true });
-  await expect(date).toHaveAttribute('type', 'date');
-  await name.fill('Ana Luísa');
-  await date.fill('2027-05-09');
-  const whatsapp = page.getByRole('link', { name: 'Continuar no WhatsApp' });
-  const draft = new URL(await whatsapp.getAttribute('href'));
-  expect(draft.origin).toBe('https://wa.me');
-  expect(draft.pathname).toBe('/554399907071');
-  const message = draft.searchParams.get('text');
-  expect(message).toBe([
-    'Oi, Lumévia! Vim pelo site e gostaria de pedir um orçamento.',
-    '',
-    '*Nome:* Ana Luísa',
-    '*Formato:* Filme + Convite Interativo',
-    '*Ocasião:* Aniversário infantil',
-    '*Tema:* Trenzinho & Estrelas',
-    '*Data do evento:* 09/05/2027'
-  ].join('\n'));
-  await name.clear();
-  await date.clear();
-  expect(new URL(await whatsapp.getAttribute('href')).searchParams.get('text')).toBe(
-    message.replace('*Nome:* Ana Luísa\n', '').replace('\n*Data do evento:* 09/05/2027', '')
-  );
+  await expect(page.locator('#quote-form')).toHaveCount(0);
+  for(const [name,format] of [['Quero o filme','Filme de Convite'],['Quero filme + interativo','Filme + Convite Interativo']]){
+    const link=page.getByRole('link',{name,exact:true});
+    const url=new URL(await link.getAttribute('href'));
+    expect(url.origin).toBe('https://wa.me');
+    expect(url.searchParams.get('text')).toContain('*Formato:* '+format);
+    expect(url.searchParams.get('text')).toMatch(/^Oi, Lumévia! Vim pelo site/);
+  }
   await expect(page.getByRole('link', { name: 'Conversar no Instagram' })).toHaveAttribute('href', 'https://ig.me/m/lumeviastudio');
 });
 
@@ -95,12 +72,12 @@ test('a demonstração começa na capa e leva o convite revelado ao orçamento',
   await expect(premiere.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
   await expect(quote).toBeVisible();
 
+  const draft=new URL(await quote.getAttribute('href'));
+  expect(draft.searchParams.get('text')).toContain('*Modelo:* O Sopro da Lia');
+  expect(draft.searchParams.get('text')).toContain('*Formato:* Filme + Convite Interativo');
+  await quote.evaluate(a=>a.addEventListener('click',e=>e.preventDefault(),{once:true}));
   await quote.click();
   await expect(premiere).toBeHidden();
-  await expect(page).toHaveURL(/#orcamento$/);
-  await expect(page.locator('#quote-title')).toBeFocused();
-  await expect(page.getByLabel('Formato')).toHaveValue('interativo');
-  await expect(page.getByLabel('Ocasião')).toHaveValue('infantil');
 });
 
 test('players na página, convite da Lia e constelação aprovada com três painéis', async ({ page }) => {
@@ -129,10 +106,7 @@ test('players na página, convite da Lia e constelação aprovada com três pain
   await page.getByRole('button', { name: 'Assistir ao filme do casal' }).click();
   await expect(page.locator('#filme-casal source')).toHaveAttribute('src', /helena-e-tomas\.mp4$/);
   await expect.poll(() => page.locator('#filme-casal video').evaluate(video => video.currentTime)).toBeGreaterThan(0.1);
-  await page.getByRole('link', { name: 'Quero um filme de casamento' }).click();
-  await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('casamento');
-  await expect(page.getByLabel('Formato')).toHaveValue('filme');
-  const weddingDraft = new URL(await page.locator('#whatsapp-contact').getAttribute('href'));
+  const weddingDraft = new URL(await page.getByRole('link', { name: 'Quero um filme de casamento' }).getAttribute('href'));
   expect(weddingDraft.searchParams.get('text')).toContain('*Ocasião:* Casamento');
 
   const clara = page.locator('#constelacoes-na-vitrine clara-convite');
@@ -156,9 +130,9 @@ test('players na página, convite da Lia e constelação aprovada com três pain
     await expect(panel).toBeVisible();
     await panel.getByRole('button', { name: 'Fechar', exact: true }).click();
   }
-  await page.getByRole('link', { name: 'Quero um convite de 15 anos' }).click();
-  await expect(page.getByRole('combobox', { name: 'Ocasião', exact: true })).toHaveValue('quinze-anos');
-  await expect(page.getByLabel('Formato')).toHaveValue('interativo');
+  const claraDraft = new URL(await page.getByRole('link',{name:'Quero um convite de 15 anos'}).getAttribute('href'));
+  expect(claraDraft.searchParams.get('text')).toContain('*Ocasião:* 15 anos');
+  expect(claraDraft.searchParams.get('text')).toContain('*Formato:* Filme + Convite Interativo');
 });
 
 test('uma abertura que falha mantém a capa e oferece nova tentativa', async ({ page }) => {
@@ -299,7 +273,7 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
     const dimensions = await page.evaluate(() => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth,
-      cta: Math.max(document.querySelector('#hero-quote').getBoundingClientRect().bottom, document.querySelector('#whatsapp-direct').getBoundingClientRect().bottom)
+      cta: document.querySelector('#whatsapp-direct').getBoundingClientRect().bottom
     }));
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
     expect(dimensions.cta).toBeLessThan(850);
@@ -437,9 +411,9 @@ test('identidade oficial: símbolo e lettering originais, sem sobreposição', a
   expect(pixels.gold).toBeGreaterThan(100);
 });
 
-test('catálogo completo expande na página e seleciona formato no orçamento',async({page})=>{await page.goto('/#formatos');const box=page.locator('#catalogo-completo');await expect(box.locator('.catalog-body')).toBeHidden();await box.locator(':scope > summary').click();await expect(box.locator('.catalog-row')).toHaveCount(6);await expect(box.locator('[data-catalog-product="digital"]')).toContainText('R$ 29,90');await expect(box.locator('[data-catalog-product="signature-experience"]')).toContainText('R$ 189,90');await box.getByText('Serviços adicionais',{exact:true}).click();await expect(box.locator('[data-catalog-extra="0"]')).toBeVisible();const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);await box.locator('[data-catalog-product="magic"] a').click();await expect(page.getByLabel('Formato')).toHaveValue('magic');const draft=new URL(await page.locator('#whatsapp-contact').getAttribute('href'));expect(draft.searchParams.get('text')).toContain('*Formato:* Revelação interativa sem filme');await box.locator(':scope > summary').click();await expect(box.locator('.catalog-body')).toBeHidden();});
+test('catálogo completo expande na página e seleciona formato no orçamento',async({page})=>{await page.goto('/#formatos');const box=page.locator('#catalogo-completo');await expect(box.locator('.catalog-body')).toBeHidden();await box.locator(':scope > summary').click();await expect(box.locator('.catalog-row')).toHaveCount(6);await expect(box.locator('[data-catalog-product="digital"]')).toContainText('R$ 29,90');await expect(box.locator('[data-catalog-product="signature-experience"]')).toContainText('R$ 189,90');await box.getByText('Serviços adicionais',{exact:true}).click();await expect(box.locator('[data-catalog-extra="0"]')).toBeVisible();const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);const draft=new URL(await box.locator('[data-catalog-product="magic"] a').getAttribute('href'));expect(draft.searchParams.get('text')).toContain('*Formato:* Revelação interativa sem filme');await box.locator(':scope > summary').click();await expect(box.locator('.catalog-body')).toBeHidden();});
 
-test('ofertas editoriais usam imagens autorais e uma ação principal clara',async({page})=>{await page.goto('/#formatos');await expect(page.locator('.offer-cinema .offer-art img')).toHaveAttribute('src','/assets/vitrine/final-trem-lia.webp');await expect(page.locator('.offer-experience .offer-art img')).toHaveAttribute('src','/assets/vitrine/noite-das-constelacoes.webp');await expect(page.locator('.offer-experience .button.primary')).toBeVisible();await expect(page.locator('.offer-difference')).toContainText('R$ 40,00');await expect(page.locator('.offer-assurance>div')).toHaveCount(3);await page.locator('.offer-experience .button').click();await expect(page.getByLabel('Formato')).toHaveValue('interativo');const u=new URL(await page.locator('#whatsapp-contact').getAttribute('href'));expect(u.searchParams.get('text')).toContain('*Formato:* Filme + Convite Interativo');});
+test('ofertas editoriais usam imagens autorais e uma ação principal clara',async({page})=>{await page.goto('/#formatos');await expect(page.locator('.offer-cinema .offer-art img')).toHaveAttribute('src','/assets/vitrine/final-trem-lia.webp');await expect(page.locator('.offer-experience .offer-art img')).toHaveAttribute('src','/assets/vitrine/noite-das-constelacoes.webp');await expect(page.locator('.offer-experience .button.primary')).toBeVisible();await expect(page.locator('.offer-difference')).toContainText('R$ 40,00');await expect(page.locator('.offer-assurance>div')).toHaveCount(3);const u=new URL(await page.locator('.offer-experience .button').getAttribute('href'));expect(u.searchParams.get('text')).toContain('*Formato:* Filme + Convite Interativo');});
 
 
 test('prévia tenta novamente após erro e preserva controle manual com movimento reduzido', async ({ page }) => {
