@@ -55,9 +55,7 @@ export function mountMetaPixel({
         win.removeEventListener('scroll', revealNotice);
         return;
       }
-      if (hero && hero.getBoundingClientRect().bottom > 0) return;
-      inline.hidden = false;
-      win.removeEventListener('scroll', revealNotice);
+      inline.hidden = !!hero && hero.getBoundingClientRect().bottom > 0;
     };
     win.addEventListener('scroll', revealNotice, {passive:true});
     revealNotice();
