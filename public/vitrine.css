@@ -730,3 +730,10 @@ lia-convite .invite-fallback { aspect-ratio: 16 / 9; }
 
 /* The Hub is authoritative; static commercial text must not flash on a live page. */
 html[data-catalog-state=pending] [data-hero-price],html[data-catalog-state=pending] .pricing-head>p,html[data-catalog-state=pending] .offer-price,html[data-catalog-state=pending] .offer-difference,html[data-catalog-state=pending] .pricing-note{visibility:hidden}html[data-catalog-state=pending] .catalog-shortcut,html[data-catalog-state=pending] .full-catalog{display:none!important}.offer[hidden],.full-catalog[hidden],.catalog-shortcut[hidden],.catalog-addons[hidden],#catalog-status[hidden],.pricing-note[hidden],.offer-difference[hidden]{display:none!important}#catalog-status{color:inherit;font-size:.9rem;margin:0 0 14px}html[data-catalog-state=pending] #formato{visibility:hidden}
+
+/* Conversion: preserve cinematic media, prioritize a real contact and keep text readable. */
+.hero-promise{max-width:48ch;line-height:1.5;margin:0 0 8px;color:inherit}
+.hero-price-line{margin-block:0 4px}.hero-contact-note{margin-top:9px;font-size:.78rem;line-height:1.4;opacity:.92}
+#whatsapp-direct{min-height:48px;text-decoration:none;white-space:normal;text-align:center;justify-content:center}
+.hero-actions .hero-experiment::before{display:none}
+@media(max-width:767px){#whatsapp-direct{flex-basis:100%;width:100%;font-size:.94rem}.hero-actions{gap:8px 15px}.hero-contact-note{margin-top:8px}.hero-promise{font-size:.94rem}.header-quote{min-height:44px}}
