@@ -46,7 +46,22 @@ export function mountMetaPixel({
 
   const inline = root.getElementById('meta-inline-choice');
   let choice = readChoice(storage);
-  if (inline) inline.hidden = choice !== null;
+  // Do not cover the opening film or the initial commercial CTA.
+  if (inline) {
+    inline.hidden = true;
+    const hero = root.querySelector('.hero');
+    const revealNotice = () => {
+      if (choice !== null) {
+        win.removeEventListener('scroll', revealNotice);
+        return;
+      }
+      if (hero && hero.getBoundingClientRect().bottom > 0) return;
+      inline.hidden = false;
+      win.removeEventListener('scroll', revealNotice);
+    };
+    win.addEventListener('scroll', revealNotice, {passive:true});
+    revealNotice();
+  }
   let initialized = false;
   let active = false;
   manage.hidden = false;
