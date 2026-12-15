@@ -18,7 +18,10 @@ export function quotePairs(catalog) {
 function preview(type, href, format) {
   if (type === 'cinema-experience') {
     document.dispatchEvent(new CustomEvent('lumevia-combo-preview',{detail:{format,type}}));
-    document.querySelector('#hero-experiment').click();
+    const trigger = document.querySelector('#hero-experiment');
+    trigger.dataset.comboHref = href;
+    trigger.click();
+    delete trigger.dataset.comboHref;
     return;
   }
   const dialog = document.querySelector('#combo-demo');
