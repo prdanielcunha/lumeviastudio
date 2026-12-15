@@ -74,6 +74,8 @@ export function mountMetaPixel({
   let pageViewed = false;
   let observer;
   let seen = new Set();
+  let consentEpoch = 0;
+  let maxScroll = 0;
   let pricingSeen = false, quoteSeen = false, contacted = false;
   const formats = new Set(['filme','interativo','digital','magic','signature','signature-experience','sob-medida']);
   const custom = (name, data = {}, key = name) => {
@@ -83,7 +85,7 @@ export function mountMetaPixel({
   };
   const markPricing = () => { if (!active) return; pricingSeen = true; custom('PricingViewed'); };
   const markQuote = () => { if (!active) return; quoteSeen = true; custom('QuoteViewed'); };
-  const sections = [['trabalhos','PortfolioViewed'],['combos','CombosViewed'],['formatos','PricingViewed'],['como-funciona','ProcessViewed'],['duvidas','FAQViewed'],['orcamento','QuoteViewed']];
+  const sections = [['hero','HeroViewed'],['temas','ThemesViewed'],['trabalhos','PortfolioViewed'],['combos','CombosViewed'],['formatos','PricingViewed'],['como-funciona','ProcessViewed'],['duvidas','FAQViewed'],['orcamento','QuoteViewed']];
   function observeSections() {
     observer?.disconnect();
     if (typeof win.IntersectionObserver !== 'function') return;
@@ -91,14 +93,14 @@ export function mountMetaPixel({
       if (!active || root.visibilityState === 'hidden') return;
       for (const e of entries) {
         if (!e.isIntersecting || e.intersectionRatio <= 0) continue;
-        const section = sections.find(([id]) => id === e.target.id);
+        const section = sections.find(([id]) => id === e.target.id || (id === 'hero' && e.target.classList.contains('hero')));
         if (!section) continue;
         if (section[0] === 'formatos') markPricing();
         else if (section[0] === 'orcamento') markQuote();
         else custom(section[1]);
       }
     }, {rootMargin:'-48px 0px -48px 0px', threshold:0});
-    for (const [id] of sections) { const el = root.getElementById(id); if (el) observer.observe(el); }
+    for (const [id] of sections) { const el = root.getElementById(id) || (id === 'hero' ? root.querySelector('.hero') : null); if (el) observer.observe(el); }
   }
 
   function activate() {
@@ -114,6 +116,10 @@ export function mountMetaPixel({
       win.fbq('consent', 'grant');
     }
     active = true;
+    consentEpoch++;
+    scanFilms();
+    for (const [video] of films) resetFilm(video);
+    observeExamples();
     // trackSingle prevents sending this event to unrelated pixels on the page.
     if (!pageViewed) { win.fbq('trackSingle', pixelId, 'PageView'); pageViewed = true; }
     observeSections();
@@ -126,6 +132,8 @@ export function mountMetaPixel({
     else {
       active = false;
       observer?.disconnect();
+      exampleObserver?.disconnect();
+      maxScroll = 0;
       seen.clear();
       pricingSeen = quoteSeen = contacted = false;
       if (initialized) win.fbq('consent', 'revoke');
@@ -153,6 +161,12 @@ export function mountMetaPixel({
     if (!active || event.defaultPrevented) return;
     const a = event.target?.closest?.('a');
     if (!a) return;
+    const target = a.getAttribute('href');
+    const anchors = new Set(['#topo','#trabalhos','#formatos','#combos','#temas','#como-funciona','#duvidas','#orcamento','#catalogo-completo']);
+    if (anchors.has(target)) custom('NavigationClicked',{destination:target.slice(1)},'nav:'+target);
+    const themes = {'Safári':'safari','Jardim encantado':'jardim','Dinossauros':'dinossauros','Estrelas e fantasia':'estrelas'};
+    if (Object.prototype.hasOwnProperty.call(themes,a.dataset.theme)) custom('ThemeSelected',{theme:themes[a.dataset.theme]},'theme:'+themes[a.dataset.theme]);
+    if (['infantil','casamento','quinze-anos','outra'].includes(a.dataset.occasion)) custom('OccasionSelected',{occasion:a.dataset.occasion},'occasion:'+a.dataset.occasion);
     if (a.id === 'whatsapp-contact' || a.id === 'whatsapp-direct' || a.id === 'instagram-contact' || ['whatsapp','instagram'].includes(a.dataset.contactChannel)) {
       // Contact means a click to a channel, NOT a received message or paid order.
       custom('QuoteClicked');
@@ -163,6 +177,8 @@ export function mountMetaPixel({
       contacted = true;
       const channel = a.id === 'instagram-contact' || a.dataset.contactChannel === 'instagram' ? 'instagram' : 'whatsapp';
       const placement = a.dataset.contactPlacement;
+      const example = exampleId(a);
+      if (example) custom('ExampleContactClicked',{example,channel},'example-contact:'+example+':'+channel);
       if (['hero','header','quote','fallback','portfolio','pricing','catalog','occasion','theme','combo'].includes(placement)) custom('ContactPlacement', {channel,placement}, 'placement:' + placement);
       if (!seen.has('contact:' + channel)) {
         seen.add('contact:' + channel);
@@ -192,24 +208,146 @@ export function mountMetaPixel({
   catalog?.addEventListener('toggle', () => { if (catalog.open) { markPricing(); custom('CatalogOpened'); } });
   const addons = catalog?.querySelector('.catalog-addons');
   addons?.addEventListener('toggle', () => { if (addons.open) { markPricing(); custom('AddonsOpened'); } });
-  const instrumented = new WeakSet();
-  function bindFilm(video) {
-    if (!video || typeof video.addEventListener !== 'function' || instrumented.has(video)) return;
-    instrumented.add(video);
-    video.addEventListener('playing', () => custom('FilmStarted'));
-    video.addEventListener('ended', () => custom('FilmCompleted'));
+  // Public, fixed content IDs only. Never send URLs, text, names, or invite details.
+  const exampleIds = new Set(['sopro-na-vitrine','filme-casal','constelacoes-na-vitrine','passagem-secreta','invite-premiere']);
+  const exampleId = node => {
+    const el = node.closest?.('.showpiece,#invite-premiere');
+    return el && exampleIds.has(el.id) ? el.id : null;
+  };
+  const films = new Map();
+  let exampleObserver;
+  function observeExamples() {
+    if (typeof win.IntersectionObserver !== 'function') return;
+    exampleObserver?.disconnect();
+    exampleObserver = new win.IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && root.visibilityState !== 'hidden') {
+          const example = entry.target.id;
+          if (exampleIds.has(example)) custom('ExampleViewed',{example},'example-view:'+example);
+        }
+      }
+    }, {threshold:0.15});
+    for (const el of root.querySelectorAll('#trabalhos .showpiece')) if (exampleIds.has(el.id)) exampleObserver.observe(el);
   }
-  root.querySelectorAll('[data-inline-film] video').forEach(bindFilm);
-  root.addEventListener('lumevia-play', event => {
+  function scrollDepth() {
+    if (!active || root.visibilityState === 'hidden') return;
+    const height = root.documentElement.scrollHeight - win.innerHeight;
+    if (height <= 0) return;
+    maxScroll = Math.max(maxScroll,Math.min(100,Math.round(100*win.scrollY/height)));
+    for (const percent of [25,50,75,90,100]) if (maxScroll >= percent)
+      custom('ScrollDepth',{percent},'scroll:'+percent);
+  }
+  win.addEventListener('scroll',scrollDepth,{passive:true});
+  // Subtract previously played intervals at consent, so skipped or pre-consent
+  // footage is not counted as newly watched. TimeRanges contains actual playback.
+  function ranges(video) {
+    const result = [];
+    for (let i=0;i<video.played.length;i++) result.push([video.played.start(i),video.played.end(i)]);
+    return result;
+  }
+  function watched(video, baseline) {
+    let total = 0;
+    for (const [start,end] of ranges(video)) {
+      let seconds = end-start;
+      for (const [a,b] of baseline) seconds -= Math.max(0,Math.min(end,b)-Math.max(start,a));
+      total += Math.max(0,seconds);
+    }
+    return total;
+  }
+  function resetFilm(video) {
+    const state=films.get(video);
+    state.baseline=ranges(video);
+    state.epoch=consentEpoch;
+    state.started=false;
+    state.ended=false;
+    state.percent=0;
+  }
+  function filmData(video,state) {
+    const duration=video.duration;
+    const percent=Number.isFinite(duration)&&duration>0 ? Math.min(100,Math.floor(watched(video,state.baseline)/duration*100)) : 0;
+    state.percent=Math.max(state.percent,percent);
+    return {film:state.film,placement:state.placement,percent:state.percent,position_seconds:Math.max(0,Math.round(video.currentTime||0))};
+  }
+  function startFilm(video,state) {
+    if (!active || state.epoch!==consentEpoch || state.started) return;
+    state.started=true;
+    custom('FilmStarted',{film:state.film,placement:state.placement},'film-start:'+state.key);
+  }
+  function progressFilm(video,state) {
+    if (!active || state.epoch!==consentEpoch || !state.started || root.visibilityState==='hidden') return;
+    const data=filmData(video,state);
+    for (const percent of [25,50,75,90]) if (data.percent>=percent)
+      custom('FilmProgress',{film:state.film,placement:state.placement,percent},'film-progress:'+state.key+':'+percent);
+  }
+  function bindFilm(video,film,placement) {
+    if (!video || films.has(video)) return;
+    const state={film,placement,key:film+':'+placement};
+    films.set(video,state);
+    resetFilm(video);
+    video.addEventListener('playing',()=>startFilm(video,state));
+    video.addEventListener('timeupdate',()=>{
+      if (!active) return;
+      if (!video.paused && !video.seeking) startFilm(video,state);
+      progressFilm(video,state);
+    });
+    video.addEventListener('pause',()=>{
+      if (!active || !state.started || video.ended || state.ended) return;
+      progressFilm(video,state);
+      custom('FilmPaused',filmData(video,state),'film-pause:'+state.key);
+    });
+    video.addEventListener('ended',()=>{
+      if (!active || !state.started) return;
+      progressFilm(video,state);
+      state.ended=true;
+      const data=filmData(video,state);
+      custom('FilmReachedEnd',data,'film-end:'+state.key);
+      // Allow a small tolerance for browser media timing, not a jump to the end.
+      if (data.percent>=98) {
+        custom('FilmProgress',{film,placement,percent:100},'film-progress:'+state.key+':100');
+        custom('FilmCompleted',{film,placement,percent:100},'film-complete:'+state.key);
+      }
+    });
+    video.addEventListener('error',()=>custom('FilmError',{film,placement},'film-error:'+state.key));
+  }
+  function scanFilms() {
+    bindFilm(root.getElementById('teaser'),'sopro-lia','hero');
+    bindFilm(root.querySelector('#filme-casal video'),'helena-tomas','portfolio');
+    bindFilm(root.querySelector('#combo-demo video'),'trenzinho-lia','combo');
+    for (const [selector,film,placement] of [
+      ['#sopro-na-vitrine lia-convite','sopro-lia','portfolio'],
+      ['#invite-premiere lia-convite','sopro-lia','demo'],
+      ['#constelacoes-na-vitrine clara-convite','constelacoes','portfolio'],
+      ['#passagem-secreta miguel-convite','passagem-secreta','portfolio']
+    ]) bindFilm(root.querySelector(selector)?.shadowRoot?.querySelector('video'),film,placement);
+  }
+  // Modal shadow roots are created on demand; bind after their trigger executes.
+  root.addEventListener('click',()=>{if(active)queueMicrotask(scanFilms);},{capture:true});
+  root.addEventListener('lumevia-play',event=>{
     if (!active) return;
-    custom('FilmStarted');
-    bindFilm(event.detail);
+    scanFilms();
+    const video=event.detail, state=films.get(video);
+    if(state) startFilm(video,state);
   });
-  root.addEventListener('lumevia-reveal-complete', () => custom('RevealCompleted'));
-  const teaser = root.getElementById('teaser');
-  root.getElementById('teaser-control')?.addEventListener('click', () => {
-    if (active && teaser?.paused) bindFilm(teaser);
-  }, {capture:true});
+  root.addEventListener('lumevia-reveal-complete',event=>{
+    const example=event.detail?.example;
+    if(exampleIds.has(example)) custom('RevealCompleted',{example},'reveal:'+example);
+  });
+  // Closing a demo or leaving the page is a best-effort abandonment signal.
+  function finishUncompleted(placement) {
+    if(!active) return;
+    for(const [video,state] of films) {
+      if(!state.started||state.ended||(placement&&state.placement!==placement)) continue;
+      const data=filmData(video,state);
+      custom('FilmAbandoned',data,'film-abandoned:'+state.key);
+    }
+  }
+  root.getElementById('invite-premiere')?.addEventListener('close',()=>finishUncompleted('demo'));
+  root.getElementById('combo-demo')?.addEventListener('close',()=>finishUncompleted('combo'));
+  win.addEventListener('pagehide',event=>{if(!event.persisted)finishUncompleted();});
+  for (const details of root.querySelectorAll('#duvidas details')) {
+    const index=Array.from(root.querySelectorAll('#duvidas details')).indexOf(details)+1;
+    details.addEventListener('toggle',()=>{if(details.open)custom('FAQOpened',{question:index},'faq:'+index);});
+  }
   // Best-effort exit signal: only send on actual pagehide, not when switching tabs.
   // A session with Contact is never reported as abandoned.
   win.addEventListener('pagehide', event => {
