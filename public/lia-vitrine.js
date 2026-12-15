@@ -1,5 +1,5 @@
 import { insertStyledInvite } from '/estilo-convite.js';
-import { mountLia } from './c/sopro-da-lia/convite.js?v=13';
+import { mountLia } from './c/sopro-da-lia/convite.js?v=14';
 
 const experience = document.createElement('template');
 experience.innerHTML = `<link rel="stylesheet" href="/c/sopro-da-lia/convite.css?v=11"><style>
