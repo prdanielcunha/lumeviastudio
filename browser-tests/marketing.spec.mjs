@@ -1,16 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page }) => {
+test('Sopro na abertura, experiência infantil antes do casamento e orçamento', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'O aniversário vira um filme.' })).toBeVisible();
   await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
-  await expect(page.locator('#teaser')).toHaveAttribute('data-src', /abertura-lia\.mp4$/);
+  await expect(page.locator('#teaser')).toHaveAttribute('data-src', /sopro-lia-abertura\.mp4$/);
   await expect(page.locator('#filme-trem')).toHaveCount(0);
   const examples = page.locator('#trabalhos .showpiece');
   await expect(examples).toHaveCount(4);
-  await expect(examples.nth(0)).toHaveAttribute('id', 'filme-casal');
-  await expect(examples.nth(1)).toHaveAttribute('id', 'sopro-na-vitrine');
+  await expect(examples.nth(0)).toHaveAttribute('id', 'sopro-na-vitrine');
+  await expect(examples.nth(1)).toHaveAttribute('id', 'filme-casal');
   await expect(examples.nth(2)).toHaveAttribute('id', 'constelacoes-na-vitrine');
   await expect(examples.nth(3)).toHaveAttribute('id', 'passagem-secreta');
   await expect(page.locator('iframe')).toHaveCount(0);
@@ -60,7 +60,7 @@ test('a demonstração começa na capa e leva o convite revelado ao orçamento',
   const film = premiere.locator('video');
   await expect(film).toHaveAttribute('src', /sopro-lia-abertura\.mp4\?v=1$/);
   const quote = premiere.getByRole('link', { name: 'Quero um convite assim', exact: true });
-  await expect(quote).toBeHidden();
+  await expect(quote).toBeVisible();
   await premiere.getByRole('button', { name: 'Fechar demonstração' }).click();
   await expect(premiere).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -335,7 +335,7 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
   }
 });
 
-test('Trenzinho termina com quadro livre, legenda estável e controle de replay', async ({ page }) => {
+test('Sopro termina com a capa disponível, legenda estável e controle de replay', async ({ page }) => {
   await page.goto('/');
   const stage = page.locator('.hero-stage');
   const film = stage.locator('video');
@@ -418,7 +418,7 @@ test('ofertas editoriais usam imagens autorais e uma ação principal clara',asy
 
 test('prévia tenta novamente após erro e preserva controle manual com movimento reduzido', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.route('**/abertura-lia.mp4', route => route.abort());
+  await page.route('**/sopro-lia-abertura.mp4', route => route.abort());
   await page.goto('/');
   const play = page.getByRole('button', { name: 'Reproduzir prévia' });
   await expect(play).toBeVisible();
@@ -426,7 +426,7 @@ test('prévia tenta novamente após erro e preserva controle manual com moviment
   const retry = page.getByRole('button', { name: 'Tentar de novo' });
   await expect(retry).toBeVisible();
   await expect(page.locator('#teaser')).toHaveCSS('opacity', '0');
-  await page.unroute('**/abertura-lia.mp4');
+  await page.unroute('**/sopro-lia-abertura.mp4');
   await retry.click();
   await expect.poll(() => page.locator('#teaser').evaluate(video => video.currentTime)).toBeGreaterThan(.1);
 });
