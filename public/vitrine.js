@@ -84,7 +84,7 @@ teaser.addEventListener('pause', () => {
   clearTimeout(teaserTimeout);
   syncTeaser();
 });
-teaser.addEventListener('ended', syncTeaser);
+teaser.addEventListener('ended', () => { teaser.classList.remove('has-frame'); syncTeaser(); });
 teaser.addEventListener('error', showTeaserError);
 teaserControl.hidden = false;
 motion.addEventListener('change', () => {
