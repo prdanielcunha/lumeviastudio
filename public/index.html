@@ -16,14 +16,14 @@
   <title>Lumévia Studio — Convites cinematográficos e interativos</title>
   <link rel="icon" href="./assets/brand-symbol-oficial.webp" type="image/webp">
   <link rel="preload" as="image" href="./assets/vitrine/chegada-lia.webp" fetchpriority="high">
-  <link rel="stylesheet" href="./vitrine.css?v=35">
+  <link rel="stylesheet" href="./vitrine.css?v=36">
   <link rel="stylesheet" href="/marketing-consent.css?v=2">
   <link rel="stylesheet" href="/meta-pixel.css?v=5">
   <script defer src="./vitrine.js?v=17"></script>
   <script type="module" src="./lia-vitrine.js?v=8"></script>
   <script type="module" src="/c/passagem-secreta/convite.js?v=11"></script>
   <script type="module" src="./c/noite-das-constelacoes/experiencia.js?v=5"></script>
-  <script type="module" src="/vitrine-catalog.js?v=3"></script>
+  <script type="module" src="/vitrine-catalog.js?v=4"></script>
 </head>
 <body id="topo" data-marketing-enabled="false" data-meta-pixel-id="1145149864797117">
   <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -63,17 +63,18 @@
         </figure>
         <div class="wrap hero-content">
           <div class="hero-intro">
-            <p class="eyebrow hero-label">Convites cinematográficos e interativos</p>
-            <h1 id="hero-title">A festa começa <em>antes da festa.</em></h1>
+            <p class="eyebrow hero-label">Convites infantis · 1 a 5 anos</p>
+            <h1 id="hero-title">O aniversário <em>vira um filme.</em></h1>
           </div>
           <div class="hero-details">
-            <p class="hero-promise">Seu tema vira um filme. Na versão interativa, seus convidados revelam a surpresa.</p>
+            <p class="hero-promise">Escolha o tema. Envie o vídeo ou o link interativo pelo WhatsApp.</p>
             <p class="hero-price-line"><span data-hero-price>Filmes personalizados a partir de <strong>R$ 59,90</strong></span><span class="hero-no-obligation">Converse sem compromisso</span></p>
             <div class="hero-actions">
-              <a class="button primary" id="whatsapp-direct" data-contact-channel="whatsapp" data-contact-placement="hero" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Conversar pelo WhatsApp</a>
-              <a class="watch hero-experiment" id="hero-experiment" href="#sopro-na-vitrine">Experimentar um convite</a>
+              <a class="button primary" id="whatsapp-direct" data-contact-channel="whatsapp" data-contact-placement="hero" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Ver temas no WhatsApp</a>
+              <a class="watch hero-experiment" id="hero-experiment" href="#sopro-na-vitrine" aria-label="Experimentar um convite">Ver exemplo</a>
               
-              <a class="watch hero-prices" href="#formatos">Ver preços e formatos</a>
+              <a class="watch hero-combos" href="#combos" hidden>Ver combos ↓</a>
+              <a class="watch hero-prices" href="#formatos">Avulsos</a>
             </div>
           </div>
         </div>
@@ -89,6 +90,48 @@
         <a href="https://wa.me/554399907071?text=Oi%2C%20Lum%C3%A9via!%20Vim%20pelo%20site%20e%20gostaria%20de%20pedir%20um%20or%C3%A7amento.%0A%0A*Ocasi%C3%A3o%3A*%20Outra%20celebra%C3%A7%C3%A3o" data-occasion="outra" data-contact-channel="whatsapp" data-contact-placement="occasion"><strong>Outras celebrações</strong></a>
       </div>
     </nav>
+
+    <section class="pairs" id="combos" hidden aria-labelledby="pairs-title">
+      <div class="wrap">
+        <p class="eyebrow">Combos de aniversário</p>
+        <h2 id="pairs-title">Aviso da data <em>+ convite.</em></h2>
+        <p class="pair-intro">Duas mensagens para enviar pelo WhatsApp, no mesmo tema da festa.</p>
+        <div class="pair-list"></div>
+        <div class="pair-more"><a href="#formatos">Ver convites avulsos ↓</a>
+          <a id="notice-alone" data-contact-channel="whatsapp" data-contact-placement="pricing">Só o Save the Date? Consulte no WhatsApp →</a>
+        </div>
+        <template id="pair-template">
+          <article class="pair">
+            <h3></h3>
+            <div class="pair-item">
+              <img alt="" loading="lazy" width="68" height="82">
+              <div><h4>1. Save the Date animado</h4>
+                <p>Um aviso curto para a família reservar a data.</p>
+                <button class="pair-save" type="button">Ver aviso →</button>
+              </div>
+            </div>
+            <div class="pair-item">
+              <div><h4>2. Convite completo</h4><p class="pair-copy"></p>
+                <button class="pair-play" type="button"></button>
+              </div>
+            </div>
+            <div class="pair-price"><p class="pair-parts"></p>
+              <div>Total a partir de <strong class="pair-total"></strong></div>
+              <a class="button primary" data-contact-channel="whatsapp" data-contact-placement="pricing">Quero o combo no WhatsApp</a>
+            </div>
+          </article>
+        </template>
+      </div>
+    </section>
+    <dialog id="combo-demo" aria-label="Exemplo da festa da Lia">
+      <button type="button" data-close-combo>Fechar ×</button>
+      <div class="pair-example" data-sample="notice" hidden><span>Reserve a data</span><h3>Lia faz 2 anos</h3>22 de maio de 2027<br>Convite completo em breve</div>
+      <div class="pair-example" data-sample="digital" hidden><h3>Lia faz 2 anos</h3>22 de maio · 15h<br>Estação do Jardim
+        <details><summary>Ver endereço</summary>Rua das Flores, 22 · Exemplo fictício</details>
+      </div>
+      <video hidden data-sample="cinema" controls playsinline preload="none" poster="/assets/vitrine/chegada-lia.webp" src="/assets/vitrine/o-trem-da-lia.mp4"></video>
+      <p>Exemplo fictício · Lumévia Studio</p>
+    </dialog>
 
     <section class="wrap works" id="trabalhos" aria-labelledby="works-title">
       <div class="section-head">

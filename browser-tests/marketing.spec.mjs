@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('Trem na abertura, casamento antes do Sopro e orçamento', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'A festa começa antes da festa.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'O aniversário vira um filme.' })).toBeVisible();
   await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
   await expect(page.locator('#teaser')).toHaveAttribute('data-src', /abertura-lia\.mp4$/);
   await expect(page.locator('#filme-trem')).toHaveCount(0);

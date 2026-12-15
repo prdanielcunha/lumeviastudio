@@ -1,3 +1,4 @@
+import {displayPairs} from './combos.js';
 import {commercialCatalog,catalogVerified,isLiveCatalog} from './catalog.js';
 const money=n=>'R$ '+(n/100).toFixed(2).replace('.',',');
 const labels={'digital':['Digital','Convite digital com botões'],'magic':['Magic','Revelação interativa sem filme'],'cinema':['Cinema','Filme de Convite'],'cinema-experience':['Cinema Experience','Filme + Convite Interativo'],'signature':['Signature','Filme cinematográfico exclusivo'],'signature-experience':['Signature Experience','Experiência cinematográfica exclusiva']};
@@ -10,12 +11,12 @@ const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)
 function reference(p){if(!p.previousLaunchCents)return null;const n=el('small',p.previousScope?'Tabela anterior ('+p.previousScope+'): ':'Tabela anterior: ','previous-price');n.append(el('s',money(p.previousLaunchCents)));return n}
 function price(p,n){n.replaceChildren(el('span','A partir de'),el('strong',money(p.launchCents)));const old=reference(p);if(old)n.append(old)}
 export function renderLiveCatalog(d){
+ displayPairs(d,money,contactUrl,label);
  const root=document.documentElement,available=!!d;
  const products=d?.products||[],extras=d?.extras||[],policy=d?.policy;const find=id=>products.find(p=>p.id===id),cinema=find('cinema'),experience=find('cinema-experience');
  const status=document.querySelector('#catalog-status'),head=document.querySelector('.pricing-head > p');
  status.textContent=available?(products.length?'':'Não há formatos publicados no momento. Converse com nossa equipe.'):'Não foi possível consultar os valores agora. Fale conosco pelo WhatsApp.';
  status.hidden=available&&products.length>0;
- const hero=document.querySelector('[data-hero-price]');hero.replaceChildren();if(cinema){hero.append('Filmes personalizados a partir de ',el('strong',money(cinema.launchCents)))}hero.hidden=!cinema;
  head.textContent=available?(cinema?'Filmes a partir de '+money(cinema.launchCents)+'. ':'')+(experience?'Filme + interação a partir de '+money(experience.launchCents)+'. ':'')+'Consulte os formatos e condições.':'Converse com nossa equipe para consultar os valores atuais.';
  for(const node of document.querySelectorAll('[data-pricing]')){const p=find(node.dataset.pricing),card=node.closest('article');card.hidden=!p||!policy?.publicFormats.includes(p.id);if(!p)continue;price(p,node);const contact=card.querySelector('a[data-format]');if(contact)contact.href=contactUrl(label(p));if(initialScopes[p.id]!==p.scope){card.querySelector('.offer-includes').replaceChildren(el('li',p.scope));card.querySelector('.offer-description').textContent=p.scope;}if(labels[p.id]?.[0]!==p.name)card.querySelector('.delivery').textContent=p.name;}
  const difference=document.querySelector('.offer-difference');difference.hidden=!(cinema&&experience&&experience.launchCents>cinema.launchCents);if(!difference.hidden)difference.textContent='+ '+money(experience.launchCents-cinema.launchCents)+' no valor inicial para incluir a interação.';
@@ -26,5 +27,5 @@ export function renderLiveCatalog(d){
  root.dataset.catalogState=available?'ready':'unavailable';if(d?.version)root.dataset.catalogVersion=d.version;else delete root.dataset.catalogVersion;
  document.dispatchEvent(new CustomEvent('lumevia-catalog-rendered'));
 }
-function apply(){if(isLiveCatalog)renderLiveCatalog(catalogVerified?commercialCatalog:null);else{document.documentElement.dataset.catalogState='ready';document.querySelector('#catalog-status').hidden=true;}}
+function apply(){if(isLiveCatalog)renderLiveCatalog(catalogVerified?commercialCatalog:null);else{displayPairs(commercialCatalog,money,contactUrl,label);document.documentElement.dataset.catalogState='ready';document.querySelector('#catalog-status').hidden=true;}}
 apply();document.addEventListener('lumevia-catalog-updated',apply);
