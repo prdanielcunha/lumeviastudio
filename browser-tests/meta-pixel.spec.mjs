@@ -9,7 +9,7 @@ test('Meta Pixel: disabled without ID; rejects first, loads only after opt-in; p
   await expect(page.locator('#meta-pixel-consent')).toBeHidden();
   await expect(page.locator('#meta-pixel-preferences')).toBeHidden();
   expect(requests).toHaveLength(0);
-  await page.evaluate(async()=>{const {mountMetaPixel}=await import('/meta-pixel.js?v=9');mountMetaPixel({pixelId:'123456789012345'});});
+  await page.evaluate(async()=>{const {mountMetaPixel}=await import('/meta-pixel.js?v=11');mountMetaPixel({pixelId:'123456789012345'});});
   await expect(page.locator('#meta-pixel-consent')).toBeHidden();
   await page.locator('footer').scrollIntoViewIfNeeded();
   await expect(page.locator('#meta-inline-choice')).toBeHidden();
@@ -141,3 +141,43 @@ test('pricing exit is distinguished from contact; no events before consent',asyn
   await expect(page.locator('#meta-pixel-consent')).toBeHidden();
   expect(await page.evaluate(()=>typeof window.fbq)).toBe('undefined');
  });
+
+test('detailed video, theme and scroll events distinguish examples, seek and completion',async({page})=>{
+ await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'}));
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>localStorage.setItem('lumevia-meta-pixel-consent-v2','granted'));
+ await page.goto('/');
+ await expect.poll(()=>page.evaluate(()=>typeof window.fbq)).toBe('function');
+ await page.evaluate(()=>{
+  const v=document.querySelector('#filme-casal video');
+  let intervals=[];
+  Object.defineProperty(v,'duration',{get:()=>100});
+  Object.defineProperty(v,'played',{get:()=>({length:intervals.length,start:i=>intervals[i][0],end:i=>intervals[i][1]})});
+  v.dispatchEvent(new Event('playing'));
+  intervals=[[0,26]];v.dispatchEvent(new Event('timeupdate'));
+  intervals=[[0,26],[95,100]];v.dispatchEvent(new Event('ended'));
+  const theme=document.querySelector('[data-theme="Safári"]');
+  theme.addEventListener('click',e=>e.preventDefault(),{once:true});theme.click();
+  document.dispatchEvent(new CustomEvent('lumevia-reveal-complete',{detail:{example:'sopro-na-vitrine'}}));
+ });
+ const events=()=>page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)));
+ let q=await events();
+ expect(q).toEqual(expect.arrayContaining([
+  ['trackSingleCustom','1145149864797117','LumeviaFilmStarted',{film:'helena-tomas',placement:'portfolio'}],
+  ['trackSingleCustom','1145149864797117','LumeviaFilmProgress',{film:'helena-tomas',placement:'portfolio',percent:25}],
+  ['trackSingleCustom','1145149864797117','LumeviaThemeSelected',{theme:'safari'}],
+  ['trackSingleCustom','1145149864797117','LumeviaRevealCompleted',{example:'sopro-na-vitrine'}]
+ ]));
+ expect(q.some(a=>a[2]==='LumeviaFilmCompleted')).toBe(false);
+ await page.evaluate(()=>{
+  const v=document.querySelector('#teaser');
+  Object.defineProperty(v,'duration',{get:()=>100});
+  Object.defineProperty(v,'played',{get:()=>({length:1,start:()=>0,end:()=>100})});
+  v.dispatchEvent(new Event('playing'));v.dispatchEvent(new Event('timeupdate'));v.dispatchEvent(new Event('ended'));
+  window.scrollTo(0,document.documentElement.scrollHeight);
+ });
+ await expect.poll(async()=> (await events()).some(a=>a[2]==='LumeviaScrollDepth')).toBe(true);
+ q=await events();
+ expect(q).toEqual(expect.arrayContaining([['trackSingleCustom','1145149864797117','LumeviaFilmCompleted',{film:'sopro-lia',placement:'hero',percent:100}]]));
+ expect(q.some(a=>['Purchase','Lead'].includes(a[2]))).toBe(false);
+});
