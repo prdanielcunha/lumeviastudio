@@ -23,6 +23,7 @@ function preview(type) {
   const dialog = document.querySelector('#combo-demo');
   const sample = dialog.querySelector('[data-sample="' + type + '"]');
   for (const element of dialog.querySelectorAll('[data-sample]')) element.hidden = element !== sample;
+  dialog.querySelector('[data-close-combo]').onclick = () => dialog.close();
   dialog.showModal();
   if (type === 'cinema') {
     dialog.onclose = () => sample.pause();
@@ -33,6 +34,18 @@ function preview(type) {
 export function displayPairs(catalog, money, contactUrl, label) {
   const section = document.querySelector('#combos');
   const list = section.querySelector('.pair-list');
+  const price = document.querySelector('[data-hero-price]');
+  const digital = catalog?.products.find(p => p.id === 'digital');
+  const film = catalog?.products.find(p => p.id === 'cinema');
+  price.replaceChildren();
+  for (const product of [digital, film]) {
+    if (!product) continue;
+    if (price.childNodes.length) price.append(' · ');
+    const amount = document.createElement('strong');
+    amount.textContent = money(product.launchCents);
+    price.append(product.name === 'Cinema' ? 'Filme' : product.name, ' a partir de ', amount);
+  }
+  price.hidden = !digital && !film;
   const offers = quotePairs(catalog);
   section.hidden = !offers.length;
   document.querySelector('.hero-combos').hidden = section.hidden;
