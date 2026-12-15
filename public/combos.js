@@ -1,6 +1,6 @@
 // A combo is a quote for two active Hub items, never a separate price table.
 const formats = [
-  ['digital', 'Digital', 'Arte com botões para consultar os detalhes da festa.', 'Ver a arte', 'chegada-lia'],
+  ['digital', 'Digital', 'Arte com botões para consultar os detalhes da festa.', 'Ver exemplo do formato', 'chegada-lia'],
   ['cinema', 'Cinema', 'Filme com música e os dados da festa para enviar em MP4.', 'Assistir ao filme', 'partida-lia'],
   ['cinema-experience', 'Cinema interativo', 'Um link com o filme. Um toque revela os detalhes da festa.', 'Experimentar', 'sopro-da-lia']
 ];
@@ -15,13 +15,20 @@ export function quotePairs(catalog) {
   });
 }
 
-function preview(type) {
+function preview(type, href, format) {
   if (type === 'cinema-experience') {
+    document.dispatchEvent(new CustomEvent('lumevia-combo-preview',{detail:{format,type}}));
     document.querySelector('#hero-experiment').click();
     return;
   }
   const dialog = document.querySelector('#combo-demo');
   const sample = dialog.querySelector('[data-sample="' + type + '"]');
+  const contact = dialog.querySelector('.pair-dialog-contact');
+  contact.href = href;
+  contact.dataset.format = format;
+  contact.dataset.combo = format;
+  contact.onclick = () => dialog.close();
+  document.dispatchEvent(new CustomEvent('lumevia-combo-preview',{detail:{format,type}}));
   for (const element of dialog.querySelectorAll('[data-sample]')) element.hidden = element !== sample;
   dialog.querySelector('[data-close-combo]').onclick = () => dialog.close();
   dialog.showModal();
@@ -59,13 +66,16 @@ export function displayPairs(catalog, money, contactUrl, label) {
     get('img').src = '/assets/vitrine/' + image + '.webp';
     get('.pair-copy').textContent = description;
     get('.pair-play').textContent = action + ' →';
-    get('.pair-play').onclick = () => preview(product.id);
-    get('.pair-save').onclick = () => preview('notice');
+    const format = product.id === 'cinema' ? 'filme' : product.id === 'cinema-experience' ? 'interativo' : product.id;
+    get('.pair-play').onclick = () => preview(product.id, get('a').href, format);
+    get('.pair-save').onclick = () => preview('notice', get('a').href, format);
     get('.pair-parts').textContent = 'Convite ' + money(product.launchCents) + ' + aviso ' + money(extra.minCents);
     get('.pair-total').textContent = money(total);
     const message = label(product) + '\n*Adicional:* ' + extra.name +
       '\nQuero o combo no mesmo tema. Vocês têm modelos para a minha festa?';
     get('a').href = contactUrl(message);
+    get('a').dataset.format = format;
+    get('a').dataset.combo = format;
     get('a').setAttribute('aria-label', 'Consultar combo ' + title + ' no WhatsApp');
     return card;
   });
