@@ -12,6 +12,15 @@ function pauseOtherFilms(video) {
   currentVideo = video;
 }
 
+document.addEventListener('click', event => {
+  const button = event.composedPath().find(node => node?.tagName === 'BUTTON');
+  if (!button || !['start','replay','pause-film'].includes(button.id)) return;
+  const host = button.getRootNode()?.host;
+  if (!host || !['LIA-CONVITE','CLARA-CONVITE','MIGUEL-CONVITE'].includes(host.tagName)) return;
+  const video = host.shadowRoot?.querySelector('video');
+  if (video && video !== currentVideo) pauseOtherFilms(video);
+}, {capture:true});
+
 document.addEventListener('lumevia-play', event => {
   pauseOtherFilms(event.detail);
 });
@@ -84,7 +93,7 @@ teaser.addEventListener('pause', () => {
   clearTimeout(teaserTimeout);
   syncTeaser();
 });
-teaser.addEventListener('ended', syncTeaser);
+teaser.addEventListener('ended', () => { teaser.classList.remove('has-frame'); syncTeaser(); });
 teaser.addEventListener('error', showTeaserError);
 teaserControl.hidden = false;
 motion.addEventListener('change', () => {
