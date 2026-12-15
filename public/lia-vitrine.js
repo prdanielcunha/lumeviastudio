@@ -63,11 +63,16 @@ for (const host of document.querySelectorAll('lia-convite')) {
 if (feature && typeof premiere.showModal === 'function') {
   const trigger = document.querySelector('#hero-experiment');
   const next = premiere.querySelector('.premiere-next');
+  const contact = next.querySelector('a');
+  const defaultHref = contact.href;
   let demo;
   trigger.setAttribute('aria-haspopup', 'dialog');
   trigger.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    contact.href = trigger.dataset.comboHref || defaultHref;
+    if (trigger.dataset.comboHref) { contact.dataset.combo = 'interativo'; contact.dataset.contactPlacement = 'combo'; contact.textContent = 'Quero este combo no WhatsApp'; }
+    else { delete contact.dataset.combo; contact.dataset.contactPlacement = 'portfolio'; contact.textContent = 'Quero um convite assim'; }
     demo ||= setup(feature, {
       coverage: .37,
       onReveal: () => { next.querySelector('p').textContent = 'Agora imagine a revelação com o tema da sua festa.'; },
