@@ -193,3 +193,17 @@ test('each public example has an adjacent, visible WhatsApp action', async ({pag
  }
  expect(await page.locator('#combos').evaluate(e=>e.offsetTop > document.querySelector('#formatos').offsetTop)).toBe(true);
 });
+
+test('interactive combo retains the additional item inside the film demo', async ({page})=>{
+ await page.goto('/');
+ const card=page.locator('[data-pair="cinema-experience"]');
+ await card.locator('.pair-play').click();
+ const dialog=page.locator('#invite-premiere');
+ await expect(dialog).toBeVisible();
+ const contact=dialog.locator('.premiere-next a');
+ await expect(contact).toBeVisible();
+ expect(new URL(await contact.getAttribute('href')).searchParams.get('text')).toMatch(/Save the date animado/i);
+ await dialog.getByRole('button',{name:'Fechar demonstração'}).click();
+ await page.locator('#hero-experiment').click();
+ expect(new URL(await contact.getAttribute('href')).searchParams.get('text')).toContain('O Sopro da Lia');
+});
