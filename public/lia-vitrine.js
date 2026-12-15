@@ -70,8 +70,8 @@ if (feature && typeof premiere.showModal === 'function') {
     event.preventDefault();
     demo ||= setup(feature, {
       coverage: .37,
-      onReveal: () => { next.hidden = false; },
-      onStart: () => { next.hidden = true; }
+      onReveal: () => { next.querySelector('p').textContent = 'Agora imagine a revelação com o tema da sua festa.'; },
+      onStart: () => { next.querySelector('p').textContent = 'Imagine essa experiência com o tema da sua festa.'; }
     });
     document.querySelector('#teaser')?.pause();
     premiere.returnValue = '';
