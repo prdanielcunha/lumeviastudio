@@ -194,7 +194,7 @@ function mountConvite(root, config) {
   function finishReveal(focus = false) {
     if (state !== 'interactive') return;
     state = 'revealed';
-    if(location.pathname==='/')document.dispatchEvent(new Event('lumevia-reveal-complete'));
+    if(location.pathname==='/')document.dispatchEvent(new CustomEvent('lumevia-reveal-complete',{detail:{example:'passagem-secreta'}}));
     if (pointer !== null && cover.hasPointerCapture(pointer)) cover.releasePointerCapture(pointer);
     pointer = null;
     last = null;
