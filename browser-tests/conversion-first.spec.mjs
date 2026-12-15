@@ -166,3 +166,18 @@ test('consent copy is transparent, optional and presents equal visual choices',a
   await page.locator('#meta-pixel-preferences').click();
   await expect(page.locator('#meta-pixel-consent')).toContainText('Sua escolha não interfere no acesso ao site.');
 });
+
+test('combos before portfolio, two previews and a direct WhatsApp quote', async ({page})=>{
+  await page.goto('/');
+  const card = page.locator('[data-pair="digital"]');
+  await expect(card).toBeVisible();
+  expect(await page.locator('#combos').evaluate(el=>el.getBoundingClientRect().top < document.querySelector('#trabalhos').getBoundingClientRect().top)).toBe(true);
+  for(const button of ['.pair-save','.pair-play']){
+    await card.locator(button).click();
+    await expect(page.locator('#combo-demo')).toBeVisible();
+    await page.locator('#combo-demo button').click();
+  }
+  const url=new URL(await card.locator('a').getAttribute('href'));
+  expect(url.origin).toBe('https://wa.me');
+  expect(url.searchParams.get('text')).toMatch(/Convite digital com botões[\s\S]+Save the date animado/i);
+});

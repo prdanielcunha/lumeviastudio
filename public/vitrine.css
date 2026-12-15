@@ -765,3 +765,36 @@ html[data-catalog-state=pending] [data-hero-price],[data-hero-price][hidden]{dis
 .theme-tail{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:18px}.theme-tail .button{min-height:44px;gap:10px}
 @media(max-width:650px){.theme-heading{grid-template-columns:1fr;gap:8px}.theme-options{grid-template-columns:1fr}.theme-option{min-height:60px}.theme-tail .button{width:100%}}
 @media(prefers-reduced-motion:reduce){.theme-option{transition:none}}
+
+/* Two deliveries, one quote. */
+.pairs {background:#faf4eb; color:#291e2c; padding:clamp(34px,5vw,76px) 0}
+.pairs h2 {margin:10px 0 12px}
+.pair-intro {line-height:1.5; max-width:49ch}
+.pair-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:18px;margin:26px 0}
+.pair {display:flex;flex-direction:column;padding:clamp(18px,2vw,28px);border:1px solid #e2d7cc;background:white;border-radius:20px}
+.pair[data-pair="cinema-experience"] {background:#302332;color:white}
+.pair h3 {font:400 clamp(26px,2.1vw,34px)/1.12 Fraunces,serif;letter-spacing:-.04em;margin:0 0 15px}
+.pair h4 {font:800 16px/1.35 Manrope,sans-serif;margin:0 0 4px}
+.pair-item {display:flex;align-items:center;gap:13px;padding:15px 0 8px;border-top:1px solid #96787855}
+.pair-item img {width:62px;object-fit:cover;border-radius:10px}
+.pair p {font:500 14px/1.5 Manrope,sans-serif;margin:0}
+.pair button,.pair-more a,#combo-demo button {background:none;border:none;color:#804424;padding:8px 0;min-height:40px;font:800 14px/1.4 Manrope,sans-serif;text-decoration:underline;text-underline-offset:4px}
+.pair[data-pair="cinema-experience"] button,#combo-demo button {color:#ffdfae}
+.pair-price {margin-top:auto;border-top:1px solid #96787855;padding-top:16px}
+.pair-price>div {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:14px;margin:6px 0 14px}
+.pair-price strong {font:400 30px/1.2 Fraunces,serif;white-space:nowrap}
+.pair .button {width:100%;padding:12px 10px;font-size:14px;white-space:normal;text-align:center}
+.pair-more {display:flex;flex-wrap:wrap;gap:6px 24px}
+.button.primary[data-contact-channel="whatsapp"]::before {content:"";flex:0 0 20px;height:20px;background:url('/assets/whatsapp.svg') center / contain no-repeat}
+#combo-demo {border:1px solid #816457;background:#211923;color:white;width:min(94vw,640px);max-height:90dvh;border-radius:18px;padding:16px;text-align:right}
+#combo-demo::backdrop {background:#100b12db}
+#combo-demo video {width:100%;max-height:60dvh}
+#combo-demo p {font-size:13px;text-align:center;margin:14px 0 0}
+.pair-example {background:linear-gradient(#1c10265e,#170b16dc),url('/assets/vitrine/chegada-lia.webp') center/cover;text-align:center;padding:64px 12px;border-radius:12px}
+.pair-example h3 {font:italic 38px Fraunces,serif;margin:16px 0;color:#fff2d7}
+.pair-example summary {padding:12px;text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){
+  #combo-demo[open] [data-sample="notice"] h3 {animation:announce-date 1.4s ease-out}
+  @keyframes announce-date {from {opacity:0;transform:translateY(14px)}}
+}
+@media(max-width:767px){.hero-actions .watch {font-size:.76rem}.hero-actions{gap:3px 11px}.pair-list{margin:18px 0}}
