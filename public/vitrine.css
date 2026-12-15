@@ -813,3 +813,26 @@ html[data-catalog-state=pending] [data-hero-price],[data-hero-price][hidden]{dis
   .pair-price {padding-top:11px}
   .pair-price>div {margin:4px 0 9px}
 }
+
+/* Conversion pass: brand-led WhatsApp actions next to each experience. */
+.showpiece-copy .button[data-contact-channel="whatsapp"]{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:48px;padding:12px 18px;border:1px solid #c6a57b;
+  border-radius:999px;background:#f5dfbc;color:#2a1e1c;
+  font-weight:800;text-decoration:none;max-width:100%;white-space:normal;text-align:center
+}
+.showpiece-copy .button[data-contact-channel="whatsapp"]::before,
+.pair-dialog-contact::before{content:"";flex:0 0 20px;height:20px;background:url('/assets/whatsapp.svg') center / contain no-repeat}
+.showpiece-copy .button[data-contact-channel="whatsapp"]::after{content:none}
+.showpiece-copy .button[data-contact-channel="whatsapp"]:hover{background:#fff0d8;border-color:#946d44;text-decoration:none}
+.showpiece-copy .button[data-contact-channel="whatsapp"]:focus-visible{outline:2px solid #10674d;outline-offset:3px}
+.pair-dialog-contact{display:flex;margin:12px auto 0;width:fit-content;max-width:100%;white-space:normal}
+.pair-example small{display:block;margin-top:10px;line-height:1.5;color:#fff2d7}
+.pair button,.pair-more a,#combo-demo button{min-height:44px}
+.premiere-next{position:sticky;bottom:0;background:#211923;z-index:2}
+@media(max-width:767px){
+  .showpiece-copy .button[data-contact-channel="whatsapp"]{width:100%}
+  .premiere-next{padding:8px 15px 12px;gap:5px}
+  .premiere-next p{font-size:.78rem;margin:0}
+  .premiere-next .button{width:100%;min-height:44px;padding-block:10px}
+}
