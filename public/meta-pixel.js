@@ -83,7 +83,7 @@ export function mountMetaPixel({
   };
   const markPricing = () => { if (!active) return; pricingSeen = true; custom('PricingViewed'); };
   const markQuote = () => { if (!active) return; quoteSeen = true; custom('QuoteViewed'); };
-  const sections = [['trabalhos','PortfolioViewed'],['formatos','PricingViewed'],['como-funciona','ProcessViewed'],['duvidas','FAQViewed'],['orcamento','QuoteViewed']];
+  const sections = [['trabalhos','PortfolioViewed'],['combos','CombosViewed'],['formatos','PricingViewed'],['como-funciona','ProcessViewed'],['duvidas','FAQViewed'],['orcamento','QuoteViewed']];
   function observeSections() {
     observer?.disconnect();
     if (typeof win.IntersectionObserver !== 'function') return;
@@ -157,12 +157,13 @@ export function mountMetaPixel({
       // Contact means a click to a channel, NOT a received message or paid order.
       custom('QuoteClicked');
       const format = a.dataset.format;
-      const source = a.closest('#catalogo-completo') ? 'catalog' : a.closest('#formatos') ? 'pricing' : 'portfolio';
+      const source = a.dataset.combo ? 'combo' : a.closest('#catalogo-completo') ? 'catalog' : a.closest('#formatos') ? 'pricing' : 'portfolio';
+      if (formats.has(a.dataset.combo)) custom('ComboContactClicked', {format:a.dataset.combo}, 'combo-contact:'+a.dataset.combo);
       if (formats.has(format)) { if (source !== 'portfolio') markPricing(); custom('FormatSelected', {format,source}, 'format:' + format + ':' + source); }
       contacted = true;
       const channel = a.id === 'instagram-contact' || a.dataset.contactChannel === 'instagram' ? 'instagram' : 'whatsapp';
       const placement = a.dataset.contactPlacement;
-      if (['hero','header','quote','fallback','portfolio','pricing','catalog','occasion','theme'].includes(placement)) custom('ContactPlacement', {channel,placement}, 'placement:' + placement);
+      if (['hero','header','quote','fallback','portfolio','pricing','catalog','occasion','theme','combo'].includes(placement)) custom('ContactPlacement', {channel,placement}, 'placement:' + placement);
       if (!seen.has('contact:' + channel)) {
         seen.add('contact:' + channel);
         win.fbq('trackSingle', pixelId, 'Contact');
@@ -183,6 +184,10 @@ export function mountMetaPixel({
     if (a.id === 'hero-experiment') custom('DemoOpened');
   }, {capture: true});
 
+  root.addEventListener('lumevia-combo-preview', event => {
+    const {format,type} = event.detail || {};
+    if (formats.has(format) && ['notice','digital','cinema','cinema-experience'].includes(type)) custom('ComboPreviewOpened',{format,type},'combo-preview:'+format+':'+type);
+  });
   const catalog = root.getElementById('catalogo-completo');
   catalog?.addEventListener('toggle', () => { if (catalog.open) { markPricing(); custom('CatalogOpened'); } });
   const addons = catalog?.querySelector('.catalog-addons');
