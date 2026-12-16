@@ -8,6 +8,10 @@ Identity Federation. Só imagem e `LUMEVIA_RELEASE` mudam; runtime, variáveis,
 ingress, memória e escala do serviço são preservados, e o preflight aborta
 se a configuração viva divergir do contrato do repositório.
 
+O tráfego do serviço segue sempre a revisão mais recente
+(`update-traffic --to-latest`, ajustado em 16/12/2026). Sem isso, a revisão
+nova nasce sem tráfego e é aposentada pelo Cloud Run.
+
 A publicação das regras do Firestore é separada
 (`.github/workflows/firestore-deploy.yml`, identidade
 `lumevia-rules-deployer`) e publica somente o banco nomeado `lumevia`.
