@@ -209,7 +209,7 @@ export function mountMetaPixel({
   const addons = catalog?.querySelector('.catalog-addons');
   addons?.addEventListener('toggle', () => { if (addons.open) { markPricing(); custom('AddonsOpened'); } });
   // Public, fixed content IDs only. Never send URLs, text, names, or invite details.
-  const exampleIds = new Set(['sopro-na-vitrine','constelacoes-na-vitrine','passagem-secreta','invite-premiere']);
+  const exampleIds = new Set(['sopro-na-vitrine','passagem-secreta','invite-premiere']);
   const exampleId = node => {
     const el = node.closest?.('.showpiece,#invite-premiere');
     return el && exampleIds.has(el.id) ? el.id : null;
@@ -315,7 +315,6 @@ export function mountMetaPixel({
     for (const [selector,film,placement] of [
       ['#sopro-na-vitrine lia-convite','sopro-lia','portfolio'],
       ['#invite-premiere lia-convite','sopro-lia','demo'],
-      ['#constelacoes-na-vitrine clara-convite','constelacoes','portfolio'],
       ['#passagem-secreta miguel-convite','passagem-secreta','portfolio']
     ]) bindFilm(root.querySelector(selector)?.shadowRoot?.querySelector('video'),film,placement);
   }
