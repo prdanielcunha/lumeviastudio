@@ -149,7 +149,7 @@ test('detailed video, theme and scroll events distinguish examples, seek and com
  await page.goto('/');
  await expect.poll(()=>page.evaluate(()=>typeof window.fbq)).toBe('function');
  await page.evaluate(()=>{
-  const v=document.querySelector('#filme-casal video');
+  const v=document.querySelector('#combo-demo video');
   let intervals=[];
   Object.defineProperty(v,'duration',{get:()=>100});
   Object.defineProperty(v,'played',{get:()=>({length:intervals.length,start:i=>intervals[i][0],end:i=>intervals[i][1]})});
@@ -163,8 +163,8 @@ test('detailed video, theme and scroll events distinguish examples, seek and com
  const events=()=>page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)));
  let q=await events();
  expect(q).toEqual(expect.arrayContaining([
-  ['trackSingleCustom','1145149864797117','LumeviaFilmStarted',{film:'helena-tomas',placement:'portfolio'}],
-  ['trackSingleCustom','1145149864797117','LumeviaFilmProgress',{film:'helena-tomas',placement:'portfolio',percent:25}],
+  ['trackSingleCustom','1145149864797117','LumeviaFilmStarted',{film:'trenzinho-lia',placement:'combo'}],
+  ['trackSingleCustom','1145149864797117','LumeviaFilmProgress',{film:'trenzinho-lia',placement:'combo',percent:25}],
   ['trackSingleCustom','1145149864797117','LumeviaThemeSelected',{theme:'safari'}],
   ['trackSingleCustom','1145149864797117','LumeviaRevealCompleted',{example:'sopro-na-vitrine'}]
  ]));
