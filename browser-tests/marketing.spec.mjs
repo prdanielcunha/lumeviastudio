@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('Sopro na abertura, experiência infantil antes do casamento e orçamento', async ({ page }) => {
+test('Sopro na abertura, experiência infantil e orçamento', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'O aniversário vira um filme.' })).toBeVisible();
@@ -8,11 +8,10 @@ test('Sopro na abertura, experiência infantil antes do casamento e orçamento',
   await expect(page.locator('#teaser')).toHaveAttribute('data-src', /sopro-lia-abertura\.mp4$/);
   await expect(page.locator('#filme-trem')).toHaveCount(0);
   const examples = page.locator('#trabalhos .showpiece');
-  await expect(examples).toHaveCount(4);
+  await expect(examples).toHaveCount(3);
   await expect(examples.nth(0)).toHaveAttribute('id', 'sopro-na-vitrine');
-  await expect(examples.nth(1)).toHaveAttribute('id', 'filme-casal');
-  await expect(examples.nth(2)).toHaveAttribute('id', 'constelacoes-na-vitrine');
-  await expect(examples.nth(3)).toHaveAttribute('id', 'passagem-secreta');
+  await expect(examples.nth(1)).toHaveAttribute('id', 'constelacoes-na-vitrine');
+  await expect(examples.nth(2)).toHaveAttribute('id', 'passagem-secreta');
   await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
 
@@ -103,11 +102,8 @@ test('players na página, convite da Lia e constelação aprovada com três pain
   await revealSopro.click();
   await expect(sopro.getByRole('heading', { name: 'Lia faz 2' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Assistir ao filme do casal' }).click();
-  await expect(page.locator('#filme-casal source')).toHaveAttribute('src', /helena-e-tomas\.mp4$/);
-  await expect.poll(() => page.locator('#filme-casal video').evaluate(video => video.currentTime)).toBeGreaterThan(0.1);
-  const weddingDraft = new URL(await page.getByRole('link', { name: 'Quero um filme de casamento' }).getAttribute('href'));
-  expect(weddingDraft.searchParams.get('text')).toContain('*Ocasião:* Casamento');
+  await expect(page.locator('#filme-casal')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Quero um filme de casamento' })).toHaveCount(0);
 
   const clara = page.locator('#constelacoes-na-vitrine clara-convite');
   await clara.getByRole('button', { name: 'Reproduzir abertura' }).click();
@@ -268,8 +264,8 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
     await expect(page.locator('.header-quote')).toBeVisible();
     await expect(page.locator('#whatsapp-direct')).toBeVisible();
     await expect(page.locator('#hero-title')).toHaveCSS('font-family', /Fraunces/);
-    await expect(page.locator('#trabalhos .showpiece')).toHaveCount(4);
-    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(4);
+    await expect(page.locator('#trabalhos .showpiece')).toHaveCount(3);
+    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(3);
     const dimensions = await page.evaluate(() => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth,
@@ -331,7 +327,7 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
     expect(geometry.captionLeft).toBeCloseTo(geometry.galleryLeft, 0);
     expect(geometry.captionLeft).toBeCloseTo(geometry.headerLeft, 0);
     expect(geometry.scroll).toBeLessThanOrEqual(geometry.viewport + 1);
-    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(4);
+    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(3);
   }
 });
 
