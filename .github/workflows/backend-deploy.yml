@@ -1,0 +1,194 @@
+# Lumévia — deploy automático da API (Cloud Run lumevia-api)
+#
+# ATENÇÃO AO PRIMEIRO RUN: este arquivo entra no trigger (paths abaixo),
+# então o merge do PR que adiciona este workflow JÁ dispara um deploy real
+# da API a partir da main. Só mergear depois do checklist de
+# provisionamento único (BRIEF.md) concluído e conferido.
+#
+# Desenho de segurança:
+# - Nunca roda em pull_request. Só push na main ou workflow_dispatch, e o
+#   job de deploy exige repo e ref exatos. O provider WIF existente também
+#   só aceita assertion.ref == refs/heads/main deste repositório
+#   (scripts/setup-release-identity.sh), então dispatch de outra branch
+#   falha na autenticação, antes de qualquer escrita.
+# - Identidade dedicada nova (lumevia-api-deployer), separada da do
+#   Hosting e da de runtime. Sem chave JSON, sem segredo no GitHub.
+# - O deploy atualiza SOMENTE imagem e LUMEVIA_RELEASE. Runtime SA, env
+#   vars (mídia, marketing, bucket, banco), ingress, memória, CPU e
+#   escala atuais do serviço são preservados. O preflight lê a
+#   configuração viva e falha fechado se algo divergir do esperado.
+# - Nada aqui toca Hosting, Firestore, banco (default) ou outros produtos.
+name: Lumévia — deploy API Cloud Run
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-deploy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lumevia-api-production
+  cancel-in-progress: false
+jobs:
+  validate:
+    # Sem id-token neste job: build e smoke sem nenhum acesso à nuvem,
+    # iguais aos do backend-build.yml.
+    if: github.repository == 'prdanielcunha/lumeviastudio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build local image (no cloud access)
+        run: docker build -t lumevia-api-ci backend
+      - name: Smoke test without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name lumevia-api-ci -p 127.0.0.1:18084:8080 -e FIREBASE_PROJECT_ID=millionsnest -e LUMEVIA_DATABASE_ID=lumevia -e LUMEVIA_ENABLE_MEDIA=false -e LUMEVIA_RELEASE=ci lumevia-api-ci
+          trap 'docker logs lumevia-api-ci || true; docker rm -f lumevia-api-ci || true' EXIT
+          ready=false
+          for attempt in {1..30}; do
+            if curl --max-time 3 --fail --silent --show-error --output /tmp/lumevia-health.json http://127.0.0.1:18084/healthz && jq -e '.ok==true and .service=="lumevia-api" and .mediaEnabled==false' /tmp/lumevia-health.json; then
+              ready=true
+              break
+            fi
+            docker inspect --format='{{.State.Status}}' lumevia-api-ci
+            sleep 1
+          done
+          if [[ "$ready" != true ]]; then
+            cat /tmp/lumevia-health.json 2>/dev/null || true
+            exit 1
+          fi
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18084/api/me/orders)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18084/api/studio/projects)" = 401
+      - name: Reject default database at boot
+        run: |
+          set +e
+          output=$(timeout 15 docker run --rm -e FIREBASE_PROJECT_ID=millionsnest -e LUMEVIA_DATABASE_ID='(default)' lumevia-api-ci 2>&1)
+          code=$?
+          set -e
+          printf '%s\n' "$output"
+          test "$code" = 1
+          grep -q 'Runtime target rejected' <<<"$output"
+  deploy:
+    needs: validate
+    if: github.repository == 'prdanielcunha/lumeviastudio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: millionsnest
+      PROJECT_NUMBER: '555464791734'
+      REGION: us-central1
+      SERVICE: lumevia-api
+      RUNTIME_SA: lumevia-runtime@millionsnest.iam.gserviceaccount.com
+      # Identidade dedicada NOVA, a provisionar uma única vez (BRIEF.md).
+      # Não reutilizar a do Hosting (lumevia-hosting-deployer) nem a de
+      # runtime (lumevia-runtime).
+      DEPLOYER: lumevia-api-deployer@millionsnest.iam.gserviceaccount.com
+      PROVIDER: projects/555464791734/locations/global/workloadIdentityPools/mn-lumevia-github/providers/github
+      # Repositório Artifact Registry EXISTENTE, o mesmo que
+      # scripts/deploy-api.sh já usa. É compartilhado com outros produtos
+      # MillionsNest: o papel writer nele permite push de outras imagens
+      # desse repositório. Ver risco e alternativa no BRIEF.md.
+      IMAGE: us-central1-docker.pkg.dev/millionsnest/millionsnest-web/lumevia-api:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/release-guard.mjs
+      - name: Authenticate dedicated Lumévia API deploy identity
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.PROJECT }}
+          workload_identity_provider: ${{ env.PROVIDER }}
+          service_account: ${{ env.DEPLOYER }}
+      - uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ env.PROJECT }}
+      - name: Preflight — fail closed on any divergence from the live service
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Projeto exato, pelo número imutável.
+          test "$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')" = "$PROJECT_NUMBER"
+          # Configuração viva do serviço: só leitura. Qualquer divergência
+          # dos valores que o repo define (scripts/deploy-api.sh,
+          # backend/core.mjs) aborta ANTES de build, push ou deploy.
+          gcloud run services describe "$SERVICE" --project="$PROJECT" --region="$REGION" --format=json > /tmp/lumevia-service-live.json
+          jq -e --arg runtime "$RUNTIME_SA" '
+            .spec.template.spec.serviceAccountName == $runtime
+            and ([.spec.template.spec.containers[0].env[]? | select(.name=="FIREBASE_PROJECT_ID") | .value] == ["millionsnest"])
+            and ([.spec.template.spec.containers[0].env[]? | select(.name=="LUMEVIA_DATABASE_ID") | .value] == ["lumevia"])
+            and ([.spec.template.spec.containers[0].env[]? | select(.name=="LUMEVIA_ENABLE_MEDIA") | .value] | length == 1 and (.[0] == "true" or .[0] == "false"))
+            and ([.spec.template.spec.containers[0].env[]? | select(.name=="LUMEVIA_MARKETING_ENABLED") | .value] | length <= 1)
+            and (([.spec.template.spec.containers[0].ports[]?.containerPort] | length == 0) or ([.spec.template.spec.containers[0].ports[]?.containerPort] == [8080]))
+            and (.spec.template.spec.containers[0].image | startswith("us-central1-docker.pkg.dev/millionsnest/millionsnest-web/lumevia-api:"))
+          ' /tmp/lumevia-service-live.json > /dev/null || {
+            echo "::error::Live lumevia-api configuration diverges from the repository contract. Stop and confirm in Google Cloud before deploying."
+            exit 1
+          }
+          # Mídia ligada exige o bucket dedicado exato já configurado.
+          MEDIA="$(jq -er '[.spec.template.spec.containers[0].env[]? | select(.name=="LUMEVIA_ENABLE_MEDIA") | .value][0]' /tmp/lumevia-service-live.json)"
+          if [[ "$MEDIA" == "true" ]]; then
+            jq -e '[.spec.template.spec.containers[0].env[]? | select(.name=="LUMEVIA_BUCKET") | .value] == ["mn-lumevia-private-555464791734"]' /tmp/lumevia-service-live.json > /dev/null || {
+              echo "::error::Media is enabled but LUMEVIA_BUCKET is not the dedicated Lumévia bucket. Stop and confirm."
+              exit 1
+            }
+          fi
+          MARKETING="$(jq -er '[.spec.template.spec.containers[0].env[]? | select(.name=="LUMEVIA_MARKETING_ENABLED") | .value] | if length == 0 then "false" else .[0] end' /tmp/lumevia-service-live.json)"
+          [[ "$MARKETING" == "true" || "$MARKETING" == "false" ]] || {
+            echo "::error::Invalid live LUMEVIA_MARKETING_ENABLED value. Stop and confirm."
+            exit 1
+          }
+          echo "MEDIA=$MEDIA" >> "$GITHUB_ENV"
+          echo "MARKETING=$MARKETING" >> "$GITHUB_ENV"
+          echo "Preflight OK: service=$SERVICE region=$REGION runtime=$RUNTIME_SA media=$MEDIA marketing=$MARKETING"
+      - name: Build and push image
+        shell: bash
+        run: |
+          set -euo pipefail
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" backend
+          docker push "$IMAGE"
+      - name: Deploy new revision — image and release only, preserve the rest
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Sem --service-account, --allow-unauthenticated, --set-env-vars,
+          # --memory, --cpu, --min/max-instances, --concurrency, --timeout
+          # ou --port: tudo isso permanece como está no serviço atual.
+          # Só a imagem e LUMEVIA_RELEASE mudam. O preflight já conferiu
+          # que a configuração viva é a esperada.
+          gcloud run deploy "$SERVICE" \
+            --project="$PROJECT" \
+            --region="$REGION" \
+            --image="$IMAGE" \
+            --update-env-vars="LUMEVIA_RELEASE=${{ github.sha }}" \
+            --quiet
+      - name: Verify live API — direct URL and custom domain
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="$(gcloud run services describe "$SERVICE" --project="$PROJECT" --region="$REGION" --format='value(status.url)')"
+          test -n "$URL"
+          for base in "$URL" "https://lumevia.millionsnest.com"; do
+            curl --retry 5 --retry-delay 5 --fail --silent --show-error "$base/api/healthz" \
+              | jq -e --arg sha "${{ github.sha }}" --arg media "$MEDIA" --arg marketing "$MARKETING" \
+                  '.ok == true and .service == "lumevia-api" and .release == $sha
+                   and .mediaEnabled == ($media == "true")
+                   and .marketingEnabled == ($marketing == "true")' > /dev/null
+            test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/studio/projects")" = 401
+            test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/me/orders")" = 401
+          done
+          echo "LUMEVIA_API_RELEASE=${{ github.sha }}"
+          echo "LUMEVIA_API_URL=$URL"

@@ -1,0 +1,121 @@
+# Lumévia — publicação automática das regras do Firestore (banco lumevia)
+#
+# Arquivo separado do deploy da API, de propósito: identidade própria,
+# trigger próprio e risco próprio. Regra de segurança não deve depender
+# do sucesso de um deploy de container, nem o contrário.
+#
+# ATENÇÃO — MUDANÇA DE POLÍTICA DO REPO: docs/DEPLOY.md diz hoje que
+# "mudanças de regras devem ser promovidas explicitamente por operador".
+# Este workflow troca a promoção manual por publicação automática a cada
+# merge na main que toque firestore.rules. Só mergear se Daniel aprovar
+# essa mudança de política explicitamente. Alternativa conservadora:
+# trocar o trigger push por workflow_dispatch apenas (publicação manual
+# com um clique, ainda sem login nem upload manual) — ver BRIEF.md.
+#
+# ATENÇÃO AO PRIMEIRO RUN: este arquivo entra no trigger (paths abaixo),
+# então o merge do PR que adiciona este workflow JÁ publica as regras
+# atuais da main no banco lumevia. Só mergear depois do checklist de
+# provisionamento único (BRIEF.md) concluído e conferido.
+#
+# Desenho de segurança:
+# - Nunca roda em pull_request. Só push na main ou workflow_dispatch, e o
+#   job de publicação exige repo e ref exatos. O provider WIF existente
+#   também só aceita assertion.ref == refs/heads/main deste repositório.
+# - Teste no emulador ANTES de publicar, sempre. Se o teste falhar, nada
+#   é publicado.
+# - Identidade dedicada nova (lumevia-rules-deployer), separada da do
+#   Hosting, da API e da de runtime. Sem chave JSON, sem segredo.
+# - Publica SOMENTE firestore:lumevia (banco nomeado), com firebase.json,
+#   no projeto millionsnest. Nunca o banco (default), nunca Hosting.
+#   Ressalva honesta: roles/firebaserules.admin tem escopo de projeto e
+#   tecnicamente alcança regras de outros bancos/Storage do projeto
+#   millionsnest; o comando e o release-guard restringem o destino
+#   efetivo, não é isolamento IAM perfeito (mesma ressalva que
+#   docs/DEPLOY.md já faz para o Hosting Admin).
+name: Lumévia — publicação regras Firestore
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firestore.rules'
+      - 'firebase.json'
+      - '.github/workflows/firestore-deploy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lumevia-firestore-rules-production
+  cancel-in-progress: false
+jobs:
+  validate:
+    # Sem id-token neste job: emulador isolado, nenhum acesso à nuvem.
+    # Mesmas versões e comando do firestore-security.yml, mais o
+    # release-guard que trava o alvo no banco nomeado lumevia.
+    if: github.repository == 'prdanielcunha/lumeviastudio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: node scripts/release-guard.mjs
+      - run: npm install --no-save --package-lock=false firebase@13.4.0 @firebase/rules-unit-testing@6.0.0 firebase-tools@15.37.0
+      - run: npx firebase emulators:exec --config firebase.emulator.json --only firestore --project demo-lumevia 'node --test rules-tests/firestore.test.mjs'
+        env:
+          CI: 'true'
+  deploy:
+    needs: validate
+    if: github.repository == 'prdanielcunha/lumeviastudio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: millionsnest
+      # Identidade dedicada NOVA, a provisionar uma única vez (BRIEF.md).
+      DEPLOYER: lumevia-rules-deployer@millionsnest.iam.gserviceaccount.com
+      PROVIDER: projects/555464791734/locations/global/workloadIdentityPools/mn-lumevia-github/providers/github
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Trava o alvo antes de autenticar: firebase.json precisa apontar
+      # exatamente para o banco nomeado lumevia, sem (default).
+      - run: node scripts/release-guard.mjs
+      - run: npm install --no-save --package-lock=false firebase-tools@15.37.0
+      - name: Authenticate dedicated Lumévia rules deploy identity
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ env.PROJECT }}
+          workload_identity_provider: ${{ env.PROVIDER }}
+          service_account: ${{ env.DEPLOYER }}
+      - name: Publish only named-database Firestore rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          # --only firestore:lumevia publica as regras do banco nomeado
+          # configurado em firebase.json. Nunca rodar firebase deploy sem
+          # --only neste repositório (docs/GO_LIVE.md).
+          npx --no-install firebase deploy --only firestore:lumevia --config firebase.json --project millionsnest --non-interactive
+      - name: Verify API still healthy after rules publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          # A API usa Admin SDK (ignora regras), então isto é só um sinal
+          # de que nada quebrou ao redor. A propagação das regras pode
+          # levar alguns minutos (docs do Firebase); não há leitura
+          # direta das regras publicadas neste passo.
+          curl --retry 3 --fail --silent --show-error https://lumevia.millionsnest.com/api/healthz \
+            | jq -e '.ok == true and .service == "lumevia-api"' > /dev/null
+          echo "LUMEVIA_FIRESTORE_RULES_PUBLISHED database=lumevia sha=${{ github.sha }}"
