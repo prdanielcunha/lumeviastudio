@@ -264,8 +264,8 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
     await expect(page.locator('.header-quote')).toBeVisible();
     await expect(page.locator('#whatsapp-direct')).toBeVisible();
     await expect(page.locator('#hero-title')).toHaveCSS('font-family', /Fraunces/);
-    await expect(page.locator('#trabalhos .showpiece')).toHaveCount(4);
-    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(4);
+    await expect(page.locator('#trabalhos .showpiece')).toHaveCount(3);
+    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(3);
     const dimensions = await page.evaluate(() => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth,
@@ -327,7 +327,7 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
     expect(geometry.captionLeft).toBeCloseTo(geometry.galleryLeft, 0);
     expect(geometry.captionLeft).toBeCloseTo(geometry.headerLeft, 0);
     expect(geometry.scroll).toBeLessThanOrEqual(geometry.viewport + 1);
-    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(4);
+    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(3);
   }
 });
 
