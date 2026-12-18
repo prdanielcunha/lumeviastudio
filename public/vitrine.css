@@ -334,6 +334,7 @@ button, summary { cursor: pointer; }
 .constellation-screen { width: 100%; max-width: 295px; justify-self: start; border: 1px solid #f4dec44a; }
 .constellation-screen clara-convite { display: block; width: 100%; aspect-ratio: 512 / 910; }
 .constellation-screen miguel-convite { display: block; width: 100%; }
+.constellation-screen video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: var(--midnight); }
 .reveal-gallery ::part(abertura) {
   border: 1px solid #ffe6c1af;
   border-radius: 30px;
