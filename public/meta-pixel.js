@@ -209,7 +209,7 @@ export function mountMetaPixel({
   const addons = catalog?.querySelector('.catalog-addons');
   addons?.addEventListener('toggle', () => { if (addons.open) { markPricing(); custom('AddonsOpened'); } });
   // Public, fixed content IDs only. Never send URLs, text, names, or invite details.
-  const exampleIds = new Set(['sopro-na-vitrine','passagem-secreta','invite-premiere']);
+  const exampleIds = new Set(['sopro-na-vitrine','passagem-secreta','cha-revelacao','invite-premiere']);
   const exampleId = node => {
     const el = node.closest?.('.showpiece,#invite-premiere');
     return el && exampleIds.has(el.id) ? el.id : null;
@@ -312,6 +312,7 @@ export function mountMetaPixel({
   function scanFilms() {
     bindFilm(root.getElementById('teaser'),'sopro-lia','hero');
     bindFilm(root.querySelector('#combo-demo video'),'trenzinho-lia','combo');
+    bindFilm(root.querySelector('#cha-revelacao video'),'cha-revelacao','portfolio');
     for (const [selector,film,placement] of [
       ['#sopro-na-vitrine lia-convite','sopro-lia','portfolio'],
       ['#invite-premiere lia-convite','sopro-lia','demo'],
