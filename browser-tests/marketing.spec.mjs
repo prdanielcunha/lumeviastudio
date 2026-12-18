@@ -8,12 +8,15 @@ test('Sopro na abertura, experiência infantil e orçamento', async ({ page }) =
   await expect(page.locator('#teaser')).toHaveAttribute('data-src', /sopro-lia-abertura\.mp4$/);
   await expect(page.locator('#filme-trem')).toHaveCount(0);
   const examples = page.locator('#trabalhos .showpiece');
-  await expect(examples).toHaveCount(3);
+  await expect(examples).toHaveCount(4);
   await expect(examples.nth(0)).toHaveAttribute('id', 'sopro-na-vitrine');
   await expect(examples.nth(1)).toHaveAttribute('id', 'passagem-secreta');
   await expect(examples.nth(2)).toHaveAttribute('id', 'cha-revelacao');
   await expect(page.locator('#cha-revelacao video')).toHaveAttribute('src', '/assets/vitrine/cha-revelacao.mp4');
   await expect(page.locator('#cha-revelacao video')).toHaveAttribute('poster', '/assets/vitrine/cha-revelacao.webp');
+  await expect(examples.nth(3)).toHaveAttribute('id', 'infantil-safari');
+  await expect(page.locator('#infantil-safari video')).toHaveAttribute('src', '/assets/vitrine/infantil-safari.mp4');
+  await expect(page.locator('#infantil-safari video')).toHaveAttribute('poster', '/assets/vitrine/infantil-safari.webp');
   await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
 
@@ -40,7 +43,7 @@ test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
   await expect(page.locator('[data-pricing="cinema-experience"]')).toContainText('R$ 99,90');
   const gallery = page.getByRole('region', { name: 'A história continua com um gesto.' });
   const screens = gallery.locator('.constellation-screen');
-  await expect(screens).toHaveCount(2);
+  await expect(screens).toHaveCount(3);
   for (const screen of await screens.all()) {
     const bounds = await screen.boundingBox();
     expect(bounds.width).toBeGreaterThanOrEqual(150);
@@ -239,8 +242,8 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
     await expect(page.locator('.header-quote')).toBeVisible();
     await expect(page.locator('#whatsapp-direct')).toBeVisible();
     await expect(page.locator('#hero-title')).toHaveCSS('font-family', /Fraunces/);
-    await expect(page.locator('#trabalhos .showpiece')).toHaveCount(3);
-    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(3);
+    await expect(page.locator('#trabalhos .showpiece')).toHaveCount(4);
+    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(4);
     const dimensions = await page.evaluate(() => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth,
@@ -302,7 +305,7 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
     expect(geometry.captionLeft).toBeCloseTo(geometry.galleryLeft, 0);
     expect(geometry.captionLeft).toBeCloseTo(geometry.headerLeft, 0);
     expect(geometry.scroll).toBeLessThanOrEqual(geometry.viewport + 1);
-    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(3);
+    await expect(page.locator('#trabalhos .collection .showpiece')).toHaveCount(4);
   }
 });
 
