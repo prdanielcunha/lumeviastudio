@@ -7,9 +7,10 @@ const label=p=>labels[p.id]?.[0]===p.name?labels[p.id][1]:p.name;
 // The existing commercial WhatsApp destination is retained for contextual drafts.
 const contactUrl=(name)=>'https://wa.me/554399907071?text='+encodeURIComponent("Oi, Lumévia! Vim pelo site e gostaria de pedir um orçamento."+'\n\n*Formato:* '+name);
 const value=p=>p.id==='cinema'?'filme':p.id==='cinema-experience'?'interativo':p.id;
+const prazo={'digital':1,'magic':2,'cinema':2,'cinema-experience':3,'signature':5,'signature-experience':7};
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
 function reference(p){if(!p.previousLaunchCents)return null;const n=el('small',p.previousScope?'Tabela anterior ('+p.previousScope+'): ':'Tabela anterior: ','previous-price');n.append(el('s',money(p.previousLaunchCents)));return n}
-function price(p,n){n.replaceChildren(el('span','A partir de'),el('strong',money(p.launchCents)));const old=reference(p);if(old)n.append(old)}
+function price(p,n){n.replaceChildren(el('span','A partir de'),el('strong',money(p.launchCents)));const old=reference(p);if(old)n.append(old);if(prazo[p.id])n.append(el('small','Prévia em até '+prazo[p.id]+(prazo[p.id]>1?' dias úteis':' dia útil'),'delivery-time'))}
 export function renderLiveCatalog(d){
  displayPairs(d,money,contactUrl,label);
  const root=document.documentElement,available=!!d;
