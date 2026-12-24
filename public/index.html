@@ -61,14 +61,14 @@ details{border-top:1px solid #0002;padding:14px 0}summary{font-weight:700;cursor
 .offer.card{border:1px solid #f5dfbb33;border-radius:24px;padding:14px 18px 20px;margin-top:22px;text-align:center}.offer.card.best{padding:14px 18px 20px}
 .card>img,.card>video{display:block;width:100%;margin:0 0 14px;border-radius:16px;aspect-ratio:4/3;object-fit:cover;object-position:50% 60%}
 .card .price{margin-bottom:16px}.other{text-align:center;padding:30px 0 6px}
-.meta-inline-choice.flow{position:static;width:auto;margin:28px 0 0;text-align:left}
-.meta-inline-choice.flow[hidden]{display:none}
+.meta-inline-choice.top{inset:max(8px,env(safe-area-inset-top)) 10px auto;max-width:460px;margin-inline:auto;padding:10px 12px}.top .meta-choice-actions button{min-height:38px}
+html body:has(#meta-inline-choice){padding-bottom:84px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar{transition:none}}
 </style></head>
-<body data-marketing-enabled="false" data-meta-pixel-id="1145149864797117">
+<body data-meta-notice="immediate" data-marketing-enabled="false" data-meta-pixel-id="1145149864797117">
 <main>
 <section class="hero">
- <video id="film" muted autoplay playsinline loop preload="metadata" aria-label="Filme de demonstração de convite"></video>
+ <video data-placement="hero" id="film" muted autoplay playsinline loop preload="metadata" aria-label="Filme de demonstração de convite"></video>
  <img class="logo" src="/assets/brand-lettering-oficial.webp" alt="Lumévia Studio">
  <div class="hero-text">
   <h1 id="title">A festa começa <em>no convite</em></h1>
@@ -82,7 +82,7 @@ details{border-top:1px solid #0002;padding:14px 0}summary{font-weight:700;cursor
  <h2>Imagine ele chegando <em>no grupo</em></h2>
  <p>Em vez de uma imagem parada, a família abre um filme.</p>
  <figure class="chat">
-  <div class="msg"><video muted loop playsinline preload="none" data-auto poster="/assets/vitrine/sereinha-fundo-do-mar.webp" src="/assets/vitrine/sereinha-fundo-do-mar.mp4"></video></div>
+  <div class="msg"><video data-film="sereinha-fundo-do-mar" data-placement="chat" muted loop playsinline preload="none" data-auto poster="/assets/vitrine/sereinha-fundo-do-mar.webp" src="/assets/vitrine/sereinha-fundo-do-mar.mp4"></video></div>
   <div class="msg txt">Que coisa mais linda! 😍</div>
   <div class="msg txt">Já confirmando, não perco por nada!</div>
   <figcaption>Simulação ilustrativa de conversa.</figcaption>
@@ -93,10 +93,10 @@ details{border-top:1px solid #0002;padding:14px 0}summary{font-weight:700;cursor
  <h2>Escolha um <em>universo</em></h2>
  <p>Deslize para o lado e toque para assistir. São exemplos com festas fictícias.</p>
  <div class="rail">
-  <article class="film"><video controls playsinline preload="none" poster="/assets/vitrine/navegadora-ilha.webp" src="/assets/vitrine/navegadora-ilha.mp4" aria-label="Filme de demonstração: Ilha tropical"></video><h3>Ilha tropical</h3><p>Malu faz 5 aninhos, de canoa pelo mar.</p><a data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
-  <article class="film"><video controls playsinline preload="none" poster="/assets/vitrine/infantil-safari.webp" src="/assets/vitrine/infantil-safari.mp4"></video><h3>Safári</h3><a data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
-  <article class="film"><video controls playsinline preload="none" poster="/assets/vitrine/sereinha-fundo-do-mar.webp" src="/assets/vitrine/sereinha-fundo-do-mar.mp4"></video><h3>Fundo do mar</h3><a data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
-  <article class="film"><video controls playsinline preload="none" poster="/assets/vitrine/cha-revelacao.webp" src="/assets/vitrine/cha-revelacao.mp4"></video><h3>Chá revelação</h3><a data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
+  <article class="film"><video data-film="navegadora-ilha" data-placement="portfolio" controls playsinline preload="none" poster="/assets/vitrine/navegadora-ilha.webp" src="/assets/vitrine/navegadora-ilha.mp4" aria-label="Filme de demonstração: Ilha tropical"></video><h3>Ilha tropical</h3><p>Malu faz 5 aninhos, de canoa pelo mar.</p><a data-example="navegadora-ilha" data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
+  <article class="film"><video data-film="infantil-safari" data-placement="portfolio" controls playsinline preload="none" poster="/assets/vitrine/infantil-safari.webp" src="/assets/vitrine/infantil-safari.mp4"></video><h3>Safári</h3><a data-example="infantil-safari" data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
+  <article class="film"><video data-film="sereinha-fundo-do-mar" data-placement="portfolio" controls playsinline preload="none" poster="/assets/vitrine/sereinha-fundo-do-mar.webp" src="/assets/vitrine/sereinha-fundo-do-mar.mp4"></video><h3>Fundo do mar</h3><a data-example="sereinha-fundo-do-mar" data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
+  <article class="film"><video data-film="cha-revelacao" data-placement="portfolio" controls playsinline preload="none" poster="/assets/vitrine/cha-revelacao.webp" src="/assets/vitrine/cha-revelacao.mp4"></video><h3>Chá revelação</h3><a data-example="cha-revelacao" data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
  </div>
  <p>Seu tema é outro? Conte para a gente.</p>
 </section>
@@ -104,9 +104,9 @@ details{border-top:1px solid #0002;padding:14px 0}summary{font-weight:700;cursor
 <section class="play">
  <h2>Convites que o convidado <em>pode tocar</em></h2>
  <p>Experimente antes de escolher.</p>
- <article class="show"><a href="/c/sopro-da-lia/"><img src="/assets/vitrine/sopro-da-lia.webp" alt="Elefantinho diante do bolo"></a><h3>O Sopro da Lia</h3><p>O elefantinho apaga a vela e o dedo na fumaça revela a festa.</p><a class="cta line" href="/c/sopro-da-lia/">Experimentar o convite</a></article>
- <article class="show"><video controls playsinline preload="none" poster="/assets/vitrine/final-trem-lia.webp" src="/assets/vitrine/o-trem-da-lia.mp4" aria-label="Filme de demonstração Trenzinho da Lia"></video><h3>Trenzinho da Lia</h3><p>O elefantinho chega de trem para a festa.</p><a class="cta line" data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
- <article class="show tall"><video controls playsinline preload="none" poster="/c/passagem-secreta/abertura.jpg" src="/assets/vitrine/passagem-secreta-miguel-v2.mp4" aria-label="Filme de demonstração A Passagem Secreta"></video><h3>A Passagem Secreta</h3><p>Uma varinha abre a passagem do castelo.</p><a class="cta line" data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
+ <article class="show"><a data-demo="sopro-lia" href="/c/sopro-da-lia/"><img src="/assets/vitrine/sopro-da-lia.webp" alt="Elefantinho diante do bolo"></a><h3>O Sopro da Lia</h3><p>O elefantinho apaga a vela e o dedo na fumaça revela a festa.</p><a class="cta line" data-demo="sopro-lia" href="/c/sopro-da-lia/">Experimentar o convite</a></article>
+ <article class="show"><video data-film="o-trem-da-lia" data-placement="interactive" controls playsinline preload="none" poster="/assets/vitrine/final-trem-lia.webp" src="/assets/vitrine/o-trem-da-lia.mp4" aria-label="Filme de demonstração Trenzinho da Lia"></video><h3>Trenzinho da Lia</h3><p>O elefantinho chega de trem para a festa.</p><a class="cta line" data-example="o-trem-da-lia" data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
+ <article class="show tall"><video data-film="passagem-secreta-miguel" data-placement="interactive" controls playsinline preload="none" poster="/c/passagem-secreta/abertura.jpg" src="/assets/vitrine/passagem-secreta-miguel-v2.mp4" aria-label="Filme de demonstração A Passagem Secreta"></video><h3>A Passagem Secreta</h3><p>Uma varinha abre a passagem do castelo.</p><a class="cta line" data-example="passagem-secreta-miguel" data-contact-channel="whatsapp" data-contact-placement="portfolio" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero um assim</a></article>
 </section>
 
 <section class="offers" id="formatos">
@@ -115,15 +115,15 @@ details{border-top:1px solid #0002;padding:14px 0}summary{font-weight:700;cursor
  <article class="offer card best"><img src="/assets/vitrine/chegada-lia.webp" alt="Elefantinho chegando à festa"><span class="tag">O mais completo</span>
   <h3>Filme que se toca</h3><p>O convidado assiste, toca na tela e descobre a festa.</p><p class="price"><span data-price="cinema-experience">Consulte o valor</span></p>
   <a class="cta" data-format="interativo" data-contact-channel="whatsapp" data-contact-placement="pricing" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero este</a></article>
- <article class="offer card"><video muted loop playsinline preload="none" data-auto poster="/assets/vitrine/infantil-safari.webp" src="/assets/vitrine/infantil-safari.mp4"></video>
+ <article class="offer card"><video data-film="infantil-safari" data-placement="pricing" muted loop playsinline preload="none" data-auto poster="/assets/vitrine/infantil-safari.webp" src="/assets/vitrine/infantil-safari.mp4"></video>
   <h3>Filme de convite</h3><p>Um vídeo no tema da festa, pronto para o grupo da família.</p><p class="price"><span data-price="cinema">Consulte o valor</span></p>
   <a class="cta line" data-format="cinema" data-contact-channel="whatsapp" data-contact-placement="pricing" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero este</a></article>
- <article class="offer card"><video muted loop playsinline preload="none" data-auto poster="/assets/vitrine/sereinha-fundo-do-mar.webp" src="/assets/vitrine/sereinha-fundo-do-mar.mp4"></video>
+ <article class="offer card"><video data-film="sereinha-fundo-do-mar" data-placement="pricing" muted loop playsinline preload="none" data-auto poster="/assets/vitrine/sereinha-fundo-do-mar.webp" src="/assets/vitrine/sereinha-fundo-do-mar.mp4"></video>
   <h3>História exclusiva</h3><p>Personagens e cenários criados do zero para a sua criança.</p><p class="price"><span data-price="signature">Consulte o valor</span></p>
   <a class="cta line" data-format="exclusivo" data-contact-channel="whatsapp" data-contact-placement="pricing" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Quero este</a></article>
  <div class="other"><h3>Procura algo mais simples?</h3><p>Temos outros tipos de convite. <strong><span data-from="digital">Consulte o valor</span></strong>.</p>
   <a class="cta line" data-format="outros" data-contact-channel="whatsapp" data-contact-placement="pricing" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Pedir orçamento no WhatsApp</a></div>
- <p><a style="color:#f2cf94" href="/c/sopro-da-lia/">Experimentar o convite interativo</a></p>
+ <p><a style="color:#f2cf94" data-demo="sopro-lia" href="/c/sopro-da-lia/">Experimentar o convite interativo</a></p>
 </section>
 
 <section class="steps" id="como-funciona">
@@ -143,7 +143,7 @@ details{border-top:1px solid #0002;padding:14px 0}summary{font-weight:700;cursor
  <p>Mande o tema e a data. A conversa é sem compromisso.</p>
  <a class="cta" id="whatsapp-contact" data-contact-channel="whatsapp" data-contact-placement="quote" href="https://connect.millionsnest.com/api/core/support/contact?product=lumevia&amp;source=website&amp;topic=sales&amp;open=1">Falar no WhatsApp</a>
  <p class="foot"><a href="https://www.instagram.com/lumeviastudio/">Instagram</a> | <a href="https://www.tiktok.com/@lumevia.studio">TikTok</a> | <a href="https://www.youtube.com/@canallumeviastudio">YouTube</a><br><a href="/conta/">Acompanhar encomenda</a> | <a href="/privacidade/">Privacidade</a></p>
- <div id="meta-inline-choice" class="meta-inline-choice flow" hidden><p>Podemos compartilhar sua navegação com a Meta para medir nossos anúncios?</p><div class="meta-choice-actions"><button type="button" data-meta-inline-reject>Não permitir</button><button type="button" data-meta-inline-accept>Permitir</button></div></div>
+ <div id="meta-inline-choice" class="meta-inline-choice top" hidden><p>Podemos compartilhar sua navegação com a Meta para medir nossos anúncios?</p><div class="meta-choice-actions"><button type="button" data-meta-inline-reject>Não permitir</button><button type="button" data-meta-inline-accept>Permitir</button></div></div>
  <button type="button" id="meta-pixel-preferences" hidden>Preferências de publicidade</button>
  <div id="meta-pixel-consent" class="meta-pixel-consent" hidden><div class="meta-pixel-actions"><button type="button" data-meta-reject>Não permitir</button><button type="button" data-meta-accept>Permitir medição</button></div></div>
 </section>
@@ -156,6 +156,7 @@ const q=new URLSearchParams(location.search).get('v');
 const chosen=Object.hasOwn(V,q);
 const [file]=V[chosen?q:'safari'];
 const film=document.getElementById('film');
+film.dataset.film=file;
 film.poster=`/assets/vitrine/${file}.webp`;film.src=`/assets/vitrine/${file}.mp4`;
 if(q==='cha')document.querySelector('.hero p').textContent='O suspense do chá revelação vira um filme, com a data e o local do encontro.';
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -179,5 +180,5 @@ try{
  }
 }catch{}
 </script>
-<script type="module" src="/meta-pixel.js?v=13"></script>
+<script type="module" src="/meta-pixel.js?v=14"></script>
 </body></html>

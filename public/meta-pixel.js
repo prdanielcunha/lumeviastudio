@@ -60,8 +60,9 @@ export function mountMetaPixel({
       }
       // The sticky header obscures the first pixels of the viewport.
       const visibleTop = Math.max(0, header?.getBoundingClientRect().bottom || 0);
-      const openingVisible = !!hero && hero.getBoundingClientRect().bottom > visibleTop + 1;
-      const footerVisible = !!footer && footer.getBoundingClientRect().top < win.innerHeight;
+      const immediate = root.body?.dataset.metaNotice === 'immediate';
+      const openingVisible = !immediate && !!hero && hero.getBoundingClientRect().bottom > visibleTop + 1;
+      const footerVisible = !immediate && !!footer && footer.getBoundingClientRect().top < win.innerHeight;
       inline.hidden = openingVisible || footerVisible;
     };
     win.addEventListener('scroll', revealNotice, {passive:true});
@@ -77,7 +78,7 @@ export function mountMetaPixel({
   let consentEpoch = 0;
   let maxScroll = 0;
   let pricingSeen = false, quoteSeen = false, contacted = false;
-  const formats = new Set(['filme','interativo','digital','magic','signature','signature-experience','sob-medida']);
+  const formats = new Set(['cinema','exclusivo','outros','experiencia','filme','interativo','digital','magic','signature','signature-experience','sob-medida']);
   const custom = (name, data = {}, key = name) => {
     if (!active || seen.has(key)) return;
     seen.add(key);
@@ -177,6 +178,7 @@ export function mountMetaPixel({
       contacted = true;
       const channel = a.id === 'instagram-contact' || a.dataset.contactChannel === 'instagram' ? 'instagram' : 'whatsapp';
       const placement = a.dataset.contactPlacement;
+      if (a.dataset.example) custom('ThemeContactClicked',{film:a.dataset.example},'theme-contact:'+a.dataset.example);
       const example = exampleId(a);
       if (example) custom('ExampleContactClicked',{example,channel},'example-contact:'+example+':'+channel);
       if (['hero','header','quote','fallback','portfolio','pricing','catalog','occasion','theme','combo'].includes(placement)) custom('ContactPlacement', {channel,placement}, 'placement:' + placement);
@@ -198,6 +200,7 @@ export function mountMetaPixel({
       }
     }
     if (a.id === 'hero-experiment') custom('DemoOpened');
+    if (a.dataset.demo) custom('DemoOpened',{example:a.dataset.demo},'demo:'+a.dataset.demo);
   }, {capture: true});
 
   root.addEventListener('lumevia-combo-preview', event => {
@@ -289,6 +292,8 @@ export function mountMetaPixel({
       if (!active) return;
       if (!video.paused && !video.seeking) startFilm(video,state);
       progressFilm(video,state);
+      // Looping films never fire "ended", so completion comes from the watched time.
+      if (video.loop && state.started && state.percent>=98) custom('FilmCompleted',{film,placement,percent:100},'film-complete:'+state.key);
     });
     video.addEventListener('pause',()=>{
       if (!active || !state.started || video.ended || state.ended) return;
@@ -310,6 +315,7 @@ export function mountMetaPixel({
     video.addEventListener('error',()=>custom('FilmError',{film,placement},'film-error:'+state.key));
   }
   function scanFilms() {
+    for (const video of root.querySelectorAll('video[data-film]')) bindFilm(video,video.dataset.film,video.dataset.placement);
     bindFilm(root.getElementById('teaser'),'sopro-lia','hero');
     bindFilm(root.querySelector('#combo-demo video'),'trenzinho-lia','combo');
     bindFilm(root.querySelector('#cha-revelacao video'),'cha-revelacao','portfolio');
@@ -344,8 +350,8 @@ export function mountMetaPixel({
   root.getElementById('invite-premiere')?.addEventListener('close',()=>finishUncompleted('demo'));
   root.getElementById('combo-demo')?.addEventListener('close',()=>finishUncompleted('combo'));
   win.addEventListener('pagehide',event=>{if(!event.persisted)finishUncompleted();});
-  for (const details of root.querySelectorAll('#duvidas details')) {
-    const index=Array.from(root.querySelectorAll('#duvidas details')).indexOf(details)+1;
+  for (const details of root.querySelectorAll('#duvidas details,#como-funciona details')) {
+    const index=Array.from(root.querySelectorAll('#duvidas details,#como-funciona details')).indexOf(details)+1;
     details.addEventListener('toggle',()=>{if(details.open)custom('FAQOpened',{question:index},'faq:'+index);});
   }
   // Best-effort exit signal: only send on actual pagehide, not when switching tabs.

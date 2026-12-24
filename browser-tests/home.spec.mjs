@@ -13,3 +13,19 @@ test('link antigo /festa/ preserva o filme do anúncio',async({page})=>{
   await expect(page).toHaveURL(/\/\?v=mar$/);
   await expect(page.locator('#film')).toHaveAttribute('src',/sereinha-fundo-do-mar/);
 });
+test('pixel da página principal só mede após permissão e cobre filmes, opções e contato',async({page})=>{
+  await page.route('https://connect.facebook.net/**',r=>r.fulfill({contentType:'text/javascript',body:''}));
+  await page.goto('/');
+  expect(await page.evaluate(()=>typeof window.fbq)).toBe('undefined');
+  await page.locator('[data-meta-inline-accept]').click();
+  const names=()=>page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a).filter(x=>typeof x==='string'||typeof x==='object').map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')).join('\n'));
+  // O filme de teste pode não decodificar em todo navegador: simula a reprodução.
+  await page.locator('video[data-film="navegadora-ilha"]').dispatchEvent('playing');
+  await expect.poll(names).toContain('LumeviaFilmStarted {"film":"navegadora-ilha","placement":"portfolio"}');
+  await page.evaluate(()=>{for(const s of ['.film a[data-example="infantil-safari"]','a[data-format="interativo"]']){const a=document.querySelector(s);a.addEventListener('click',e=>e.preventDefault(),{once:true});a.click()}});
+  const log=await names();
+  expect(log).toContain('LumeviaThemeContactClicked {"film":"infantil-safari"}');
+  expect(log).toContain('LumeviaFormatSelected {"format":"interativo","source":"pricing"}');
+  expect(log).toContain('Contact');
+  expect(log).not.toContain('wa.me');
+});
