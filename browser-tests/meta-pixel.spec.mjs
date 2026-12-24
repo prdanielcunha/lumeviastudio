@@ -5,7 +5,7 @@ test('Meta Pixel: disabled without ID; rejects first, loads only after opt-in; p
   page.on('request',r=>{if(r.url().startsWith('https://connect.facebook.net/'))requests.push(r.url())});
   await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* test: no external Meta requests */'}));
   await page.route('**/',async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace(/data-meta-pixel-id="\d+"/,'data-meta-pixel-id=""')});});
-  await page.goto('/');
+  await page.goto('/catalogo/');
   await expect(page.locator('#meta-pixel-consent')).toBeHidden();
   await expect(page.locator('#meta-pixel-preferences')).toBeHidden();
   expect(requests).toHaveLength(0);
@@ -56,7 +56,7 @@ test('privacy page explains third-party measurement without loading Meta',async(
  test('configured production pixel loads only with consent and uses the official ID',async({page})=>{
  const requests=[];
  await page.route('https://connect.facebook.net/**',r=>{requests.push(r.request().url());return r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'})});
- await page.goto('/');
+ await page.goto('/catalogo/');
  await expect(page.locator('body')).toHaveAttribute('data-meta-pixel-id','1145149864797117');
  await expect(page.locator('#meta-pixel-consent')).toBeHidden();
   await page.locator('#meta-pixel-preferences').click();
@@ -69,7 +69,7 @@ test('privacy page explains third-party measurement without loading Meta',async(
 
  test('commercial funnel measures prices, catalogue and direct product contact without form data', async({page})=>{
  await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'}));
- await page.goto('/');
+ await page.goto('/catalogo/');
  await page.locator('#meta-pixel-preferences').click();
  await page.locator('[data-meta-accept]').click();
  const events=()=>page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)));
@@ -95,7 +95,7 @@ test('privacy page explains third-party measurement without loading Meta',async(
 
 test('pricing exit is distinguished from contact; no events before consent',async({page})=>{
  await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'}));
- await page.goto('/#formatos');
+ await page.goto('/catalogo/#formatos');
  await expect(page.locator('#meta-pixel-consent')).toBeHidden();
   await page.locator('#meta-pixel-preferences').click();
   await expect(page.locator('#meta-pixel-consent')).toBeVisible();
@@ -104,7 +104,7 @@ test('pricing exit is distinguished from contact; no events before consent',asyn
  // Consent now lives in the footer; start a fresh visit so scrolling to it does not
  // classify an actual quote-section impression as a pricing-only exit.
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.goto('/?measurement-test=pricing');
+ await page.goto('/catalogo/?measurement-test=pricing');
  await expect(page.locator('#meta-pixel-consent')).toBeHidden();
  await page.locator('.hero-prices').click();
  const q=()=>page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)));
@@ -123,7 +123,7 @@ test('pricing exit is distinguished from contact; no events before consent',asyn
 });
 
  test('public storefront keeps both consent controls out of the sales flow on first visit',async({page})=>{
-  await page.goto('/');
+  await page.goto('/catalogo/');
   for(const id of ['marketing-consent','meta-pixel-consent']){
    await expect(page.locator('#'+id)).toBeHidden();
    await expect(page.locator('main #'+id)).toHaveCount(0);
@@ -146,7 +146,7 @@ test('detailed video, theme and scroll events distinguish examples, seek and com
  await page.route('https://connect.facebook.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* stub */'}));
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.addInitScript(()=>localStorage.setItem('lumevia-meta-pixel-consent-v2','granted'));
- await page.goto('/');
+ await page.goto('/catalogo/');
  await expect.poll(()=>page.evaluate(()=>typeof window.fbq)).toBe('function');
  await page.evaluate(()=>{
   const v=document.querySelector('#combo-demo video');

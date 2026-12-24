@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { catalog, commercialCatalog } from '../public/catalog.js';
 const source=JSON.parse(readFileSync(new URL('../config/lumevia-pricing.v1.json',import.meta.url),'utf8'));
-const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../public/catalogo/index.html',import.meta.url),'utf8');
 test('catálogo e preços públicos correspondem à referência comercial',()=>{
   assert.deepEqual(commercialCatalog,source);
   assert.deepEqual(JSON.parse(readFileSync(new URL('../public/pricing.json',import.meta.url),'utf8')),source);

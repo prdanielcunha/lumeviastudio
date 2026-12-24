@@ -4,7 +4,7 @@ const official = 'https://connect.millionsnest.com/api/core/support/contact';
 const expected = {product:'lumevia',source:'website',topic:'sales',open:'1'};
 
 test('conversion: hero and persistent header use the official contact resolver',async({page})=>{
-  await page.goto('/');
+  await page.goto('/catalogo/');
   for(const selector of ['#whatsapp-direct','.header-quote','#whatsapp-contact']){
     const link=page.locator(selector);
     const url=new URL(await link.getAttribute('href'),page.url());
@@ -29,7 +29,7 @@ test('conversion: hero and persistent header use the official contact resolver',
 test('conversion: measurement choice is accessible, consent remains opt-in and CTA placement is tracked',async({page})=>{
   const requests=[];
   await page.route('https://connect.facebook.net/**',r=>{requests.push(r.request().url());return r.fulfill({contentType:'application/javascript',body:'/* test */'})});
-  await page.goto('/');
+  await page.goto('/catalogo/');
   await expect(page.locator('#meta-inline-choice')).toBeHidden();
   await page.evaluate(()=>window.scrollTo({top:window.scrollY+document.querySelector('.hero').getBoundingClientRect().bottom+120,behavior:'instant'}));
   await expect(page.locator('#meta-inline-choice')).toBeVisible();
@@ -52,7 +52,7 @@ test('conversion: measurement choice is accessible, consent remains opt-in and C
 test('conversion: no-JavaScript quick contact works as a native link',async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false});
  const page=await context.newPage();
- await page.goto('/');
+ await page.goto('/catalogo/');
  await expect(page.locator('#whatsapp-direct')).toHaveAttribute('href',/^https:\/\/connect\.millionsnest\.com\//);
  const url=new URL(await page.locator('.offer-cinema a[data-format]').getAttribute('href'));
  expect(url.searchParams.get('text')).toContain('*Formato:* Filme de Convite');
@@ -63,7 +63,7 @@ test('conversion: no-JavaScript quick contact works as a native link',async({bro
 
 test('slow connection keeps the cover and commercial CTA available without autoplay',async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{configurable:true,value:{effectiveType:'2g',saveData:false}}));
-  await page.goto('/');
+  await page.goto('/catalogo/');
   await expect(page.locator('#teaser')).not.toHaveAttribute('src',/.+/);
   await expect(page.locator('#teaser-control')).toBeVisible();
   await expect(page.locator('.header-quote')).toHaveText('WhatsApp');
@@ -73,7 +73,7 @@ test('slow connection keeps the cover and commercial CTA available without autop
 });
 
 test('pending and unavailable catalog keep the commercial note aligned on all screen sizes',async({page})=>{
-  await page.goto('/');
+  await page.goto('/catalogo/');
   for(const width of [320,390,768,1280]){
     await page.setViewportSize({width,height:850});
     await page.evaluate(()=>document.documentElement.dataset.catalogState='pending');
@@ -98,7 +98,7 @@ test('pending and unavailable catalog keep the commercial note aligned on all sc
 test('privacy notice stays outside main, does not interrupt the hero, and can be rejected without tracking',async({page})=>{
   const requests=[];
   await page.route('https://connect.facebook.net/**',r=>{requests.push(r.request().url());return r.fulfill({contentType:'application/javascript',body:'/* stub */'})});
-  await page.goto('/');
+  await page.goto('/catalogo/');
   await expect(page.locator('main #meta-inline-choice')).toHaveCount(0);
   await expect(page.locator('#meta-inline-choice')).toBeHidden();
   await expect(page.locator('#whatsapp-direct')).toBeVisible();
@@ -123,7 +123,7 @@ test('privacy notice stays outside main, does not interrupt the hero, and can be
 });
 
 test('inspiration offers a direct contextual WhatsApp link without a mandatory form',async({page})=>{
-  await page.goto('/');
+  await page.goto('/catalogo/');
   const section=page.locator('#temas');
   await expect(section).toBeVisible();
   await expect(section.getByText(/não modelos prontos/)).toBeVisible();
@@ -147,7 +147,7 @@ test('inspiration offers a direct contextual WhatsApp link without a mandatory f
 test('consent copy is transparent, optional and presents equal visual choices',async({page})=>{
   const requests=[];
   await page.route('https://connect.facebook.net/**',r=>{requests.push(r.request().url());return r.fulfill({contentType:'application/javascript',body:'/* test */'})});
-  await page.goto('/');
+  await page.goto('/catalogo/');
   await page.evaluate(()=>window.scrollTo({top:window.scrollY+document.querySelector('.hero').getBoundingClientRect().bottom+120,behavior:'instant'}));
   const banner=page.locator('#meta-inline-choice');
   await expect(banner).toBeVisible();
@@ -168,7 +168,7 @@ test('consent copy is transparent, optional and presents equal visual choices',a
 });
 
 test('combos after the portfolio and formats, clear previews and direct WhatsApp quote', async ({page})=>{
-  await page.goto('/');
+  await page.goto('/catalogo/');
   const card = page.locator('[data-pair="digital"]');
   await expect(card).toBeVisible();
   expect(await page.locator('#combos').evaluate(el=>el.getBoundingClientRect().top < document.querySelector('#trabalhos').getBoundingClientRect().top)).toBe(false);
@@ -184,7 +184,7 @@ test('combos after the portfolio and formats, clear previews and direct WhatsApp
 });
 
 test('each public example has an adjacent, visible WhatsApp action', async ({page})=>{
- await page.goto('/');
+ await page.goto('/catalogo/');
  for(const card of await page.locator('#trabalhos .showpiece').all()){
   const link=card.locator('a[data-contact-channel="whatsapp"]');
   await expect(link).toBeVisible();
@@ -195,7 +195,7 @@ test('each public example has an adjacent, visible WhatsApp action', async ({pag
 });
 
 test('interactive combo retains the additional item inside the film demo', async ({page})=>{
- await page.goto('/');
+ await page.goto('/catalogo/');
  const card=page.locator('[data-pair="cinema-experience"]');
  await card.locator('.pair-play').click();
  const dialog=page.locator('#invite-premiere');
