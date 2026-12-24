@@ -4,7 +4,7 @@ test('produção habilitada exige health confirmado, consentimento e revogação
  await page.route('**/api/healthz',r=>r.fulfill({json:{ok:true,service:'lumevia-api',release:'a'.repeat(40),marketingEnabled:true}}));
  await page.route('**/api/marketing/events',async r=>{events.push(r.request().postDataJSON());await r.fulfill({status:202,json:{ok:true}})});
  await page.route('**/',async r=>{const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replace('data-marketing-enabled="false"','data-marketing-enabled="true"')})});
- await page.goto('/');
+ await page.goto('/catalogo/');
  await expect(page.locator('#marketing-preferences')).toBeVisible();
  await expect(page.locator('#marketing-consent')).toBeHidden();
  await expect(page.locator('#meta-pixel-consent')).toBeHidden();

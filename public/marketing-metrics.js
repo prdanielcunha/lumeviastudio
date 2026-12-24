@@ -1,7 +1,7 @@
 // Optional first-party measurement. Nothing leaves the page before explicit opt-in.
 // Mount only on the public storefront, after the operator verifies the enabled API.
 export function mountMarketingMetrics({root=document,send=event=>fetch('/api/marketing/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:1,event}),credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'}).catch(()=>{}),locationPath=location.pathname}={}){
-  if(locationPath!=='/')return null;
+  if(locationPath!=='/catalogo/')return null;
   const panel=root.querySelector('#marketing-consent');
   if(!panel)return null;
   const yes=panel.querySelector('[data-metrics-yes]'),no=panel.querySelector('[data-metrics-no]'),status=panel.querySelector('[data-metrics-status]');
@@ -34,7 +34,7 @@ export function mountMarketingMetrics({root=document,send=event=>fetch('/api/mar
 }
 
 export async function bootstrapMarketingMetrics(){
- if(location.pathname!=='/'||document.body?.dataset.marketingEnabled!=='true')return;
+ if(location.pathname!=='/catalogo/'||document.body?.dataset.marketingEnabled!=='true')return;
  try{const response=await fetch('/api/healthz',{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});if(!response.ok)return;const health=await response.json();if(health.service!=='lumevia-api'||health.marketingEnabled!==true)return;mountMarketingMetrics();}catch{}
 }
 if(typeof document!=='undefined')void bootstrapMarketingMetrics();

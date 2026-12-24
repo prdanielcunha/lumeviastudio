@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('Sopro na abertura, experiência infantil e orçamento', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/catalogo/');
   await expect(page.getByRole('heading', { name: 'O aniversário vira um filme.' })).toBeVisible();
   await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
   await expect(page.locator('#teaser')).toHaveAttribute('data-src', /sopro-lia-abertura\.mp4$/);
@@ -38,7 +38,7 @@ test('Sopro na abertura, experiência infantil e orçamento', async ({ page }) =
 });
 
 test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/catalogo/');
   const sizes = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
     scroll: document.documentElement.scrollWidth,
@@ -60,7 +60,7 @@ test('layout sem rolagem horizontal, duas ofertas e FAQ', async ({ page }) => {
 });
 
 test('a demonstração começa na capa e leva o convite revelado ao orçamento', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/catalogo/');
   const trigger = page.getByRole('link', { name: 'Experimentar um convite', exact: true });
   const premiere = page.getByRole('dialog', { name: 'O Sopro da Lia' });
 
@@ -92,7 +92,7 @@ test('a demonstração começa na capa e leva o convite revelado ao orçamento',
 
 test('players na página, convite da Lia e constelação aprovada com três painéis', async ({ page }) => {
   test.setTimeout(45000);
-  await page.goto('/#sopro-na-vitrine');
+  await page.goto('/catalogo/#sopro-na-vitrine');
   const sopro = page.locator('#sopro-na-vitrine');
   await expect(sopro.getByRole('button', { name: 'Assistir ao filme' })).toBeVisible();
   await expect(sopro.locator('#actions')).toBeHidden();
@@ -122,7 +122,7 @@ test('players na página, convite da Lia e constelação aprovada com três pain
 
 test('uma abertura que falha mantém a capa e oferece nova tentativa', async ({ page }) => {
   await page.route('**/*-abertura.mp4?v=1', route => route.abort());
-  await page.goto('/');
+  await page.goto('/catalogo/');
 
   const lia = page.locator('#sopro-na-vitrine');
   await lia.getByRole('button', { name: 'Assistir ao filme' }).click();
@@ -133,7 +133,7 @@ test('uma abertura que falha mantém a capa e oferece nova tentativa', async ({ 
 });
 
 test('A Passagem Secreta revela o convite do Miguel após o filme', async ({ page }) => {
-  await page.goto('/#passagem-secreta');
+  await page.goto('/catalogo/#passagem-secreta');
   const demo = page.locator('#passagem-secreta miguel-convite');
   const film = demo.locator('video');
   await expect(page.locator('#teaser')).not.toHaveAttribute('src', /.+/);
@@ -198,7 +198,7 @@ test('Miguel tenta outra forma de carregar automaticamente após falha do player
       return play.call(this);
     };
   });
-  await page.goto('/#passagem-secreta');
+  await page.goto('/catalogo/#passagem-secreta');
   const demo = page.locator('miguel-convite');
   const film = demo.locator('video');
   const watch = demo.getByRole('button', { name: 'Assistir ao filme do Miguel' });
@@ -223,7 +223,7 @@ test('Miguel mantém a capa se as duas tentativas falharem e permite tentar nova
       return play.call(this);
     };
   });
-  await page.goto('/#passagem-secreta');
+  await page.goto('/catalogo/#passagem-secreta');
 
   const demo = page.locator('miguel-convite');
   const film = demo.locator('video');
@@ -244,7 +244,7 @@ test('vitrine editorial: CTA visível, tipografia e portfólio sem overflow em 3
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 360, 390, 430, 767, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
-    await page.goto('/');
+    await page.goto('/catalogo/');
     await expect(page.locator('.header-quote')).toBeVisible();
     await expect(page.locator('#whatsapp-direct')).toBeVisible();
     await expect(page.locator('#hero-title')).toHaveCSS('font-family', /Fraunces/);
@@ -265,7 +265,7 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 360, 390, 430, 767, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
-    await page.goto('/');
+    await page.goto('/catalogo/');
     const title = page.locator('#hero-title');
     const stage = page.locator('.hero-stage .hero-media');
     const cta = page.locator('#whatsapp-direct');
@@ -316,7 +316,7 @@ test('capa cinematográfica: filme à frente com ações legíveis e acessíveis
 });
 
 test('Sopro termina com a capa disponível, legenda estável e controle de replay', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/catalogo/');
   const stage = page.locator('.hero-stage');
   const film = stage.locator('video');
   const credit = stage.locator('figcaption');
@@ -346,14 +346,14 @@ test('Sopro termina com a capa disponível, legenda estável e controle de repla
 test('identidade oficial: símbolo e lettering originais, sem sobreposição', async ({ page }) => {
   for (const width of [320, 360, 390, 430, 767, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
-    await page.goto('/');
+    await page.goto('/catalogo/');
     await expect(page.locator('.brand .brand-wordmark')).toHaveCount(2);
     await expect(page.locator('.brand .brand-symbol')).toHaveCount(2);
     await expect(page.locator('.brand span')).toHaveCount(0);
     for (const brand of await page.locator('.brand').all()) {
       await expect(brand).toBeVisible();
-      await expect(brand.locator('.brand-wordmark')).toHaveAttribute('src', './assets/brand-lettering-oficial.webp');
-      await expect(brand.locator('.brand-symbol')).toHaveAttribute('src', './assets/brand-symbol-oficial.webp');
+      await expect(brand.locator('.brand-wordmark')).toHaveAttribute('src', '/assets/brand-lettering-oficial.webp');
+      await expect(brand.locator('.brand-symbol')).toHaveAttribute('src', '/assets/brand-symbol-oficial.webp');
       await expect.poll(() => brand.locator('img').evaluateAll(images => images.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
       const geometry = await brand.evaluate(el => {
         const symbol = el.querySelector('.brand-symbol').getBoundingClientRect();
@@ -391,15 +391,15 @@ test('identidade oficial: símbolo e lettering originais, sem sobreposição', a
   expect(pixels.gold).toBeGreaterThan(100);
 });
 
-test('catálogo completo expande na página e seleciona formato no orçamento',async({page})=>{await page.goto('/#formatos');const box=page.locator('#catalogo-completo');await expect(box.locator('.catalog-body')).toBeHidden();await box.locator(':scope > summary').click();await expect(box.locator('.catalog-row')).toHaveCount(6);await expect(box.locator('[data-catalog-product="digital"]')).toContainText('R$ 29,90');await expect(box.locator('[data-catalog-product="signature-experience"]')).toContainText('R$ 189,90');await box.getByText('Serviços adicionais',{exact:true}).click();await expect(box.locator('[data-catalog-extra="0"]')).toBeVisible();const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);const draft=new URL(await box.locator('[data-catalog-product="magic"] a').getAttribute('href'));expect(draft.searchParams.get('text')).toContain('*Formato:* Revelação interativa sem filme');await box.locator(':scope > summary').click();await expect(box.locator('.catalog-body')).toBeHidden();});
+test('catálogo completo expande na página e seleciona formato no orçamento',async({page})=>{await page.goto('/catalogo/#formatos');const box=page.locator('#catalogo-completo');await expect(box.locator('.catalog-body')).toBeHidden();await box.locator(':scope > summary').click();await expect(box.locator('.catalog-row')).toHaveCount(6);await expect(box.locator('[data-catalog-product="digital"]')).toContainText('R$ 29,90');await expect(box.locator('[data-catalog-product="signature-experience"]')).toContainText('R$ 189,90');await box.getByText('Serviços adicionais',{exact:true}).click();await expect(box.locator('[data-catalog-extra="0"]')).toBeVisible();const sizes=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));expect(sizes.scroll).toBeLessThanOrEqual(sizes.width+1);const draft=new URL(await box.locator('[data-catalog-product="magic"] a').getAttribute('href'));expect(draft.searchParams.get('text')).toContain('*Formato:* Revelação interativa sem filme');await box.locator(':scope > summary').click();await expect(box.locator('.catalog-body')).toBeHidden();});
 
-test('ofertas editoriais usam imagens autorais e uma ação principal clara',async({page})=>{await page.goto('/#formatos');await expect(page.locator('.offer-cinema .offer-art img')).toHaveAttribute('src','/assets/vitrine/final-trem-lia.webp');await expect(page.locator('.offer-experience .offer-art img')).toHaveAttribute('src','/assets/vitrine/chegada-lia.webp');await expect(page.locator('.offer-experience .button.primary')).toBeVisible();await expect(page.locator('.offer-difference')).toContainText('R$ 40,00');await expect(page.locator('.offer-assurance>div')).toHaveCount(3);const u=new URL(await page.locator('.offer-experience .button').getAttribute('href'));expect(u.searchParams.get('text')).toContain('*Formato:* Filme + Convite Interativo');});
+test('ofertas editoriais usam imagens autorais e uma ação principal clara',async({page})=>{await page.goto('/catalogo/#formatos');await expect(page.locator('.offer-cinema .offer-art img')).toHaveAttribute('src','/assets/vitrine/final-trem-lia.webp');await expect(page.locator('.offer-experience .offer-art img')).toHaveAttribute('src','/assets/vitrine/chegada-lia.webp');await expect(page.locator('.offer-experience .button.primary')).toBeVisible();await expect(page.locator('.offer-difference')).toContainText('R$ 40,00');await expect(page.locator('.offer-assurance>div')).toHaveCount(3);const u=new URL(await page.locator('.offer-experience .button').getAttribute('href'));expect(u.searchParams.get('text')).toContain('*Formato:* Filme + Convite Interativo');});
 
 
 test('prévia tenta novamente após erro e preserva controle manual com movimento reduzido', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/sopro-lia-abertura.mp4', route => route.abort());
-  await page.goto('/');
+  await page.goto('/catalogo/');
   const play = page.getByRole('button', { name: 'Reproduzir prévia' });
   await expect(play).toBeVisible();
   await play.click();
@@ -413,7 +413,7 @@ test('prévia tenta novamente após erro e preserva controle manual com moviment
 
 test('convites mantêm capas utilizáveis se o CSS falhar e ofertas decodificam as imagens', async ({ page }) => {
   await page.route('**/c/**/*.css?*', route => route.abort());
-  await page.goto('/#trabalhos');
+  await page.goto('/catalogo/#trabalhos');
   for (const name of ['Abrir convite da Lia', 'Abrir filme do Miguel']) {
     await expect(page.getByRole('link', { name })).toBeVisible();
   }
@@ -429,4 +429,4 @@ test('convites mantêm capas utilizáveis se o CSS falhar e ofertas decodificam 
   }
 });
 
-test('lançamento oferece WhatsApp direto sem preencher formulário',async({page})=>{await page.goto('/');const link=page.locator('#whatsapp-direct');await expect(link).toBeVisible();const url=new URL(await link.getAttribute('href'));expect(url.origin+url.pathname).toBe('https://connect.millionsnest.com/api/core/support/contact');expect(Object.fromEntries(url.searchParams)).toEqual({product:'lumevia',source:'website',topic:'sales',open:'1'});await expect(page.locator('[data-pricing="cinema"] strong')).toHaveText('R$ 59,90');await expect(page.locator('[data-pricing="cinema-experience"] strong')).toHaveText('R$ 99,90');});
+test('lançamento oferece WhatsApp direto sem preencher formulário',async({page})=>{await page.goto('/catalogo/');const link=page.locator('#whatsapp-direct');await expect(link).toBeVisible();const url=new URL(await link.getAttribute('href'));expect(url.origin+url.pathname).toBe('https://connect.millionsnest.com/api/core/support/contact');expect(Object.fromEntries(url.searchParams)).toEqual({product:'lumevia',source:'website',topic:'sales',open:'1'});await expect(page.locator('[data-pricing="cinema"] strong')).toHaveText('R$ 59,90');await expect(page.locator('[data-pricing="cinema-experience"] strong')).toHaveText('R$ 99,90');});

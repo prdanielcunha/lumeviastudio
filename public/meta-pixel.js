@@ -3,7 +3,7 @@
 // An empty ID is deliberately inert until the business supplies its actual Pixel ID.
 export const META_CONSENT_KEY = 'lumevia-meta-pixel-consent-v2';
 export const isMetaPixelId = value => typeof value === 'string' && /^\d{8,20}$/.test(value);
-export const isMetaStorefront = pathname => pathname === '/' || pathname === '/festa/';
+export const isMetaStorefront = pathname => pathname === '/' || pathname === '/catalogo/';
 
 function readChoice(storage) {
   try {

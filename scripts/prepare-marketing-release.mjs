@@ -11,8 +11,10 @@ export function prepareMarketingRelease(html,health){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const health=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
- const path='public/index.html';
- const result=prepareMarketingRelease(fs.readFileSync(path,'utf8'),health);
- fs.writeFileSync(path,result.html);
+ let result;
+ for(const path of ['public/index.html','public/catalogo/index.html']){
+  result=prepareMarketingRelease(fs.readFileSync(path,'utf8'),health);
+  fs.writeFileSync(path,result.html);
+ }
  console.log(result.enabled?'true':'false');
 }
