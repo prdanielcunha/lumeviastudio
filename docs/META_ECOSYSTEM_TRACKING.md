@@ -1,0 +1,5 @@
+# MillionsNest shared Meta dataset: Lumévia adapter
+
+Audit base d7299c16082d7aaca08f31e94966115e127e4bab / PR #75.
+The two commercial landing pages configure dataset 1145149864797117; the SDK is loaded only after explicit local consent. Existing event names and keys (PageView, Contact, Lumevia*) and page/interaction dedup logic are preserved. The additive adapter supplies product=lumevia and content_category=lumevia on all existing events, without changing the consent key, routes, identifiers, event names, triggers or prior data. No new tracking, cookie, attribution from unknown queries, CAPI or advertising deployment. This PR requires browser regression review before merging; Lumévia production stays unchanged.
+Shared contract in MillionsNest Hub: docs/META_ECOSYSTEM_TRACKING.md, PR #553. Independent products/datasets are not reconfigured. Existing analytics history can still be separated by source domain and Lumevia* event names; new product parameters only apply after the adapter is released. Confirm Meta Events Manager configuration before expanding collection; do not transmit personal or sensitive information or infer purchases from CTA clicks.

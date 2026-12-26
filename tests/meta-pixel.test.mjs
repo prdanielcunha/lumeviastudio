@@ -18,3 +18,8 @@ test('Meta tracking fails closed without a configured ID and does not access con
   assert.equal(mountMetaPixel({root,win,pixelId:'123456789012345',pathname:'/c/demo/'}),null);
   assert.equal(read,false);
 });
+
+test('Lumévia product contract is additive and cannot be overridden', async () => {
+  const {metaProductData} = await import('../public/meta-pixel.js');
+  assert.deepEqual(metaProductData({channel:'whatsapp',placement:'hero',product:'other'}),{channel:'whatsapp',placement:'hero',product:'lumevia',content_category:'lumevia'});
+});

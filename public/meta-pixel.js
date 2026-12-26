@@ -1,6 +1,7 @@
 // Meta Pixel for the Lumévia commercial homepage only.
 // No Meta script, noscript image, or event is loaded before explicit marketing consent.
 // An empty ID is deliberately inert until the business supplies its actual Pixel ID.
+export const metaProductData = (data = {}) => ({...data, product:'lumevia', content_category:'lumevia'});
 export const META_CONSENT_KEY = 'lumevia-meta-pixel-consent-v2';
 export const isMetaPixelId = value => typeof value === 'string' && /^\d{8,20}$/.test(value);
 export const isMetaStorefront = pathname => pathname === '/' || pathname === '/catalogo/';
@@ -82,7 +83,7 @@ export function mountMetaPixel({
   const custom = (name, data = {}, key = name) => {
     if (!active || seen.has(key)) return;
     seen.add(key);
-    win.fbq('trackSingleCustom', pixelId, 'Lumevia' + name, data);
+    win.fbq('trackSingleCustom', pixelId, 'Lumevia' + name, metaProductData(data));
   };
   const markPricing = () => { if (!active) return; pricingSeen = true; custom('PricingViewed'); };
   const markQuote = () => { if (!active) return; quoteSeen = true; custom('QuoteViewed'); };
@@ -122,7 +123,7 @@ export function mountMetaPixel({
     for (const [video] of films) resetFilm(video);
     observeExamples();
     // trackSingle prevents sending this event to unrelated pixels on the page.
-    if (!pageViewed) { win.fbq('trackSingle', pixelId, 'PageView'); pageViewed = true; }
+    if (!pageViewed) { win.fbq('trackSingle', pixelId, 'PageView', metaProductData()); pageViewed = true; }
     observeSections();
   }
 
@@ -184,7 +185,7 @@ export function mountMetaPixel({
       if (['hero','header','quote','fallback','portfolio','pricing','catalog','occasion','theme','combo'].includes(placement)) custom('ContactPlacement', {channel,placement}, 'placement:' + placement);
       if (!seen.has('contact:' + channel)) {
         seen.add('contact:' + channel);
-        win.fbq('trackSingle', pixelId, 'Contact');
+        win.fbq('trackSingle', pixelId, 'Contact', metaProductData());
         custom('ContactChannel', {channel}, 'channel:' + channel);
       }
       return;
