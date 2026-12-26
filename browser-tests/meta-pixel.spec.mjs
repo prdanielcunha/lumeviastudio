@@ -27,14 +27,14 @@ test('Meta Pixel: disabled without ID; rejects first, loads only after opt-in; p
   expect(await q()).toEqual(expect.arrayContaining([
     ['consent','grant'],
     ['init','123456789012345'],
-    ['trackSingle','123456789012345','PageView']
+    ['trackSingle','123456789012345','PageView',{product:'lumevia',content_category:'lumevia'}]
   ]));
   await page.evaluate(()=>{
     const link=document.getElementById('whatsapp-contact');
     link.addEventListener('click',e=>e.preventDefault(),{once:true});
     link.click();
   });
-  expect(await q()).toEqual(expect.arrayContaining([['trackSingle','123456789012345','Contact']]));
+  expect(await q()).toEqual(expect.arrayContaining([['trackSingle','123456789012345','Contact',{product:'lumevia',content_category:'lumevia'}]]));
   await page.locator('#meta-pixel-preferences').click();
   await page.locator('[data-meta-reject]').click();
   expect(await q()).toEqual(expect.arrayContaining([['consent','revoke']]));
@@ -64,7 +64,7 @@ test('privacy page explains third-party measurement without loading Meta',async(
  expect(requests).toHaveLength(0);
  await page.locator('[data-meta-accept]').click();
  await expect.poll(()=>requests.length).toBe(1);
- expect(await page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)))).toEqual(expect.arrayContaining([['init','1145149864797117'],['trackSingle','1145149864797117','PageView']]));
+ expect(await page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)))).toEqual(expect.arrayContaining([['init','1145149864797117'],['trackSingle','1145149864797117','PageView',{product:'lumevia',content_category:'lumevia'}]]));
  });
 
  test('commercial funnel measures prices, catalogue and direct product contact without form data', async({page})=>{
@@ -83,10 +83,10 @@ test('privacy page explains third-party measurement without loading Meta',async(
  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false})));
  const queue=await events();
  expect(queue).toEqual(expect.arrayContaining([
- ['trackSingleCustom','1145149864797117','LumeviaPricingClicked',{}],
- ['trackSingleCustom','1145149864797117','LumeviaFormatSelected',{format:'digital',source:'catalog'}],
- ['trackSingle','1145149864797117','Contact'],
- ['trackSingleCustom','1145149864797117','LumeviaContactChannel',{channel:'whatsapp'}]
+ ['trackSingleCustom','1145149864797117','LumeviaPricingClicked',{product:'lumevia',content_category:'lumevia'}],
+ ['trackSingleCustom','1145149864797117','LumeviaFormatSelected',{format:'digital',source:'catalog',product:'lumevia',content_category:'lumevia'}],
+ ['trackSingle','1145149864797117','Contact',{product:'lumevia',content_category:'lumevia'}],
+ ['trackSingleCustom','1145149864797117','LumeviaContactChannel',{channel:'whatsapp',product:'lumevia',content_category:'lumevia'}]
  ]));
  expect(queue.some(a=>['Lead','Purchase','LumeviaQuoteAbandoned'].includes(a[2]))).toBe(false);
  expect(JSON.stringify(queue)).not.toContain('wa.me');
@@ -163,10 +163,10 @@ test('detailed video, theme and scroll events distinguish examples, seek and com
  const events=()=>page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)));
  let q=await events();
  expect(q).toEqual(expect.arrayContaining([
-  ['trackSingleCustom','1145149864797117','LumeviaFilmStarted',{film:'trenzinho-lia',placement:'combo'}],
-  ['trackSingleCustom','1145149864797117','LumeviaFilmProgress',{film:'trenzinho-lia',placement:'combo',percent:25}],
-  ['trackSingleCustom','1145149864797117','LumeviaThemeSelected',{theme:'safari'}],
-  ['trackSingleCustom','1145149864797117','LumeviaRevealCompleted',{example:'sopro-na-vitrine'}]
+  ['trackSingleCustom','1145149864797117','LumeviaFilmStarted',{film:'trenzinho-lia',placement:'combo',product:'lumevia',content_category:'lumevia'}],
+  ['trackSingleCustom','1145149864797117','LumeviaFilmProgress',{film:'trenzinho-lia',placement:'combo',percent:25,product:'lumevia',content_category:'lumevia'}],
+  ['trackSingleCustom','1145149864797117','LumeviaThemeSelected',{theme:'safari',product:'lumevia',content_category:'lumevia'}],
+  ['trackSingleCustom','1145149864797117','LumeviaRevealCompleted',{example:'sopro-na-vitrine',product:'lumevia',content_category:'lumevia'}]
  ]));
  expect(q.some(a=>a[2]==='LumeviaFilmCompleted')).toBe(false);
  await page.evaluate(()=>{
@@ -178,6 +178,6 @@ test('detailed video, theme and scroll events distinguish examples, seek and com
  });
  await expect.poll(async()=> (await events()).some(a=>a[2]==='LumeviaScrollDepth')).toBe(true);
  q=await events();
- expect(q).toEqual(expect.arrayContaining([['trackSingleCustom','1145149864797117','LumeviaFilmCompleted',{film:'sopro-lia',placement:'hero',percent:100}]]));
+ expect(q).toEqual(expect.arrayContaining([['trackSingleCustom','1145149864797117','LumeviaFilmCompleted',{film:'sopro-lia',placement:'hero',percent:100,product:'lumevia',content_category:'lumevia'}]]));
  expect(q.some(a=>['Purchase','Lead'].includes(a[2]))).toBe(false);
 });

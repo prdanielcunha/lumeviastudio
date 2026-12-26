@@ -41,8 +41,8 @@ test('conversion: measurement choice is accessible, consent remains opt-in and C
   await page.evaluate(()=>{const a=document.getElementById('whatsapp-direct');a.addEventListener('click',e=>e.preventDefault(),{once:true});a.click()});
   const queue=await page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a)));
   expect(queue).toEqual(expect.arrayContaining([
-    ['trackSingle','1145149864797117','Contact'],
-    ['trackSingleCustom','1145149864797117','LumeviaContactPlacement',{channel:'whatsapp',placement:'hero'}]
+    ['trackSingle','1145149864797117','Contact',{product:'lumevia',content_category:'lumevia'}],
+    ['trackSingleCustom','1145149864797117','LumeviaContactPlacement',{channel:'whatsapp',placement:'hero',product:'lumevia',content_category:'lumevia'}]
   ]));
   expect(queue.some(a=>['Lead','Purchase'].includes(a[2]))).toBe(false);
   await page.reload();
