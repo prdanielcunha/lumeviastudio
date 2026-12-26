@@ -21,11 +21,11 @@ test('pixel da página principal só mede após permissão e cobre filmes, opç�
   const names=()=>page.evaluate(()=>window.fbq.queue.map(a=>Array.from(a).filter(x=>typeof x==='string'||typeof x==='object').map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')).join('\n'));
   // O filme de teste pode não decodificar em todo navegador: simula a reprodução.
   await page.locator('video[data-film="navegadora-ilha"]').dispatchEvent('playing');
-  await expect.poll(names).toContain('LumeviaFilmStarted {"film":"navegadora-ilha","placement":"portfolio"}');
+  await expect.poll(names).toContain('LumeviaFilmStarted {"film":"navegadora-ilha","placement":"portfolio","product":"lumevia","content_category":"lumevia"}');
   await page.evaluate(()=>{for(const s of ['.film a[data-example="infantil-safari"]','a[data-format="interativo"]']){const a=document.querySelector(s);a.addEventListener('click',e=>e.preventDefault(),{once:true});a.click()}});
   const log=await names();
-  expect(log).toContain('LumeviaThemeContactClicked {"film":"infantil-safari"}');
-  expect(log).toContain('LumeviaFormatSelected {"format":"interativo","source":"pricing"}');
+  expect(log).toContain('LumeviaThemeContactClicked {"film":"infantil-safari","product":"lumevia","content_category":"lumevia"}');
+  expect(log).toContain('LumeviaFormatSelected {"format":"interativo","source":"pricing","product":"lumevia","content_category":"lumevia"}');
   expect(log).toContain('Contact');
   expect(log).not.toContain('wa.me');
 });
