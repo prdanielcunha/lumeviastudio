@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /c/
+Disallow: /studio/
+Disallow: /review/
+
+Sitemap: https://lumevia.millionsnest.com/sitemap.xml
